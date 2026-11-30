@@ -11,6 +11,7 @@ public sealed class RowAttackOutlineVFX : MaskableGraphic
     float sweepSeconds, holdSeconds, fadeSeconds, thickness, reach;
     float elapsed, releaseElapsed;
     bool released;
+    public bool manualClock;
     Color outerGlow, innerGlow, flashTint, coreTint, trailTint, sparkTint, sparkCore;
     public float LeadSeconds => sweepSeconds + holdSeconds;
 
@@ -58,13 +59,19 @@ public sealed class RowAttackOutlineVFX : MaskableGraphic
         SetVerticesDirty();
     }
 
-    void Update()
+    void Update() { if (!manualClock) Advance(Time.unscaledDeltaTime); }
+
+    public void Advance(float deltaTime)
     {
-        elapsed += Time.unscaledDeltaTime;
+        elapsed += deltaTime;
         if (released)
         {
-            releaseElapsed += Time.unscaledDeltaTime;
-            if (releaseElapsed >= fadeSeconds) { Destroy(gameObject); return; }
+            releaseElapsed += deltaTime;
+            if (releaseElapsed >= fadeSeconds)
+            {
+                if (Application.isPlaying) Destroy(gameObject); else DestroyImmediate(gameObject);
+                return;
+            }
         }
         SetVerticesDirty();
     }

@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: Spike_Trap
   m_EditorClassIdentifier: Assembly-CSharp::HelpTopicSO
   category: Floor Effects
-  title: Spike Floor Effect
+  title: Spike Trap
   description: Spike floor effects deal a high amount of damage to any monster unit
     placed on their cell. They can be destroyed with the lightning special block.
   image: {fileID: -332607259968299230, guid: d6e21328398368d47b3cb6a083dfb8f3, type: 3}
-  videoClip: {fileID: 32900000, guid: 5e8cbb94fe0c10443a2f049786bbc624, type: 3}
+  videoClip: {fileID: 0}
+  demonstration: 13

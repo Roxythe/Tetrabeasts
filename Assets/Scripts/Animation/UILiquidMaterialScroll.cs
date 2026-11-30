@@ -30,6 +30,16 @@ public sealed class UILiquidMaterialScroll : MonoBehaviour
 
     void OnEnable() => Apply();
 
+    void OnDestroy()
+    {
+        // Help loops recreate their presentation board. Release this instance's
+        // material, while preserving the shared material asset.
+        if (!_runtimeMat) return;
+        if (Application.isPlaying) Destroy(_runtimeMat);
+        else DestroyImmediate(_runtimeMat);
+        _runtimeMat = null;
+    }
+
     void Apply()
     {
         if (!_runtimeMat) return;

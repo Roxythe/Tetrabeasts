@@ -39,6 +39,7 @@ public sealed class BattleLogUI : MonoBehaviour
     private readonly Queue<TMP_Text> _active = new();
     private readonly Queue<TMP_Text> _pool = new();
     private readonly Queue<string> _buffer = new();
+    private readonly Queue<string> _pendingVisuals = new();
     private Coroutine _layoutRefreshCoroutine;
     private bool _layoutRefreshQueued;
     private static readonly Dictionary<string, string> BossAbilitySpellTitles = new(System.StringComparer.Ordinal)
@@ -155,11 +156,15 @@ public sealed class BattleLogUI : MonoBehaviour
         if (!visualRoot || !visualRoot.activeInHierarchy)
             return;
 
-        AddLineVisualOnly(richText);
+        _pendingVisuals.Enqueue(richText);
+        while (_pendingVisuals.Count > maxLines) _pendingVisuals.Dequeue();
+        QueueLayoutRefresh();
     }
 
     private void AddLineVisualOnly(string richText)
     {
+        // Recycle before requesting a line, including a full log receiving a burst.
+        while (_active.Count >= Mathf.Max(1, maxLines)) ReleaseLine(_active.Dequeue());
         var t = GetLineFromPool();
         t.transform.SetParent(contentRoot, false);
         t.transform.SetAsLastSibling();
@@ -180,7 +185,17 @@ public sealed class BattleLogUI : MonoBehaviour
             ReleaseLine(old);
         }
 
-        QueueLayoutRefresh();
+    }
+
+    public IEnumerator Prewarm()
+    {
+        if (!linePrefab || !contentRoot) yield break;
+        while (_pool.Count + _active.Count < Mathf.Max(1, maxLines))
+        {
+            for (int i = 0; i < 4 && _pool.Count + _active.Count < maxLines; i++)
+                ReleaseLine(Instantiate(linePrefab, contentRoot));
+            yield return null;
+        }
     }
 
     private static string E(string s)
@@ -204,6 +219,7 @@ public sealed class BattleLogUI : MonoBehaviour
     public void Clear()
     {
         _buffer.Clear();
+        _pendingVisuals.Clear();
 
         while (_active.Count > 0)
         {
@@ -284,6 +300,7 @@ public sealed class BattleLogUI : MonoBehaviour
 
     private void RebuildVisualFromBuffer()
     {
+        _pendingVisuals.Clear();
         // Reuse existing visible lines when the log is rebuilt after being hidden.
         while (_active.Count > 0)
         {
@@ -293,11 +310,8 @@ public sealed class BattleLogUI : MonoBehaviour
 
         if (!visualRoot || !visualRoot.activeInHierarchy) return;
 
-        foreach (var line in _buffer)
-            AddLineVisualOnly(line);
-
-        if (autoScroll && scrollRect)
-            scrollRect.verticalNormalizedPosition = 0f;
+        foreach (var line in _buffer) _pendingVisuals.Enqueue(line);
+        QueueLayoutRefresh();
     }
 
     private TMP_Text GetLineFromPool()
@@ -333,18 +347,21 @@ public sealed class BattleLogUI : MonoBehaviour
 
     private IEnumerator RefreshLayoutNextFrame()
     {
-        yield return null;
-
+        // Combat data is recorded immediately. Spread only the log's text/layout work
+        // across frames so a simultaneous heal/damage burst cannot build 40 TMP meshes.
+        do
+        {
+            yield return null;
+            if (!contentRoot || !visualRoot || !visualRoot.activeInHierarchy) break;
+            for (int i = 0; i < 4 && _pendingVisuals.Count > 0; i++)
+                AddLineVisualOnly(_pendingVisuals.Dequeue());
+            LayoutRebuilder.MarkLayoutForRebuild(contentRoot);
+            // Let Unity's normal canvas pass calculate the new content height once.
+            yield return null;
+            if (autoScroll && scrollRect) scrollRect.verticalNormalizedPosition = 0f;
+        } while (_pendingVisuals.Count > 0);
         _layoutRefreshQueued = false;
         _layoutRefreshCoroutine = null;
-
-        if (!contentRoot)
-            yield break;
-
-        LayoutRebuilder.ForceRebuildLayoutImmediate(contentRoot);
-
-        if (autoScroll && scrollRect)
-            scrollRect.verticalNormalizedPosition = 0f;
     }
 
     private void OnDisable()
@@ -354,5 +371,6 @@ public sealed class BattleLogUI : MonoBehaviour
 
         _layoutRefreshCoroutine = null;
         _layoutRefreshQueued = false;
+        _pendingVisuals.Clear();
     }
 }

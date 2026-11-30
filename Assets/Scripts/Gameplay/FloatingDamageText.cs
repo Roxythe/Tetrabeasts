@@ -79,6 +79,9 @@ public class FloatingDamageText : MonoBehaviour
         public RectTransform rect;
         public TextMeshProUGUI text;
         public Coroutine routine;
+#if UNITY_EDITOR
+        public IEnumerator previewRoutine;
+#endif
         public float activatedAt;
         public RectTransform unit;
         public int unitGeneration;
@@ -101,6 +104,29 @@ public class FloatingDamageText : MonoBehaviour
     RectTransform fallbackRoot;
     Coroutine flushPendingCoroutine;
     bool poolPrewarmed;
+#if UNITY_EDITOR
+    bool manualPreview;
+    float previewDelta;
+    public void EnableManualHelpPreview() => manualPreview = true;
+    public void AdvanceHelpPreview(float delta)
+    {
+        previewDelta = delta;
+        foreach (var popup in activePopups.ToArray())
+            if (popup.previewRoutine != null && !popup.previewRoutine.MoveNext()) popup.previewRoutine = null;
+    }
+#endif
+
+    // The Help board uses the same typography, pulse, colors and fade as gameplay,
+    // but does not consume the run's random stream or aggregate different example units.
+    public void ConfigureHelpPreview(RectTransform root, TMP_FontAsset textFont)
+    {
+        textRoot = root;
+        fontAsset = textFont;
+        spawnJitter = 0f;
+        aggregateBurstDamage = false;
+        prewarmCount = 8;
+        SetFallbackRoot(root);
+    }
 
     public void SetFallbackRoot(RectTransform root)
     {
@@ -143,7 +169,8 @@ public class FloatingDamageText : MonoBehaviour
     public void ShowUnitDamage(RectTransform target, int amount, DamageKind kind, bool killingBlow, Board.DamageSource source)
     {
         if (!target || !enabledText || amount <= 0) return;
-        var identity = target.GetComponent<DamageTextUnitIdentity>() ?? target.gameObject.AddComponent<DamageTextUnitIdentity>();
+        var identity = target.GetComponent<DamageTextUnitIdentity>();
+        if (!identity) identity = target.gameObject.AddComponent<DamageTextUnitIdentity>();
         Vector3 position = target.TransformPoint(new Vector3(0f, target.rect.height * .18f + spawnYOffset, 0f));
         // Unit damage must not use spatial burst aggregation: adjacent units and
         // different sources that share a text color are independent.
@@ -320,14 +347,17 @@ public class FloatingDamageText : MonoBehaviour
         if (fontAsset)
             text.font = fontAsset;
 
-        text.outlineColor = outlineColor;
-        text.outlineWidth = outlineWidth;
+        text.canvasRenderer.SetAlpha(1f);
 
         popup.activatedAt = Time.unscaledTime;
         popup.unit = unit;
         popup.unitGeneration = unitGeneration;
         popup.source = source;
-        popup.routine = StartCoroutine(AnimateAndRelease(popup));
+#if UNITY_EDITOR
+        if (manualPreview) popup.previewRoutine = AnimateAndRelease(popup);
+        else
+#endif
+            popup.routine = StartCoroutine(AnimateAndRelease(popup));
     }
 
     PopupInstance GetPopup(RectTransform root)
@@ -375,6 +405,16 @@ public class FloatingDamageText : MonoBehaviour
         text.textWrappingMode = TextWrappingModes.NoWrap;
         text.overflowMode = TextOverflowModes.Overflow;
 
+        if (fontAsset) text.font = fontAsset;
+        text.fontStyle = fontStyle;
+        text.fontSize = baseFontSize;
+        text.outlineColor = outlineColor;
+        text.outlineWidth = outlineWidth;
+        // Build the numeric glyphs/material during loading, before the first damage burst.
+        text.text = "-+0123456789";
+        text.ForceMeshUpdate();
+        text.text = string.Empty;
+
         go.SetActive(false);
 
         return new PopupInstance
@@ -421,6 +461,9 @@ public class FloatingDamageText : MonoBehaviour
 
         activePopups.Remove(popup);
         popup.routine = null;
+#if UNITY_EDITOR
+        popup.previewRoutine = null;
+#endif
         popup.unit = null;
 
         if (!popup.rect)
@@ -446,7 +489,8 @@ public class FloatingDamageText : MonoBehaviour
 
         if (canvas)
         {
-            var go = new GameObject("FloatingDamageTextRoot", typeof(RectTransform));
+            // Isolate rapidly moving/fading numbers from the static gameplay HUD batch.
+            var go = new GameObject("FloatingDamageTextRoot", typeof(RectTransform), typeof(Canvas));
             textRoot = go.GetComponent<RectTransform>();
             textRoot.SetParent(canvas.transform, false);
             textRoot.anchorMin = Vector2.zero;
@@ -512,11 +556,14 @@ public class FloatingDamageText : MonoBehaviour
         float duration = 1f / Mathf.Max(0.05f, fadeSpeed);
         float elapsed = 0f;
         Vector2 start = rt.anchoredPosition;
-        Color startColor = text.color;
 
         while (rt && text && elapsed < duration)
         {
+#if UNITY_EDITOR
+            elapsed += manualPreview ? previewDelta : Time.unscaledDeltaTime;
+#else
             elapsed += Time.unscaledDeltaTime;
+#endif
             float t = Mathf.Clamp01(elapsed / duration);
 
             rt.anchoredPosition = start + Vector2.up * (floatSpeed * elapsed);
@@ -530,9 +577,8 @@ public class FloatingDamageText : MonoBehaviour
 
             rt.localScale = Vector3.one * scale;
 
-            Color color = startColor;
-            color.a = startColor.a * (1f - t);
-            text.color = color;
+            // Renderer tint fades without regenerating the TMP text mesh every frame.
+            text.canvasRenderer.SetAlpha(1f - t);
 
             yield return null;
         }

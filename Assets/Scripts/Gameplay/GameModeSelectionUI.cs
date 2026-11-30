@@ -17,6 +17,15 @@ public sealed class GameModeSelectionUI : MonoBehaviour
     Action<RunGameMode> selected;
     void Awake()
     {
+        // This panel is instantiated after the scene's localization scan. Bind its
+        // authored labels now so the title and mode buttons also follow language changes.
+        foreach (var label in GetComponentsInChildren<TMP_Text>(true))
+            if ((!tooltip || !label.transform.IsChildOf(tooltip)) &&
+                label != tooltipTitle && label != tooltipDescription && label != tooltipLockNote &&
+                !label.GetComponent<TetrabeastsLocalizedRawText>() &&
+                !label.GetComponent<TetrabeastsLocalizedText>() &&
+                TetrabeastsLocalization.HasRuntimeTranslation(label.text))
+                label.gameObject.AddComponent<TetrabeastsLocalizedRawText>().Configure(label, label.text);
         standardButton.onClick.AddListener(() => Pick(RunGameMode.Standard));
         chaosButton.onClick.AddListener(() => Pick(RunGameMode.Chaos));
         marathonButton.onClick.AddListener(() => Pick(RunGameMode.Marathon));
@@ -50,8 +59,8 @@ public sealed class GameModeSelectionUI : MonoBehaviour
         else
         {
             tooltipTitle.text = button.GetComponentInChildren<TMP_Text>().text;
-            tooltipDescription.text = descriptions ? descriptions.Get(button == marathonButton ? RunGameMode.Marathon : button == chaosButton ? RunGameMode.Chaos : RunGameMode.Standard) : description;
-            tooltipLockNote.text = "Reach the final level in Standard to unlock this game mode.";
+            tooltipDescription.text = TetrabeastsLocalization.LocalizeText(descriptions ? descriptions.Get(button == marathonButton ? RunGameMode.Marathon : button == chaosButton ? RunGameMode.Chaos : RunGameMode.Standard) : description);
+            tooltipLockNote.text = TetrabeastsLocalization.LocalizeText("Reach the final level in Standard to unlock this game mode.");
             tooltipLockNote.gameObject.SetActive(!button.interactable);
         }
         var rect = (RectTransform)button.transform;

@@ -471,6 +471,9 @@ public static class TetrabeastsLocalization
         EnsureInitialized();
 
         string languageCode = CurrentLanguageCode;
+        if (TetrabeastsHelpAndModeTranslations.TryGetText(languageCode, englishText, out string helpText))
+            return helpText;
+
         if (TetrabeastsSceneFlavorTranslations.TryGetText(languageCode, englishText, out string sceneFlavorText))
             return sceneFlavorText;
 
@@ -500,7 +503,8 @@ public static class TetrabeastsLocalization
         if (string.IsNullOrWhiteSpace(englishText))
             return false;
 
-        return TetrabeastsSceneFlavorTranslations.HasText(englishText)
+        return TetrabeastsHelpAndModeTranslations.HasText(englishText)
+            || TetrabeastsSceneFlavorTranslations.HasText(englishText)
             || TetrabeastsSpanishTranslations.TryGetText(englishText, out _)
             || TetrabeastsPortugueseBrazilTranslations.TryGetText(englishText, out _)
             || TetrabeastsGermanTranslations.TryGetText(englishText, out _)

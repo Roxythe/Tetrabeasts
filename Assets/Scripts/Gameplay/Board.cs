@@ -2704,15 +2704,21 @@ public partial class Board : MonoBehaviour
         SetInlineBorderColor(rt, c);
     }
 
+    readonly List<Transform> gridLineVisuals = new();
+
     void DrawGridOverlay()
     {
+        gridLineVisuals.Clear();
         // Remove old grid lines by marker
         if (gridRoot)
         {
             var olds = gridRoot.GetComponentsInChildren<BoardOwned>(true);
             foreach (var m in olds)
             {
-                if (m.name.StartsWith("GridLine_")) Destroy(m.gameObject);
+                if (m.name.StartsWith("GridLine_"))
+                {
+                    if (Application.isPlaying) Destroy(m.gameObject); else DestroyImmediate(m.gameObject);
+                }
             }
         }
 
@@ -2723,6 +2729,7 @@ public partial class Board : MonoBehaviour
             img.transform.SetParent(gridRoot, false);
             img.color = col;
             img.gameObject.AddComponent<BoardOwned>();
+            gridLineVisuals.Add(img.transform);
             var rt = img.rectTransform;
             rt.sizeDelta = new Vector2(2f, Mathf.Round(contentSize.y));
             rt.anchoredPosition = new Vector2(Mathf.Round(-contentSize.x * 0.5f + x * cellSize.x), 0f);
@@ -2734,6 +2741,7 @@ public partial class Board : MonoBehaviour
             img.transform.SetParent(gridRoot, false);
             img.color = col;
             img.gameObject.AddComponent<BoardOwned>();
+            gridLineVisuals.Add(img.transform);
             var rt = img.rectTransform;
             rt.sizeDelta = new Vector2(Mathf.Round(contentSize.x), 2f);
             rt.anchoredPosition = new Vector2(0f, Mathf.Round(-contentSize.y * 0.5f + y * cellSize.y));
@@ -3431,32 +3439,27 @@ public partial class Board : MonoBehaviour
         if (boardVfxRoot.transform.parent != transform)
             boardVfxRoot.SetParent(transform, false);
 
-        if (boardVfxRoot.transform.parent == transform)
+        if (boardVfxRoot.transform.parent == transform && boardVfxRoot.GetSiblingIndex() != 0)
             boardVfxRoot.SetAsFirstSibling();
 
-        if (underlayRoot && underlayRoot.transform.parent == transform)
+        if (underlayRoot && underlayRoot.transform.parent == transform && underlayRoot.GetSiblingIndex() != Mathf.Min(1, transform.childCount - 1))
             underlayRoot.SetSiblingIndex(Mathf.Min(1, transform.childCount - 1));
 
-        if (gridRoot && gridRoot.transform.parent == transform)
+        if (gridRoot && gridRoot.transform.parent == transform && gridRoot.GetSiblingIndex() != Mathf.Min(2, transform.childCount - 1))
             gridRoot.SetSiblingIndex(Mathf.Min(2, transform.childCount - 1));
 
-        if (overlayRoot && overlayRoot.transform.parent == transform)
+        if (overlayRoot && overlayRoot.transform.parent == transform && overlayRoot.GetSiblingIndex() != transform.childCount - 1)
             overlayRoot.SetAsLastSibling();
 
         if (!gridRoot)
             return;
 
-        var gridLines = new List<Transform>();
-        for (int i = 0; i < gridRoot.childCount; i++)
-        {
-            Transform child = gridRoot.GetChild(i);
-            if (child && child.name.StartsWith("GridLine_", StringComparison.Ordinal))
-                gridLines.Add(child);
-        }
-
-        for (int i = 0; i < gridLines.Count; i++)
-            if (gridLines[i])
-                gridLines[i].SetAsLastSibling();
+        // Keep the grid above newly spawned tiles without rotating every line
+        // through the hierarchy (and dirtying the UI canvas) on every frame.
+        int firstLine = gridRoot.childCount - gridLineVisuals.Count;
+        for (int i = gridLineVisuals.Count - 1; i >= 0; i--)
+            if (gridLineVisuals[i] && gridLineVisuals[i].GetSiblingIndex() != firstLine + i)
+                gridLineVisuals[i].SetSiblingIndex(firstLine + i);
     }
 
     System.Collections.IEnumerator FlashCellsCo(IEnumerable<Vector2Int> cells, Sprite sprite, bool onlyOccupied)
@@ -6082,7 +6085,9 @@ public class TetrominoBackgroundPulse : MonoBehaviour
         targetRect = transform as RectTransform;
     }
 
-    void Update()
+    void Update() => Advance(Time.unscaledDeltaTime);
+
+    public void Advance(float deltaTime)
     {
         if (!targetImage)
             targetImage = GetComponent<Image>();
@@ -6098,7 +6103,7 @@ public class TetrominoBackgroundPulse : MonoBehaviour
 
         if (clearPulseActive)
         {
-            TickClearPulse();
+            TickClearPulse(deltaTime);
             return;
         }
 
@@ -6127,9 +6132,9 @@ public class TetrominoBackgroundPulse : MonoBehaviour
         SetPulseVisual(alpha, scale);
     }
 
-    void TickClearPulse()
+    void TickClearPulse(float deltaTime)
     {
-        clearTimer += Time.unscaledDeltaTime;
+        clearTimer += deltaTime;
 
         if (clearTimer < clearDelay)
         {

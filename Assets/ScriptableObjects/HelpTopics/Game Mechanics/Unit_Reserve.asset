@@ -16,7 +16,8 @@ MonoBehaviour:
   title: Unit Reserve
   description: When starting a new run the player will have a set limit of how many
     units they can afford to lose throughout the run. When a unit dies the reserve
-    bar will be decreased. Suuccesfully completing a level will award the player
+    bar will be decreased. Successfully completing a level will award the player
     up to 5 reinforcements for each victory up to the max unit reserve.
   image: {fileID: 0}
-  videoClip: {fileID: 32900000, guid: 8062a144c59f8bf469f821add32e5519, type: 3}
+  videoClip: {fileID: 0}
+  demonstration: 29

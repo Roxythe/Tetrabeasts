@@ -20,7 +20,7 @@ public partial class GameController
             float Apply(RunModifier mod, float n) => integers ? mod.ProjectInteger(Mathf.RoundToInt(n)) : mod.Project(n);
             float before = sameStat ? Apply(pendingBuff, raw) : raw;
             float after = Apply(reward, before);
-            string Format(float n) => (effective != null ? effective(n) : n).ToString("0.##") + unit;
+            string Format(float n) => (effective != null ? effective(n) : n).ToString("0.##") + TetrabeastsLocalization.LocalizeText(unit);
             return Change(label, Format(before), Format(after));
         }
         string Flag(string label, bool disabled, string enabledName = "On", string disabledName = "Off")

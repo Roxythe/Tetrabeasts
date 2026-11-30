@@ -6,6 +6,7 @@ public sealed class PixelDebrisVfx : MaskableGraphic
 {
     struct Particle { public Vector2 position, velocity; public Color tint; public float size, age, lifetime, spin; public int shape; public bool bomb, disintegrate; }
     readonly List<Particle> particles = new List<Particle>();
+    public bool useUnscaledTime;
     public static PixelDebrisVfx Create(Canvas canvas)
     {
         var fx = new GameObject("Special block pixel debris", typeof(RectTransform), typeof(CanvasRenderer), typeof(PixelDebrisVfx)).GetComponent<PixelDebrisVfx>();
@@ -33,7 +34,7 @@ public sealed class PixelDebrisVfx : MaskableGraphic
         SetVerticesDirty();
     }
     void Update()
-        => Advance(Time.deltaTime);
+        => Advance(useUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime);
     void Advance(float dt)
     {
         for (int i = particles.Count - 1; i >= 0; i--)

@@ -18,4 +18,5 @@ MonoBehaviour:
     As long as the pylons remain on the board the boss will take 50% reduced damage
     from all sources.
   image: {fileID: 4281088507053758753, guid: 82f62f80a25730a4abfca8ad55aa938a, type: 3}
-  videoClip: {fileID: 32900000, guid: f96bdd6e7f383aa48961a9041bdd7e38, type: 3}
+  videoClip: {fileID: 0}
+  demonstration: 22

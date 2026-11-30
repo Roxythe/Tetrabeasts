@@ -19,6 +19,7 @@ public sealed class SpecialSiphonParticleController : MonoBehaviour
 
     readonly List<UiParticle> uiParticles = new List<UiParticle>();
     RectTransform overlayRoot;
+    RectTransform helpOverlayParent;
     Sprite uiParticleSprite;
     ParticleSystem.MinMaxCurve uiStartLifetimeCurve = new ParticleSystem.MinMaxCurve(2f);
     ParticleSystem.MinMaxCurve uiStartSizeCurve = new ParticleSystem.MinMaxCurve(10f);
@@ -79,8 +80,10 @@ public sealed class SpecialSiphonParticleController : MonoBehaviour
         int sortingOrder,
         AudioClip[] arrivalPopSFXClips = null,
         float arrivalPopSFXVolume = 0.22f,
-        GameObject[] overlayVisibilityBlockers = null)
+        GameObject[] overlayVisibilityBlockers = null,
+        RectTransform helpOverlayParent = null)
     {
+        this.helpOverlayParent = helpOverlayParent;
         this.sourceSlider = sourceSlider;
         this.sourceFallbackRect = sourceFallbackRect;
         this.targetRect = targetRect;
@@ -95,7 +98,7 @@ public sealed class SpecialSiphonParticleController : MonoBehaviour
         if (!sourceCanvas && sourceFallbackRect)
             sourceCanvas = sourceFallbackRect.GetComponentInParent<Canvas>();
         targetCanvas = targetRect ? targetRect.GetComponentInParent<Canvas>() : null;
-        useUiOverlay = UsesScreenSpaceOverlay(sourceCanvas) || UsesScreenSpaceOverlay(targetCanvas);
+        useUiOverlay = helpOverlayParent || UsesScreenSpaceOverlay(sourceCanvas) || UsesScreenSpaceOverlay(targetCanvas);
 
         EnsureParticleSystems();
         ConfigureRenderers(sortingOrder);
@@ -205,7 +208,20 @@ public sealed class SpecialSiphonParticleController : MonoBehaviour
     {
         DestroyUiOverlay();
         if (ownsUiParticleSprite && uiParticleSprite)
-            Destroy(uiParticleSprite);
+            DisposePresentationObject(uiParticleSprite);
+    }
+
+    public void AdvanceHelpPreview(float deltaTime)
+    {
+        // The help presentation drives this instance with its unscaled scenario clock.
+        if (!helpOverlayParent) return;
+        SetUiOverlayVisible(true);
+        UpdateUiParticles(deltaTime);
+    }
+
+    static void DisposePresentationObject(Object value)
+    {
+        if (Application.isPlaying) Destroy(value); else DestroyImmediate(value);
     }
 
     void EnsureParticleSystems()
@@ -332,7 +348,7 @@ public sealed class SpecialSiphonParticleController : MonoBehaviour
             return;
 
         if (ownsUiParticleSprite && uiParticleSprite)
-            Destroy(uiParticleSprite);
+            DisposePresentationObject(uiParticleSprite);
 
         uiParticleSprite = Sprite.Create(
             texture,
@@ -350,7 +366,7 @@ public sealed class SpecialSiphonParticleController : MonoBehaviour
             return;
         }
 
-        Transform parent = sourceCanvas
+        Transform parent = helpOverlayParent ? helpOverlayParent : sourceCanvas
             ? sourceCanvas.transform
             : (targetCanvas ? targetCanvas.transform : null);
 
@@ -384,7 +400,7 @@ public sealed class SpecialSiphonParticleController : MonoBehaviour
         ClearUiParticles();
 
         if (overlayRoot)
-            Destroy(overlayRoot.gameObject);
+            DisposePresentationObject(overlayRoot.gameObject);
 
         overlayRoot = null;
     }
@@ -461,7 +477,7 @@ public sealed class SpecialSiphonParticleController : MonoBehaviour
         {
             RectTransform rect = uiParticles[i].rect;
             if (rect)
-                Destroy(rect.gameObject);
+                DisposePresentationObject(rect.gameObject);
         }
 
         uiParticles.Clear();
@@ -593,7 +609,7 @@ public sealed class SpecialSiphonParticleController : MonoBehaviour
                 if (reachedTarget)
                     PlayArrivalPopSFX();
 
-                Destroy(particle.rect.gameObject);
+                DisposePresentationObject(particle.rect.gameObject);
                 uiParticles.RemoveAt(i);
                 continue;
             }
@@ -783,12 +799,15 @@ public sealed class SpecialSiphonParticleController : MonoBehaviour
         return RectTransformUtility.ScreenPointToLocalPointInRectangle(
             overlayRoot,
             screenPoint,
-            null,
+            helpOverlayParent && sourceCanvas && sourceCanvas.rootCanvas.renderMode != RenderMode.ScreenSpaceOverlay
+                ? sourceCanvas.rootCanvas.worldCamera : null,
             out localPoint);
     }
 
     float GetPixelsPerWorldUnit()
     {
+        // The isolated help board uses UI units regardless of its preview camera zoom.
+        if (helpOverlayParent) return 100f;
         if (renderCamera && renderCamera.orthographic && renderCamera.orthographicSize > 0.001f)
         {
             float canvasHeight = overlayRoot && overlayRoot.rect.height > 1f
@@ -893,6 +912,16 @@ public sealed class SpecialSiphonParticleController : MonoBehaviour
         {
             RectTransform fillRect = sourceSlider.fillRect;
             fillRect.GetWorldCorners(corners);
+
+            var image = fillRect.GetComponent<Image>();
+            if (helpOverlayParent && image && image.type == Image.Type.Filled)
+            {
+                // Filled Images retain full-size rects while their visible liquid shrinks.
+                float fill = sourceSlider.normalizedValue;
+                Vector3 low = (corners[0] + corners[3]) * .5f;
+                Vector3 high = (corners[1] + corners[2]) * .5f;
+                return WorldToScreen(Vector3.Lerp(low, high, fill), sourceCanvas);
+            }
 
             switch (sourceSlider.direction)
             {

@@ -18,4 +18,5 @@ MonoBehaviour:
     as possible. This explosive will detonate after 15 seconds and can only be safley
     removed by clearing the row it occupies.
   image: {fileID: 21300000, guid: 769a4051cad8b3841828f0aa68867ab0, type: 3}
-  videoClip: {fileID: 32900000, guid: 6efeda7e739de8147902d5997656e9bc, type: 3}
+  videoClip: {fileID: 0}
+  demonstration: 19

@@ -16,5 +16,6 @@ MonoBehaviour:
   title: Loss Condition 2
   description: If a piece is set above the top row of the grid, the run will end
     with a loss!
-  image: {fileID: 160972416946627787, guid: 344454ddc9303cd42ab35d15f1da4113, type: 3}
-  videoClip: {fileID: 32900000, guid: 97ccbc50908e899438de101962836ecb, type: 3}
+  image: {fileID: 0}
+  videoClip: {fileID: 0}
+  demonstration: 31

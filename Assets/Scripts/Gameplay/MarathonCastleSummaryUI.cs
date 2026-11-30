@@ -29,7 +29,9 @@ public sealed class MarathonCastleSummaryUI : MonoBehaviour
             if (!IsXp) return text;
             float into = total - (Level(total) - 1) * 100;
             string space = levelUpSpace ? "<space=3.5em>" : "";
-            return $"<color=#{ColorUtility.ToHtmlStringRGB(roleColor)}>{unitName}</color>   <color=#FFFFFF>+{afterXp - beforeXp:0.#}</color>    <color=#BD5CFF>XP:</color> <color=#FFFFFF><mspace=0.35em>{into:0.0}/100</mspace>   (Lv. {Level(total)}){space}</color>";
+            return TetrabeastsLocalization.LocalizeFormat(
+                "<color=#{0}>{1}</color>   <color=#FFFFFF>+{2:0.#}</color>    <color=#BD5CFF>XP:</color> <color=#FFFFFF><mspace=0.35em>{3:0.0}/100</mspace>   (Lv. {4}){5}</color>",
+                ColorUtility.ToHtmlStringRGB(roleColor), TetrabeastsLocalization.LocalizeText(unitName), afterXp-beforeXp, into, Level(total), space);
         }
     }
 
@@ -83,7 +85,7 @@ public sealed class MarathonCastleSummaryUI : MonoBehaviour
             TMP_Text badge = null;
             if (lines[i].IsXp)
             {
-                badge = AddText("Level Up " + i, "Level Up!", .76f - height * (i + 1), .76f - height * i, 34);
+                badge = AddText("Level Up " + i, TetrabeastsLocalization.LocalizeText("Level Up!"), .76f - height * (i + 1), .76f - height * i, 34);
                 // Share the row fade; position the badge from the rendered XP counter below.
                 var badgeHolder = (RectTransform)badge.transform.parent;
                 badgeHolder.SetParent(row.transform, false);
@@ -159,8 +161,8 @@ public sealed class MarathonCastleSummaryUI : MonoBehaviour
             var row = (RectTransform)holder.parent;
             Vector3 position = row.InverseTransformPoint(label.transform.TransformPoint(new Vector3(character.xAdvance + 10, 0)));
             holder.anchoredPosition = new Vector2(position.x - row.rect.xMin, 0);
-            holder.sizeDelta = new Vector2(label.fontSize * 3.2f, 0);
             badge.enableAutoSizing = false; badge.fontSize = label.fontSize * .8f;
+            holder.sizeDelta = new Vector2(Mathf.Max(label.fontSize * 3.2f, badge.GetPreferredValues(badge.text).x + 8), 0);
             break;
         }
     }

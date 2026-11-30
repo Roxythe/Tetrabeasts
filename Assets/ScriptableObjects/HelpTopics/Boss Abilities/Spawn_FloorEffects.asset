@@ -18,4 +18,5 @@ MonoBehaviour:
     be spawned individually scattered across the board or in patterns of 2x2, 1x4,
     or 4x1. Possible floor effect types are posion, fire, and lightning.
   image: {fileID: -2150452836756340232, guid: dc0f4bc7092c40a40aecd2a1406b4a25, type: 3}
-  videoClip: {fileID: 32900000, guid: 306aa6ca85f7d66448f244b640f01710, type: 3}
+  videoClip: {fileID: 0}
+  demonstration: 14

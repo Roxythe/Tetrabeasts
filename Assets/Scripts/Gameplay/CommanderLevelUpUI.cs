@@ -62,6 +62,7 @@ public sealed class CommanderLevelUpUI : MonoBehaviour
             lights.seed = nextSeed != lights.seed ? nextSeed : unchecked(nextSeed + 1);
         }
         playing = true;
+        if (label) label.text = TetrabeastsLocalization.LocalizeText("Commander Level Up");
         gameObject.SetActive(true); transform.SetAsLastSibling();
         var assets = GameModeAssets.Load();
         if (AudioManager.I && assets && assets.commanderLevelUpSfx)

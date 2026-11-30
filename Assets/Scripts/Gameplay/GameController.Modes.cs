@@ -307,7 +307,7 @@ public partial class GameController
         view.RectTransform.pivot = new Vector2(0.5f, 0f);
         view.RectTransform.anchoredPosition = new Vector2(0, 12);
         view.RectTransform.sizeDelta = new Vector2(360, 50);
-        view.mainText.text = view.shadowText.text = "+" + amount + " Reinforcements";
+        view.mainText.text = view.shadowText.text = TetrabeastsLocalization.LocalizeFormat("+{0} Reinforcements", amount);
         view.mainText.color = new Color(0.5f, 1f, 0.45f);
         view.shadowText.color = Color.black;
         foreach (var text in new[] { view.mainText, view.shadowText })

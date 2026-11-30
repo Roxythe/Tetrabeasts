@@ -177,7 +177,12 @@ public sealed class MarathonRewardUI : MonoBehaviour
             compareAllToggle.SetIsOnWithoutNotify(SettingsStore.LoadMarathonCompareRewards());
             compareAllToggle.interactable = true;
         }
-        title.text = "Commander Level " + level + " - Choose Modifier";
+        title.text = TetrabeastsLocalization.LocalizeFormat("Commander Level {0} - Choose Modifier", level);
+        foreach (var label in confirmButton.GetComponentsInChildren<TMP_Text>(true))
+            label.text = TetrabeastsLocalization.LocalizeText("Confirm");
+        if (compareAllToggle)
+            foreach (var label in compareAllToggle.GetComponentsInChildren<TMP_Text>(true))
+                if (label.text != "X") label.text = TetrabeastsLocalization.LocalizeText("Compare Stat Changes");
         confirmButton.interactable = false;
         for (int i = 0; i < choices.Length; i++)
         {
@@ -190,13 +195,15 @@ public sealed class MarathonRewardUI : MonoBehaviour
             ConfigureCardArt(i, color, badColor);
             buffIcons[i].transform.parent.GetComponentInChildren<RewardIconBackdrop>(true).rarity = Rarity(p.buff);
             debuffIcons[i].transform.parent.GetComponentInChildren<RewardIconBackdrop>(true).rarity = Rarity(p.debuff);
-            choiceLabels[i].text = Rarity(p.buff) == Rarity(p.debuff) ? Rarity(p.buff).ToString() :
-                $"<color=#{ColorUtility.ToHtmlStringRGB(color)}>Buff: {Rarity(p.buff)}</color>\n<color=#{ColorUtility.ToHtmlStringRGB(badColor)}>Debuff: {Rarity(p.debuff)}</color>";
+            choiceLabels[i].text = Rarity(p.buff) == Rarity(p.debuff) ? TetrabeastsLocalization.LocalizeText(Rarity(p.buff).ToString()) :
+                TetrabeastsLocalization.LocalizeFormat("<color=#{0}>Buff: {1}</color>\n<color=#{2}>Debuff: {3}</color>",
+                    ColorUtility.ToHtmlStringRGB(color), TetrabeastsLocalization.LocalizeText(Rarity(p.buff).ToString()),
+                    ColorUtility.ToHtmlStringRGB(badColor), TetrabeastsLocalization.LocalizeText(Rarity(p.debuff).ToString()));
             choiceLabels[i].color = Rarity(p.buff) == Rarity(p.debuff) ? color : Color.white;
-            buffTitles[i].text = p.buff.displayName;
-            debuffTitles[i].text = p.debuff.displayName;
-            buffLabels[i].text = p.buff.description;
-            debuffLabels[i].text = p.debuff.description;
+            buffTitles[i].text = TetrabeastsLocalization.LocalizeText(p.buff.displayName);
+            debuffTitles[i].text = TetrabeastsLocalization.LocalizeText(p.debuff.displayName);
+            buffLabels[i].text = TetrabeastsLocalization.LocalizeText(p.buff.description);
+            debuffLabels[i].text = TetrabeastsLocalization.LocalizeText(p.debuff.description);
             buffTitles[i].color = colors.buffTitle; debuffTitles[i].color = colors.debuffTitle;
             buffLabels[i].color = colors.buffDescription; debuffLabels[i].color = colors.debuffDescription;
             buffBackgrounds[i].color = colors.buffBackground; debuffBackgrounds[i].color = colors.debuffBackground;

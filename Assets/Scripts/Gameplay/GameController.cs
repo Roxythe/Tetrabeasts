@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEditor;
@@ -1099,6 +1099,8 @@ public partial class GameController : MonoBehaviour
             if (LoadingScreen.IsVisible) yield return null;
 
             PrewarmSpecialAbilityPopup();
+
+            yield return PrewarmCombatPresentation();
 
             if (_specialFillCR != null) StopCoroutine(_specialFillCR);
             _specialFillCR = StartCoroutine(SpecialGaugeFillFieryCo());
@@ -10844,7 +10846,7 @@ public partial class GameController : MonoBehaviour
         }
     }
 
-    Color FireColor(float t)
+    public static Color SpecialReadyFireColor(float t)
     {
         // Loop red, orange, yellow, orange, red
         t = Mathf.Repeat(t, 1f);
@@ -10896,10 +10898,10 @@ public partial class GameController : MonoBehaviour
             t.enableVertexGradient = true;
 
             float tt = time * specialGradientShiftSpeed;
-            Color topL = FireColor(tt);
-            Color topR = FireColor(tt + 0.17f);
-            Color botL = Color.Lerp(FireColor(tt + 0.45f), new Color(0.55f, 0.05f, 0.05f, 1f), 0.45f);
-            Color botR = Color.Lerp(FireColor(tt + 0.62f), new Color(0.55f, 0.05f, 0.05f, 1f), 0.45f);
+            Color topL = SpecialReadyFireColor(tt);
+            Color topR = SpecialReadyFireColor(tt + 0.17f);
+            Color botL = Color.Lerp(SpecialReadyFireColor(tt + 0.45f), new Color(0.55f, 0.05f, 0.05f, 1f), 0.45f);
+            Color botR = Color.Lerp(SpecialReadyFireColor(tt + 0.62f), new Color(0.55f, 0.05f, 0.05f, 1f), 0.45f);
 
             t.colorGradient = new VertexGradient(topL, topR, botL, botR);
             t.color = Color.white;
@@ -10954,7 +10956,7 @@ public partial class GameController : MonoBehaviour
         float speed = Mathf.Lerp(specialGaugeFillMinSpeed, specialGaugeFillMaxSpeed, pct);
 
         _specialFillPhase += Time.unscaledDeltaTime * speed;
-        Color c = FireColor(_specialFillPhase);
+        Color c = SpecialReadyFireColor(_specialFillPhase);
 
         // Slightly brighten near full
         float boost = Mathf.Lerp(1f, specialGaugeFillColorBoost, pct);

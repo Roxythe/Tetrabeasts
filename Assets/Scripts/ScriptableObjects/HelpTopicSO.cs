@@ -11,4 +11,5 @@ public class HelpTopicSO : ScriptableObject
 
     public Sprite image;
     public VideoClip videoClip;       // optional
+    public HelpDemoKind demonstration;
 }

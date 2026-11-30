@@ -26,7 +26,7 @@ public sealed class BattleLogAutoFitLine : MonoBehaviour
         var rt = (RectTransform)transform;
         rt.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, availableWidth);
 
-        _tmp.ForceMeshUpdate();
+        // Preferred size calculation does not require building and uploading a mesh.
         float preferred = _tmp.GetPreferredValues(_tmp.text, availableWidth, 0f).y + extraPadding;
 
         _layout.minHeight = preferred;

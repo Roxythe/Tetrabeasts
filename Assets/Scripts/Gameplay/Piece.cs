@@ -52,6 +52,7 @@ public partial class Piece : MonoBehaviour
     bool hardDropVisualLockPending;
     bool completingVisualTransition;
     bool zipPadDropInProgress;
+    bool lockStarted;
     bool hintsDirty = true;
     float nextHintSafetyRefreshRealtime;
     readonly List<Vector2Int> hardDropPreviewBorderCells = new();
@@ -105,6 +106,7 @@ public partial class Piece : MonoBehaviour
 
     void OnEnable()
     {
+        lockStarted = false;
         fallTimer = 0f; lockTimer = 0f;
         ReleaseActiveVisuals();
         cells.Clear();
@@ -686,7 +688,7 @@ public partial class Piece : MonoBehaviour
         hardDropPreviewBorderCells.Clear();
     }
 
-    void AnimateVisualsForRotation(Vector2Int rotationOrigin, float rotationDegrees)
+    void AnimateVisualsForRotation()
     {
         var gc = GetGameController();
         float duration = gc ? gc.PieceRotationVisualDuration : 0f;
@@ -697,7 +699,9 @@ public partial class Piece : MonoBehaviour
             return;
         }
 
-        StartVisualTransition(duration, true, board.CellToAnchoredPos(rotationOrigin), rotationDegrees, null);
+        // Interpolate toward the actual rotated cells, including when another action is
+        // interrupted. Rotating unfinished visual positions produced a snap at the end.
+        StartVisualTransition(duration, false, Vector2.zero, 0f, null);
     }
 
     bool TryStartHardDropVisualLock()
@@ -910,18 +914,17 @@ public partial class Piece : MonoBehaviour
 
     void RotateCW(bool notifyTutorial = false)
     {
-        Vector2Int rotationOrigin = origin;
+        if (cells.Count == 0) return;
+        Vector2Int rotationOrigin = cells[Mathf.Clamp(data.RotationAnchorIndex, 0, cells.Count - 1)];
         candidateCells.Clear();
         for (int i = 0; i < cells.Count; i++)
         {
-            var r = cells[i] - origin; // Around origin
-            var rot = new Vector2Int(r.y, -r.x);
-            candidateCells.Add(origin + rot);
+            candidateCells.Add(TetrominoData.RotateCell(cells[i], rotationOrigin, true));
         }
         if (board.Valid(candidateCells))
         {
             for (int i = 0; i < cells.Count; i++) cells[i] = candidateCells[i];
-            AnimateVisualsForRotation(rotationOrigin, -90f);
+            AnimateVisualsForRotation();
             MarkHintsDirty();
             if (notifyTutorial)
                 NotifyTutorialEvent(TutorialGameplayEvent.RotateClockwise);
@@ -930,18 +933,17 @@ public partial class Piece : MonoBehaviour
 
     void RotateCCW(bool notifyTutorial = false)
     {
-        Vector2Int rotationOrigin = origin;
+        if (cells.Count == 0) return;
+        Vector2Int rotationOrigin = cells[Mathf.Clamp(data.RotationAnchorIndex, 0, cells.Count - 1)];
         candidateCells.Clear();
         for (int i = 0; i < cells.Count; i++)
         {
-            var r = cells[i] - origin;
-            var rot = new Vector2Int(-r.y, r.x);
-            candidateCells.Add(origin + rot);
+            candidateCells.Add(TetrominoData.RotateCell(cells[i], rotationOrigin, false));
         }
         if (board.Valid(candidateCells))
         {
             for (int i = 0; i < cells.Count; i++) cells[i] = candidateCells[i];
-            AnimateVisualsForRotation(rotationOrigin, 90f);
+            AnimateVisualsForRotation();
             MarkHintsDirty();
             if (notifyTutorial)
                 NotifyTutorialEvent(TutorialGameplayEvent.RotateCounterClockwise);
@@ -950,6 +952,9 @@ public partial class Piece : MonoBehaviour
 
     void Lock()
     {
+        if (lockStarted || !enabled || !board || !data || cells.Count == 0) return;
+        lockStarted = true;
+
         if (visualTransitionCoroutine != null && !completingVisualTransition)
             StopCoroutine(visualTransitionCoroutine);
 
@@ -1129,6 +1134,7 @@ public partial class Piece : MonoBehaviour
             if (AudioManager.I && data.specialSFX) AudioManager.I.PlaySFX(data.specialSFX);
 
             enabled = false;
+            if (data.special == SpecialType.Bolt) LightningStrikeOverlay.Play(board, center.x);
             gc.StartCoroutine(CoResolveDestructiveSpecial(board, gc, center, toRemove, envAffected));
 
             return;

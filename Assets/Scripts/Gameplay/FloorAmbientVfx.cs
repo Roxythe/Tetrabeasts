@@ -5,9 +5,10 @@ using UnityEngine.UI;
 public sealed class FloorAmbientVfx : MaskableGraphic
 {
     public Board.FloorEffectType kind;
+    public bool useUnscaledTime;
     float clock;
     protected override void Awake() { base.Awake(); raycastTarget = false; }
-    void Update() { clock += Time.deltaTime; SetVerticesDirty(); }
+    void Update() { clock += useUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime; SetVerticesDirty(); }
     public static void Attach(Image border, Board.FloorEffectType type)
     {
         var existing = border.GetComponentInChildren<FloorAmbientVfx>(true);

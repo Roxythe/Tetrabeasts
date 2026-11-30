@@ -27,11 +27,14 @@ public class HelpMenuUI : MonoBehaviour
     public VideoPlayer videoPlayer;
     VideoClip _pendingClip;
     Coroutine _infoImageVfxCR;
+    HelpScenarioPlayer _scenarioPlayer;
     RectMask2D _zipPadPreviewMask;
     readonly List<Image> _zipPadPreviewImages = new();
     bool _infoImageDefaultsCached;
     Vector3 _infoImageDefaultScale = Vector3.one;
     Quaternion _infoImageDefaultRotation = Quaternion.identity;
+    bool _descriptionLayoutCached;
+    Vector2 _backgroundAnchorMin, _backgroundAnchorMax, _backgroundPosition, _backgroundSize, _backgroundPivot;
 
     readonly Dictionary<string, HelpCategoryHeaderUI> _headers = new();
     readonly Dictionary<string, List<HelpTopicButtonUI>> _topicButtonsByCategory = new();
@@ -50,6 +53,7 @@ public class HelpMenuUI : MonoBehaviour
         CacheInfoImageDefaults();
         RebuildSidebar();
         ShowDefault();
+        HookHelpButtonSounds();
     }
 
     void OnDisable()
@@ -59,6 +63,7 @@ public class HelpMenuUI : MonoBehaviour
         TetrabeastsControls.BindingsChanged -= OnControlsChanged;
         TetrabeastsControls.PlatformDefaultProfileChanged -= OnControlsChanged;
         UnhookVideoEvents();
+        StopAndHideVideo(clearTexture: false);
         StopInfoImageVfx();
         SetDescriptionBackgroundVisible(false);
     }
@@ -106,6 +111,7 @@ public class HelpMenuUI : MonoBehaviour
 
         if (!string.IsNullOrEmpty(_openCategory) && _topicButtonsByCategory.ContainsKey(_openCategory))
             SetCategoryExpandedExclusive(_openCategory, true);
+        HookHelpButtonSounds();
     }
 
     void SetCategoryExpanded(string category, bool expanded)
@@ -151,6 +157,8 @@ public class HelpMenuUI : MonoBehaviour
         if (!topic) return;
 
         _currentTopic = topic;
+        foreach (var buttons in _topicButtonsByCategory.Values)
+            foreach (var topicButton in buttons) topicButton.SetSelected(topicButton.Topic == topic);
 
         if (titleText) titleText.text = TetrabeastsLocalization.LocalizeText(topic.title);
 
@@ -161,6 +169,7 @@ public class HelpMenuUI : MonoBehaviour
             descriptionText.text = TetrabeastsControls.ResolveControlPromptTokens(localizedDescription);
         }
         SetDescriptionBackgroundVisible(!string.IsNullOrWhiteSpace(localizedDescription));
+        FitDescriptionBackground(topic.image != null);
 
         if (infoImage)
         {
@@ -170,7 +179,16 @@ public class HelpMenuUI : MonoBehaviour
             StartInfoImageVfx(topic.image);
         }
 
-        // Video
+        StopAndHideVideo(clearTexture: false);
+        if (topic.demonstration != HelpDemoKind.None && videoRawImage && videoRoot)
+        {
+            videoRoot.SetActive(true);
+            if (!_scenarioPlayer) _scenarioPlayer = HelpScenarioPlayer.Create(videoRawImage.rectTransform);
+            _scenarioPlayer.Show(topic.demonstration, descriptionText ? descriptionText.font : titleText.font);
+            return;
+        }
+
+        // Legacy fallback for topics that explicitly retain a video.
         bool hasVideo = topic.videoClip != null && videoPlayer != null && videoRawImage != null;
 
         if (!hasVideo)
@@ -261,6 +279,42 @@ public class HelpMenuUI : MonoBehaviour
             descriptionBackgroundBox.SetActive(visible);
     }
 
+    void HookHelpButtonSounds()
+    {
+        var art = GameplayPresentationAssets.Load();
+        if (!art) return;
+        foreach (var button in GetComponentsInChildren<Button>(true))
+        {
+            var sfx = button.GetComponent<UIButtonSFX>() ?? button.gameObject.AddComponent<UIButtonSFX>();
+            sfx.hoverClip = art.uiHover;
+            sfx.clickClip = art.uiClick;
+            UIButtonTargetVisual.Ensure(button.gameObject);
+        }
+    }
+
+    void FitDescriptionBackground(bool hasImage)
+    {
+        if (!descriptionBackgroundBox || !descriptionText) return;
+        var background = (RectTransform)descriptionBackgroundBox.transform;
+        if (!_descriptionLayoutCached)
+        {
+            _descriptionLayoutCached = true;
+            _backgroundAnchorMin = background.anchorMin; _backgroundAnchorMax = background.anchorMax;
+            _backgroundPosition = background.anchoredPosition; _backgroundSize = background.sizeDelta; _backgroundPivot = background.pivot;
+        }
+        background.anchorMin = _backgroundAnchorMin; background.anchorMax = _backgroundAnchorMax;
+        background.pivot = _backgroundPivot; background.anchoredPosition = _backgroundPosition; background.sizeDelta = _backgroundSize;
+        if (hasImage) return;
+        // Keep the authored text position; remove only the unused image area and retain padding.
+        var corners = new Vector3[4]; descriptionText.rectTransform.GetWorldCorners(corners);
+        var parent = background.parent;
+        float left = parent.InverseTransformPoint(corners[0]).x - 20f;
+        float right = parent.InverseTransformPoint(corners[2]).x + 20f;
+        var local = background.localPosition;
+        background.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, right-left);
+        local.x = Mathf.Lerp(left,right,background.pivot.x); background.localPosition = local;
+    }
+
     void HookVideoEvents()
     {
         if (!videoPlayer) return;
@@ -276,7 +330,7 @@ public class HelpMenuUI : MonoBehaviour
 
     void OnVideoPrepared(VideoPlayer vp)
     {
-        if (_pendingClip != null && vp.clip != _pendingClip)
+        if (_pendingClip == null || vp.clip != _pendingClip)
             return;
 
         vp.isLooping = true;
@@ -285,6 +339,7 @@ public class HelpMenuUI : MonoBehaviour
 
     void StopAndHideVideo(bool clearTexture)
     {
+        if (_scenarioPlayer) _scenarioPlayer.Stop();
         if (videoPlayer)
         {
             videoPlayer.Stop();

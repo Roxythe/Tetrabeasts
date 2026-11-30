@@ -76,16 +76,18 @@ public partial class Board
         if (targets.Count == 0 && kind != SpecialType.Bolt) yield break;
         LightningColumnSpark columnSpark = null;
         float sparkSeconds = 0;
-        if (kind == SpecialType.Bolt)
+        if (kind == SpecialType.Bolt && epicenter.y > 0)
         {
-            var contact = new Vector2Int(Mathf.Clamp(epicenter.x, 0, width - 1), Mathf.Clamp(epicenter.y, 0, height - 1));
+            // The special occupies the impact cell; only the cells below it are struck.
+            var contact = new Vector2Int(Mathf.Clamp(epicenter.x, 0, width - 1), Mathf.Clamp(epicenter.y - 1, 0, height - 1));
             Vector2 bottom = CellToAnchoredPos(new Vector2Int(contact.x, 0)) - Vector2.up * GetCellSize().y * .5f;
             columnSpark = LightningColumnSpark.Create(overlayRoot ? overlayRoot : gridRoot, CellToAnchoredPos(contact) + Vector2.up * GetCellSize().y * .5f, bottom, GetCellSize());
-            sparkSeconds = Mathf.Max(.3f, (contact.y + 2) * .11f);
+            sparkSeconds = Mathf.Clamp((contact.y + 2) * .035f, .16f, .6f);
         }
         var debris = PixelDebrisVfx.Create(canvas);
         float size = GetCellSize().x * Mathf.Abs(gridRoot.lossyScale.x) / Mathf.Max(.0001f, Mathf.Abs(canvas.transform.lossyScale.x));
-        float duration = kind == SpecialType.Bomb ? .23f : kind == SpecialType.Death ? .75f : .55f;
+        // Debris continues fading independently; spawning need not wait for its full lifetime.
+        float duration = kind == SpecialType.Bomb ? .23f : kind == SpecialType.Death ? .75f : .12f;
         float lastDelay = 0;
         float Delay(SpecialTarget target) => columnSpark ? columnSpark.ProgressPastCell(CellToAnchoredPos(target.cell).y - GetCellSize().y * .5f) * sparkSeconds : 0;
         foreach (var target in targets) lastDelay = Mathf.Max(lastDelay, Delay(target));

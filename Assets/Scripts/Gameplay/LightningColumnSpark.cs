@@ -51,13 +51,13 @@ public sealed class LightningColumnSpark : MaskableGraphic
                 if (distance > r.width * .5f && distance < r.width * .5f + r.height)
                     next.x += Mathf.Sin(i * 4.7f + progress * 70 + side) * pixel * .7f;
                 float alpha = (1 - i / 13f) * opacity;
-                Line(mesh, previous, next, pixel * 3.5f, new Color(.05f, .45f, 1f, alpha * .4f));
-                Line(mesh, previous, next, pixel, new Color(.8f, .95f, 1f, alpha));
+                Line(mesh, previous, next, pixel * 6f, new Color(.05f, .45f, 1f, alpha * .55f));
+                Line(mesh, previous, next, pixel * 2.2f, new Color(.8f, .95f, 1f, alpha));
                 previous = next;
                 if (distance <= 0) break;
             }
-            FloorAmbientVfx.Quad(mesh, headPoint, Vector2.one * pixel * 4, new Color(.15f, .6f, 1, opacity * .45f));
-            FloorAmbientVfx.Quad(mesh, headPoint, Vector2.one * pixel * 2, new Color(.9f, 1, 1, opacity));
+            FloorAmbientVfx.Quad(mesh, headPoint, Vector2.one * pixel * 5, new Color(.15f, .6f, 1, opacity * .5f));
+            FloorAmbientVfx.Quad(mesh, headPoint, Vector2.one * pixel * 3.4f, new Color(.9f, 1, 1, opacity));
         }
     }
     static void Line(VertexHelper mesh, Vector2 a, Vector2 b, float width, Color tint)

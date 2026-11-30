@@ -1,0 +1,66 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4e94c86a5c94089b0814408789c9c63, type: 3}
+  m_Name: GameplayPresentationAssets
+  m_EditorClassIdentifier: Assembly-CSharp::GameplayPresentationAssets
+  lightningStrikes:
+  - {fileID: 9002608597533812889, guid: be4ddde8b659f744cb9358ec9bac3309, type: 3}
+  - {fileID: 4744579560759666364, guid: 8458da359cb12e04baa0472737cae0cf, type: 3}
+  - {fileID: 5144781765655156602, guid: 7e02bcd5cef9c324c8244f20696329b6, type: 3}
+  lightningSounds:
+  - {fileID: 8300000, guid: 40be01e38b8931a48986bd6163093cf3, type: 3}
+  - {fileID: 8300000, guid: 8c140b1c8da77944dbab6e03bc4976fd, type: 3}
+  - {fileID: 8300000, guid: c02655a91c14cd145bd1085c72b9dc2c, type: 3}
+  - {fileID: 8300000, guid: 88ec6b8b9d8673540865aaf7b9ea8586, type: 3}
+  castle: {fileID: 11400000, guid: e3344096f4bcc724c9a2efed9ccedc29, type: 2}
+  monsters:
+  - {fileID: 11400000, guid: 433e723cd1e13c44185e776bf85f5eec, type: 2}
+  - {fileID: 11400000, guid: beed2f869003d004da23471404171e2d, type: 2}
+  - {fileID: 11400000, guid: d4d85dbe02ecb8842a4f7113ddd64b76, type: 2}
+  - {fileID: 11400000, guid: d9b2cf3a66b90e94e87a013247773b65, type: 2}
+  pieces:
+  - {fileID: 11400000, guid: 753f83587d342c541ad9edfe4af1bde5, type: 2}
+  - {fileID: 11400000, guid: b056683f4cc96714f84c916eb0d2fe31, type: 2}
+  - {fileID: 11400000, guid: 78ec121dc0e538141b86506fac6e7a8d, type: 2}
+  - {fileID: 11400000, guid: d2d37792bd3897d458d808731e0176b7, type: 2}
+  bomb: {fileID: 11400000, guid: 76d1cbaa83a0dd040b55b04bd2932b37, type: 2}
+  bolt: {fileID: 11400000, guid: ff62e5aa180367e43935c6bf3098f5fc, type: 2}
+  death: {fileID: 11400000, guid: 3b2b178012d4e3f45a1be4fffc5b8def, type: 2}
+  earthquake: {fileID: 11400000, guid: 83208262cc66a7143b101ba8cdb0d548, type: 2}
+  poison: {fileID: -2150452836756340232, guid: dc0f4bc7092c40a40aecd2a1406b4a25, type: 3}
+  fire: {fileID: -2737431570772258390, guid: 3f2b08c7023ae6045a1a36eda95861fd, type: 3}
+  lightning: {fileID: -4774492201383427687, guid: 860ad36f38971b241b3613006f023743, type: 3}
+  spikeLow: {fileID: -7474534166531757267, guid: 59afb05ab829e434785e507c432aaa87, type: 3}
+  spikeHigh: {fileID: -332607259968299230, guid: d6e21328398368d47b3cb6a083dfb8f3, type: 3}
+  stone: {fileID: 5140489583097488631, guid: e2fde54b94567a041b0c3c74f678b493, type: 3}
+  pylon: {fileID: -426408492941337583, guid: c6a96956e20e0134e9634264395fe1f3, type: 3}
+  explosive: {fileID: 21300000, guid: 769a4051cad8b3841828f0aa68867ab0, type: 3}
+  dead: {fileID: 4359828363970621520, guid: 23220f222bf0b93409d8cd73e0c7dd0b, type: 3}
+  commander: {fileID: 11400000, guid: 522ec691af63f98439dd7b2789627a17, type: 2}
+  castleGauge: {fileID: 369178295, guid: dee61ff8494c429083f1335a953b41d2, type: 3}
+  reserveGauge: {fileID: 1132580154, guid: 222ad347e9514cb7a72125eb911020bc, type: 3}
+  specialGauge: {fileID: 770404773581705926, guid: 19f832125037c1e4098247fab38bb0c1, type: 3}
+  teleport: {fileID: 21300000, guid: b8b76259fcc46f548856a278ed851aa6, type: 3}
+  zipPad: {fileID: 21300000, guid: a385ac52fbe1460408aa10d725fdb239, type: 3}
+  lightningWarning: {fileID: -7430558899833497709, guid: fc848ad20e1533246a7e5adedce199b7, type: 3}
+  magicShieldDome: {fileID: 4281088507053758753, guid: 82f62f80a25730a4abfca8ad55aa938a, type: 3}
+  rowBlastWarning: {fileID: -4364613411904784052, guid: d7609c71eb781fd4caca65888f6f03b4, type: 3}
+  siphonParticles: {fileID: 1717801695604134146, guid: f0c4f2773f6589345876bf4c52841175, type: 3}
+  uiHover: {fileID: 8300000, guid: dae9f1364bb247044be20a7795e60123, type: 3}
+  uiClick: {fileID: 8300000, guid: 731b97b241116d84aa62d03a949ca0e8, type: 3}
+  stoneDamaged: {fileID: -4139635074411779728, guid: 6de9e73b3b056de4ab4f209346a15b7f, type: 3}
+  stoneCritical: {fileID: -8822111029399401767, guid: a2046d0780b221d48a775a3ba76c5567, type: 3}
+  obstacleBackground: {fileID: 3066412145347965409, guid: 31244b13aa6488140b0cbbe8cd4f3454, type: 3}
+  fullBoardWarning: {fileID: 7805902445396465781, guid: 5bb3ce31ac7e6954584de0395ebea701, type: 3}
+  invulnerabilityShield: {fileID: 7557810352297214933, guid: 5e5bc51fd1422d24ca95a0e8b541df2f, type: 3}
+  gravityBoost: {fileID: 21300000, guid: 90a5271ed2b6c9f41b73bb0ebef9c720, type: 3}
+  forcedDuplication: {fileID: 21300000, guid: 95f8d8664f7c373459f6a558bcb2e4cf, type: 3}
