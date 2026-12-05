@@ -15,10 +15,48 @@ public partial class VolumePanelUI
     [SerializeField] RectTransform stickyPlaylistHeader;
     [SerializeField] TMP_Text stickyPlaylistLabel;
     [SerializeField] Toggle songPopupToggle;
+    TMP_Text currentGameplaySongLabel;
+    AudioClip displayedGameplaySong;
+    string displayedSongLanguage, displayedSongTitle;
+
+    void RefreshPlaylistSongLabel()
+    {
+        if (!playlistPanel || !playlistPanel.activeInHierarchy) return;
+        if (!currentGameplaySongLabel)
+            currentGameplaySongLabel = playlistPanel.transform.Find("Playlist_Hint")?.GetComponent<TMP_Text>();
+        if (!currentGameplaySongLabel) return;
+        var song = AudioManager.I ? AudioManager.I.CurrentGameplaySong : null;
+        string language = TetrabeastsLocalization.CurrentLanguageCode;
+        if (displayedSongTitle == null || displayedGameplaySong != song || displayedSongLanguage != language)
+        {
+            displayedGameplaySong = song; displayedSongLanguage = language;
+            displayedSongTitle = TetrabeastsLocalization.LocalizeFormat("Current Song: {0}", song ? GameplayPlaylist.Title(song) : "");
+        }
+        if (currentGameplaySongLabel.text != displayedSongTitle) currentGameplaySongLabel.text = displayedSongTitle;
+    }
+
+    void ConfigureStickyPlaylistHeader()
+    {
+        if (!stickyPlaylistHeader) return;
+        stickyPlaylistHeader.anchorMin = new Vector2(0, 1);
+        stickyPlaylistHeader.anchorMax = Vector2.one;
+        stickyPlaylistHeader.pivot = new Vector2(.5f, 1);
+        stickyPlaylistHeader.sizeDelta = new Vector2(2, 54);
+        stickyPlaylistHeader.anchoredPosition = new Vector2(0, 1);
+        stickyPlaylistHeader.SetAsLastSibling();
+        var background = stickyPlaylistHeader.GetComponent<Image>();
+        if (background)
+        {
+            background.color = new Color(.04f, .04f, .06f, 1f);
+            background.raycastTarget = true;
+        }
+        if (stickyPlaylistLabel) stickyPlaylistLabel.raycastTarget = false;
+    }
 
     void EnsurePlaylistUI()
     {
         if (!playlistPanel) BuildPlaylistUI();
+        ConfigureStickyPlaylistHeader();
         if (!Application.isPlaying) return;
         WireSettingsTabs();
         songPopupToggle.onValueChanged.RemoveListener(SettingsStore.SaveSongPopupEnabled);
@@ -111,11 +149,13 @@ public partial class VolumePanelUI
         stickyPlaylistHeader.anchorMin = new Vector2(0, 1);
         stickyPlaylistHeader.anchorMax = Vector2.one;
         stickyPlaylistHeader.pivot = new Vector2(0.5f, 1);
-        stickyPlaylistHeader.sizeDelta = new Vector2(0, 44);
+        stickyPlaylistHeader.sizeDelta = new Vector2(2, 54);
+        stickyPlaylistHeader.anchoredPosition = new Vector2(0, 1);
         stickyPlaylistLabel = PlaylistText(sticky.transform, "Label", "", 25, TextAlignmentOptions.Left);
         stickyPlaylistLabel.color = new Color(1, 0.72f, 0.25f);
         StretchToFill(stickyPlaylistLabel.rectTransform, new Vector2(12, 0), new Vector2(-6, 0));
-        sticky.raycastTarget = stickyPlaylistLabel.raycastTarget = false;
+        sticky.raycastTarget = true;
+        stickyPlaylistLabel.raycastTarget = false;
 
         var track = CreateImage(scrollGo.transform, "Scroll_Track", new Color(0.12f, 0.12f, 0.15f, 1));
         track.raycastTarget = true;
@@ -268,7 +308,7 @@ public partial class VolumePanelUI
         stickyPlaylistHeader.gameObject.SetActive(current >= 0);
         if (current < 0) return;
         stickyPlaylistLabel.text = playlistHeaders[current].text;
-        stickyPlaylistHeader.anchoredPosition = Vector2.zero;
+        stickyPlaylistHeader.anchoredPosition = new Vector2(0, 1);
     }
 
     void CopyPlaylistPanelImage(string sourceName, Transform parent = null)

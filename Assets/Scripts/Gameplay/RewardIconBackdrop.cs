@@ -11,12 +11,22 @@ public sealed class RewardIconBackdrop : MaskableGraphic
     public RunModRarity rarity;
     public bool isDebuff;
     public Image plate;
+    public RewardIconAura aura;
+    [Tooltip("Shared with gameplay. Edit this asset's Intensity and Aura controls to tune this rarity/polarity everywhere.")]
+    public RewardIconAnimationProfile animationProfile;
+    [Header("Animation preview")]
+    [Tooltip("Loop without hovering. Intended for the standalone animation prefabs.")]
+    public bool previewAnimation;
+    [Min(0f)] public float animationSpeed = 1f;
     bool highlighted;
     float clock;
+    public bool IsAnimating => highlighted || previewAnimation;
+    public float AnimationTime => clock;
+    public RewardIconAnimationProfile Profile => animationProfile ? animationProfile : RewardIconAnimationProfile.For(rarity, isDebuff);
     public void SetHighlighted(bool value)
     {
         if (highlighted == value) return;
-        highlighted = value; SetVerticesDirty();
+        highlighted = value; DirtyAnimation();
     }
     public static RewardIconBackdrop Attach(Image image, Color rarity)
     {
@@ -37,16 +47,55 @@ public sealed class RewardIconBackdrop : MaskableGraphic
             view.plate.transform.SetParent(image.transform.parent, false);
         }
         view.plate.color = view.plateColor; view.plate.raycastTarget = false;
+        var auraObject = image.transform.parent.Find(image.name + " Rarity Aura");
+        view.aura = auraObject ? auraObject.GetComponent<RewardIconAura>() : null;
+        if (!view.aura)
+        {
+            view.aura = new GameObject(image.name + " Rarity Aura", typeof(RectTransform), typeof(CanvasRenderer), typeof(RewardIconAura)).GetComponent<RewardIconAura>();
+            view.aura.transform.SetParent(image.transform.parent, false);
+        }
+        view.aura.owner = view; view.aura.raycastTarget = false;
         // The old gold sprite frame covered this rarity-colored frame.
         var oldBorder = image.transform.parent.Find("Icon Border");
         if (oldBorder) oldBorder.gameObject.SetActive(false);
         view.Fit();
-        view.plate.transform.SetAsFirstSibling();
+        PlaceBefore(view.aura.transform, image.transform);
+        PlaceBefore(view.plate.transform, image.transform);
         view.transform.SetAsLastSibling();
         view.SetAllDirty();
         return view;
     }
-    void Update() { Fit(); if (highlighted) { clock += Time.unscaledDeltaTime; SetVerticesDirty(); } }
+    void DirtyAnimation() { SetVerticesDirty(); if (aura) aura.SetVerticesDirty(); }
+    static void PlaceBefore(Transform item, Transform target)
+    {
+        int index = target.GetSiblingIndex();
+        if (item.GetSiblingIndex() < index) index--;
+        item.SetSiblingIndex(index);
+    }
+    void Update() { Fit(); if (IsAnimating && Application.isPlaying) { clock += Time.unscaledDeltaTime * animationSpeed; DirtyAnimation(); } }
+#if UNITY_EDITOR
+    double lastEditorTime;
+    protected override void OnEnable()
+    {
+        base.OnEnable(); lastEditorTime = UnityEditor.EditorApplication.timeSinceStartup;
+        UnityEditor.EditorApplication.update += PreviewTick;
+    }
+    protected override void OnDisable()
+    {
+        UnityEditor.EditorApplication.update -= PreviewTick;
+        base.OnDisable();
+    }
+    void PreviewTick()
+    {
+        double now = UnityEditor.EditorApplication.timeSinceStartup;
+        if (Application.isPlaying || !previewAnimation) { lastEditorTime = now; return; }
+        if (now - lastEditorTime < 1d / 30d) return;
+        clock += (float)System.Math.Min(.1d, now - lastEditorTime) * animationSpeed;
+        lastEditorTime = now; Fit(); DirtyAnimation();
+        UnityEditor.EditorApplication.QueuePlayerLoopUpdate();
+        UnityEditor.SceneView.RepaintAll();
+    }
+#endif
     void Fit()
     {
         if (!icon) return;
@@ -61,113 +110,70 @@ public sealed class RewardIconBackdrop : MaskableGraphic
             r.pivot = rectTransform.pivot; r.anchoredPosition = rectTransform.anchoredPosition;
             r.sizeDelta = rectTransform.sizeDelta; r.localScale = rectTransform.localScale;
         }
-    }
-    protected override void OnPopulateMesh(VertexHelper vh)
-    {
-        vh.Clear(); Rect r = rectTransform.rect;
-        int tier = (int)rarity;
-        Color glow = color;
-        glow.a = highlighted ? .75f + .25f * Mathf.Sin(clock * (2 + tier)) : 1f;
-        float edge = 2f + (highlighted ? tier * .45f : 0);
-        FloorAmbientVfx.Quad(vh, new Vector2(r.center.x, r.yMin + edge), new Vector2(r.width - edge * 2, edge), glow);
-        FloorAmbientVfx.Quad(vh, new Vector2(r.center.x, r.yMax - edge), new Vector2(r.width - edge * 2, edge), glow);
-        FloorAmbientVfx.Quad(vh, new Vector2(r.xMin + edge, r.center.y), new Vector2(edge, r.height - edge * 2), glow);
-        FloorAmbientVfx.Quad(vh, new Vector2(r.xMax - edge, r.center.y), new Vector2(edge, r.height - edge * 2), glow);
-        if (!highlighted) return;
-        if (tier > 0) { DrawRarityEffect(vh, r, tier); return; }
-        int sparks = 2 + tier * 2;
-        for (int i = 0; i < sparks; i++)
+        if (aura)
         {
-            float p = Mathf.Repeat(clock * (.16f + tier * .06f) + (float)i / sparks, 1) * 4;
-            Vector2 point = p < 1 ? new Vector2(Mathf.Lerp(r.xMin + edge, r.xMax - edge, p), r.yMax - edge) :
-                p < 2 ? new Vector2(r.xMax - edge, Mathf.Lerp(r.yMax - edge, r.yMin + edge, p - 1)) :
-                p < 3 ? new Vector2(Mathf.Lerp(r.xMax - edge, r.xMin + edge, p - 2), r.yMin + edge) :
-                new Vector2(r.xMin + edge, Mathf.Lerp(r.yMin + edge, r.yMax - edge, p - 3));
-            float size = 3 + tier * 1.2f;
-            if (tier > 0)
-            {
-                Color halo = color; halo.a = .3f;
-                FloorAmbientVfx.Quad(vh, point, Vector2.one * size * 2, halo);
-                if (tier >= 2)
-                {
-                    FloorAmbientVfx.Quad(vh, point, new Vector2(size * 2.6f, 1.5f), glow);
-                    FloorAmbientVfx.Quad(vh, point, new Vector2(1.5f, size * 2.6f), glow);
-                }
-            }
-            FloorAmbientVfx.Quad(vh, point, Vector2.one * size, Color.Lerp(color, Color.white, .85f));
+            // Repair older preview prefabs too, without reordering correct hierarchies.
+            if (aura.transform.GetSiblingIndex() > (plate ? plate.transform : icon).GetSiblingIndex())
+                PlaceBefore(aura.transform, plate ? plate.transform : icon);
+            var r = aura.rectTransform;
+            r.anchorMin = rectTransform.anchorMin; r.anchorMax = rectTransform.anchorMax;
+            r.pivot = rectTransform.pivot; r.anchoredPosition = rectTransform.anchoredPosition;
+            r.sizeDelta = rectTransform.sizeDelta; r.localScale = rectTransform.localScale;
         }
     }
+    protected override void OnPopulateMesh(VertexHelper mesh)
+    {
+        mesh.Clear();
+        Rect rect = rectTransform.rect;
+        var profile = Profile;
+        float strength = profile ? Mathf.Clamp(profile.intensity, 0, 4) : 1;
+        bool animate = IsAnimating && strength > 0;
+        Color frame = color;
+        frame.a *= animate ? .85f + .15f * Mathf.Sin(clock * 3) : 1;
+        const float edge = 2f;
+        FloorAmbientVfx.Quad(mesh, new Vector2(rect.center.x, rect.yMin + edge), new Vector2(rect.width - edge * 2, edge), frame);
+        FloorAmbientVfx.Quad(mesh, new Vector2(rect.center.x, rect.yMax - edge), new Vector2(rect.width - edge * 2, edge), frame);
+        FloorAmbientVfx.Quad(mesh, new Vector2(rect.xMin + edge, rect.center.y), new Vector2(edge, rect.height - edge * 2), frame);
+        FloorAmbientVfx.Quad(mesh, new Vector2(rect.xMax - edge, rect.center.y), new Vector2(edge, rect.height - edge * 2), frame);
+        if (!animate) return;
 
-    void DrawRarityEffect(VertexHelper mesh, Rect rect, int tier)
-    {
+        // Original common effect: two opposing pixels make a continuous circuit.
+        float width = Mathf.Max(1f, rect.width - edge * 2);
+        float height = Mathf.Max(1f, rect.height - edge * 2);
+        float perimeter = 2f * (width + height);
+        for (int i = 0; i < 2; i++)
+        {
+            float d = Mathf.Repeat(clock * (profile ? profile.circuitCyclesPerSecond : .16f) + i * .5f, 1f) * perimeter;
+            Vector2 p;
+            if (d < width) p = new Vector2(rect.xMin + edge + d, rect.yMax - edge);
+            else if ((d -= width) < height) p = new Vector2(rect.xMax - edge, rect.yMax - edge - d);
+            else if ((d -= height) < width) p = new Vector2(rect.xMax - edge - d, rect.yMin + edge);
+            else p = new Vector2(rect.xMin + edge, rect.yMin + edge + d - width);
+            FloorAmbientVfx.Quad(mesh, p, Vector2.one * ((profile ? profile.circuitPixelSize : 3f) + 2), new Color(0, 0, 0, color.a));
+            FloorAmbientVfx.Quad(mesh, p, Vector2.one * (profile ? profile.circuitPixelSize : 3f), color);
+        }
+
+        // All rarities share the original uncommon motion: rising sparkles for
+        // buffs and falling embers for debuffs. The shared profile controls strength.
+        int count = Mathf.Clamp(Mathf.RoundToInt((profile ? profile.particleCount : 9) * strength), 1, 64);
+        float speed = profile ? profile.cyclesPerSecond : .65f;
+        float size = (profile ? profile.particleSize : 1) * Mathf.Sqrt(strength);
+        float travel = (profile ? profile.travelDistance : 16) * Mathf.Sqrt(strength);
         float radius = Mathf.Min(rect.width, rect.height) * .52f;
-        Color bright = Color.Lerp(color, isDebuff ? new Color(.6f, .05f, .16f) : Color.white, isDebuff ? .32f : .65f);
-        Vector2 Polar(float angle, float distance) => rect.center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * distance;
-        Color Alpha(Color tint, float a) { tint.a = a; return tint; }
-        if (tier == 1)
+        Color bright = Color.Lerp(color, isDebuff ? Color.black : Color.white, isDebuff ? .12f : .65f);
+        for (int i = 0; i < count; i++)
         {
-            // Bright ascending motes / falling embers, staggered around the perimeter.
-            for (int i = 0; i < 9; i++)
+            float t = Mathf.Repeat(clock * speed + i * .137f, 1);
+            float angle = i * 2.4f;
+            Vector2 point = rect.center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius * (.86f + .2f * t);
+            point.y += (isDebuff ? -1 : 1) * t * travel;
+            float alpha = Mathf.Sin(t * Mathf.PI);
+            Color tint = bright; tint.a = alpha * color.a;
+            Diamond(mesh, point, new Vector2(2.5f, isDebuff ? 5 : 3.5f) * (alpha * size), tint);
+            if (!isDebuff)
             {
-                float t = Mathf.Repeat(clock * .65f + i * .137f, 1);
-                Vector2 p = Polar(i * 2.4f, radius * (.86f + .2f * t));
-                p.y += (isDebuff ? -1 : 1) * t * 16;
-                float a = Mathf.Sin(t * Mathf.PI);
-                Diamond(mesh, p, new Vector2(2.5f, isDebuff ? 5 : 3.5f) * a, Alpha(bright, a));
-                if (!isDebuff) Line(mesh, p - Vector2.right * 4 * a, p + Vector2.right * 4 * a, 1, Alpha(color, a));
-            }
-        }
-        else if (tier == 2)
-        {
-            // Broken arcs leap between three perimeter nodes; cursed arcs claw inward.
-            for (int i = 0; i < 3; i++)
-            {
-                float phase = clock * (isDebuff ? -.55f : .8f) + i * Mathf.PI * 2 / 3;
-                Vector2 previous = Polar(phase, radius);
-                for (int j = 1; j <= 9; j++)
-                {
-                    float angle = phase + j * .14f;
-                    float r = radius + Mathf.Sin(j * 3.7f + Mathf.Floor(clock * 12)) * 4;
-                    if (isDebuff) r -= Mathf.Sin(j / 9f * Mathf.PI) * 9;
-                    Vector2 next = Polar(angle, r);
-                    Line(mesh, previous, next, 5, Alpha(color, .25f));
-                    Line(mesh, previous, next, 1.5f, Alpha(bright, .9f)); previous = next;
-                }
-                Diamond(mesh, previous, Vector2.one * 3.5f, bright);
-            }
-        }
-        else if (tier == 3)
-        {
-            // Broad comet ribbons flare outward for buffs and coil inward for curses.
-            for (int i = 0; i < 5; i++)
-            {
-                float burst = Mathf.Repeat(clock * .6f + i * .2f, 1);
-                float angle = i * Mathf.PI * .4f + clock * (isDebuff ? -.4f : .4f);
-                Vector2 previous = Polar(angle, radius);
-                for (int j = 1; j <= 12; j++)
-                {
-                    float trail = j / 12f;
-                    float r = radius * (isDebuff ? 1.28f - .4f * trail : .82f + .42f * trail);
-                    Vector2 next = Polar(angle + trail * (isDebuff ? -1.3f : .9f) + burst * .3f, r);
-                    Line(mesh, previous, next, (1 - trail) * 7 + 1, Alpha(color, (1 - trail) * .65f));
-                    Line(mesh, previous, next, 1.2f, Alpha(bright, 1 - trail)); previous = next;
-                }
-            }
-        }
-        else
-        {
-            // A radiant corona / jagged eclipse with contracting, red-edged shards.
-            for (int i = 0; i < 16; i++)
-            {
-                float angle = i * Mathf.PI / 8 + clock * (isDebuff ? -.2f : .25f);
-                float pulse = .5f + .5f * Mathf.Sin(clock * 4 + i * .8f);
-                Vector2 inner = Polar(angle, radius * (isDebuff ? .9f : 1));
-                Vector2 outer = Polar(angle + (isDebuff ? .13f : 0), radius * (1.14f + pulse * .2f));
-                Line(mesh, inner, outer, isDebuff ? 5 : 3, Alpha(color, .55f + pulse * .4f));
-                Line(mesh, inner, outer, 1.3f, bright);
-                Diamond(mesh, outer, Vector2.one * (1 + pulse * 2), isDebuff ? new Color(.9f, .12f, .2f) : Color.white);
-                Vector2 next = Polar(angle + Mathf.PI / 8, radius * .96f);
-                Line(mesh, inner, next, isDebuff ? 4 : 2, Alpha(isDebuff ? new Color(.14f, .01f, .07f) : bright, .7f));
+                tint = color; tint.a *= alpha;
+                Line(mesh, point - Vector2.right * 4 * alpha * size, point + Vector2.right * 4 * alpha * size, size, tint);
             }
         }
     }

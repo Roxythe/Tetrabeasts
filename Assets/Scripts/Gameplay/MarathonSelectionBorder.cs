@@ -75,6 +75,14 @@ public sealed class MarathonSelectionBorder : MaskableGraphic
                 Rect segment = segmentRect(start, span);
                 Color Tint(float y)
                 {
+                    // A dark travelling tail remains visible against white/common
+                    // and bright green/uncommon frames, followed by a bright tip.
+                    if (pixelsPerSecond > 0f && phase < 100f)
+                    {
+                        Color dark = new Color(.025f, .035f, .075f, color.a);
+                        if (phase < 22f) return Color.Lerp(dark, highlightColor, .9f);
+                        return Color.Lerp(dark, RarityTint(y), Mathf.SmoothStep(0f, 1f, (phase - 22f) / 78f));
+                    }
                     return Color.Lerp(RarityTint(y), highlightColor, glow);
                 }
                 int index = mesh.currentVertCount;

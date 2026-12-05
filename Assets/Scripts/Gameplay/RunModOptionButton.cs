@@ -49,6 +49,40 @@ public class RunModOptionButton : MonoBehaviour, IPointerEnterHandler, IPointerM
 
     Image _bg;
     Color _bgDefaultColor;
+    MarathonSelectionBorder rarityBorder, selectionBorder;
+    RewardIconBackdrop iconEffect;
+
+    void ConfigureRarityPresentation(RunModifierSO mod)
+    {
+        var rarity = MarathonRewardUI.Rarity(mod);
+        Color tint = MarathonRewardUI.RarityColor(rarity);
+        MarathonSelectionBorder Border(string name, float inset, float width, float speed)
+        {
+            var child = transform.Find(name);
+            var border = child ? child.GetComponent<MarathonSelectionBorder>() : null;
+            if (!border)
+            {
+                border = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(MarathonSelectionBorder)).GetComponent<MarathonSelectionBorder>();
+                border.transform.SetParent(transform, false);
+            }
+            var rect = border.rectTransform;
+            rect.anchorMin = Vector2.zero; rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.one * inset; rect.offsetMax = -Vector2.one * inset;
+            border.thickness = width; border.pixelsPerSecond = speed; border.raycastTarget = false;
+            border.SetRarities(tint, tint); rect.SetAsLastSibling();
+            return border;
+        }
+        rarityBorder = Border("Rarity Border", 0, 3, 0);
+        selectionBorder = Border("Selected Rarity VFX", -5, 3, 160);
+        if (icon)
+        {
+            iconEffect = RewardIconBackdrop.Attach(icon, tint);
+            iconEffect.rarity = rarity;
+            iconEffect.isDebuff = mod is RunModifier generic && !generic.isBuff;
+        }
+        useSelectedOverrideColor = false;
+        if (highlightOutline) highlightOutline.enabled = false;
+    }
 
     void Awake()
     {
@@ -99,6 +133,7 @@ public class RunModOptionButton : MonoBehaviour, IPointerEnterHandler, IPointerM
     public void Bind(RunModifierSO mod, Action<RunModifierSO> onSelected)
     {
         _mod = mod;
+        ConfigureRarityPresentation(mod);
 
         string displayName = TetrabeastsLocalization.LocalizeText(mod.displayName);
         string description = TetrabeastsLocalization.LocalizeText(mod.description);
@@ -132,7 +167,7 @@ public class RunModOptionButton : MonoBehaviour, IPointerEnterHandler, IPointerM
     public void SetSelected(bool selected)
     {
         _selected = selected;
-        if (highlightOutline) highlightOutline.enabled = selected;
+        if (highlightOutline) highlightOutline.enabled = false;
         ApplyBgVisual();
     }
 
@@ -199,6 +234,11 @@ public class RunModOptionButton : MonoBehaviour, IPointerEnterHandler, IPointerM
 
     void ApplyBgVisual()
     {
+        bool targeted = !IsTutorialUiBlocking() && (_selected ||
+            (_isPointerHover && UICursorController.IsPointerTargetMode) ||
+            (_isNavigationFocus && UICursorController.IsButtonNavigationMode));
+        if (selectionBorder) selectionBorder.gameObject.SetActive(targeted);
+        if (iconEffect) iconEffect.SetHighlighted(targeted);
         if (!_bg) return;
 
         if (_selected)

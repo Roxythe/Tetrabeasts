@@ -21,7 +21,7 @@ public sealed class LightningStrikeOverlay : MonoBehaviour
     {
         try
         {
-            var assets = GameplayPresentationAssets.Load();
+            var assets = LightningStrikeAssets.Load();
             var parent = board ? board.GetComponentInParent<Canvas>() : null;
             if (!parent || !board.gridRoot || !assets || assets.lightningStrikes == null || assets.lightningStrikes.Length == 0) return;
             var prefab = assets.lightningStrikes[UnityEngine.Random.Range(0, assets.lightningStrikes.Length)];

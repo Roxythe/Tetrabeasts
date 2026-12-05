@@ -4,9 +4,18 @@ using UnityEngine;
 
 public partial class GameController
 {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    public int DiagnosticActiveProjectileCount => _snapshotProjectiles.Count;
+    public int DiagnosticBoardVisualCount => gameBoard && gameBoard.gridRoot ? gameBoard.gridRoot.childCount : 0;
+#endif
     IEnumerator PrewarmCombatPresentation()
     {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        if (!GetComponent<GameplayFrameDiagnostics>()) gameObject.AddComponent<GameplayFrameDiagnostics>();
+#endif
         if (!gameBoard) yield break;
+        // Load strike art/audio under the loading screen, not on the first impact.
+        yield return LightningStrikeAssets.Preload();
         var root = projectileRoot ? projectileRoot : gameBoard ? gameBoard.gridRoot : null;
         if (!root) yield break;
         // A dedicated projectile root can rebuild without rebuilding the static HUD.

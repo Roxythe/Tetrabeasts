@@ -23,6 +23,7 @@ public static class TetrabeastsHelpAndModeTranslations
     {
         var text = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
         void Add(string english, params string[] translations) => text.Add(Key(english), translations);
+        Add("Current Song: {0}", "Canción actual: {0}", "Música atual: {0}", "Aktueller Titel: {0}", "Morceau actuel : {0}", "Сейчас играет: {0}", "当前歌曲：{0}");
         Add("Rotate clockwise\nThe same anchor cell stays fixed", "Gira en sentido horario\nLa misma casilla de anclaje permanece fija", "Gire no sentido horário\nA mesma célula de apoio fica fixa", "Im Uhrzeigersinn drehen\nDie Ankerzelle bleibt unverändert", "Tournez dans le sens horaire\nLa même case pivot reste fixe", "Поворот по часовой стрелке\nОпорная клетка остаётся на месте", "顺时针旋转\n同一个支点格保持固定");
         Add("Soft drop\nMove down one row", "Caída suave\nBaja una fila", "Queda suave\nDesça uma linha", "Langsam absenken\nEine Reihe nach unten", "Descente lente\nDescendez d'une ligne", "Мягкое падение\nНа один ряд вниз", "软降\n向下移动一行");
         Add("Move left", "Mueve a la izquierda", "Mova para a esquerda", "Nach links bewegen", "Déplacez vers la gauche", "Движение влево", "向左移动");

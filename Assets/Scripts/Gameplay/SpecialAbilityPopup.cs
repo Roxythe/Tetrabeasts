@@ -49,7 +49,10 @@ public sealed class SpecialAbilityPopup : MonoBehaviour
 
     public void ResetIntroState()
     {
-        PrepareIntroState();
+        // Prewarming already captured the authored alpha before hiding the dimmer.
+        // Capturing again here would replace it with zero permanently.
+        PrepareSlideTargets();
+        ApplyDimmerAlpha(0f);
     }
 
     public IEnumerator PlayPrepared(

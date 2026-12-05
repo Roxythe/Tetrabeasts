@@ -3924,9 +3924,6 @@ public partial class GameController : MonoBehaviour
                 AudioManager.I.PlaySFX(roundWinClip);
         }
 
-        if (nextPreview)
-            nextPreview.ClearPreview();
-
         float delay = Mathf.Max(0f, victorySequenceDelaySeconds);
         if (delay > 0f)
             yield return new WaitForSecondsRealtime(delay);
@@ -4916,7 +4913,15 @@ public partial class GameController : MonoBehaviour
         if (!canvas)
             canvas = FindFirstObjectByType<Canvas>(FindObjectsInactive.Include);
 
-        return canvas ? canvas.transform : transform;
+        // Pause has its own sorting canvas and is inactive during gameplay.
+        // A cinematic parented there would run invisibly with all graphics disabled.
+        if (!canvas) return transform;
+        // Canvas.rootCanvas can return the inactive nested canvas itself. Walk
+        // the hierarchy explicitly, including inactive parents, before reparenting.
+        Transform root = canvas.transform;
+        for (Transform ancestor = root.parent; ancestor; ancestor = ancestor.parent)
+            if (ancestor.TryGetComponent<Canvas>(out _)) root = ancestor;
+        return root;
     }
 
     void PrepareSpecialAbilityPopupRect(GameObject popup)
@@ -5214,11 +5219,7 @@ public partial class GameController : MonoBehaviour
             if (earthquakeData)
                 gameBoard.FlashCells(affected, earthquakeData.specialFlashSprite, earthquakeData.flashOnlyOccupied);
 
-            gameBoard.SettleAllColumns(true);
-
-            yield return null;
-            if (gameBoard && gameBoard.cascadeClearVisualDelay > 0f)
-                yield return new WaitForSecondsRealtime(gameBoard.cascadeClearVisualDelay);
+            yield return gameBoard.PlayEarthquakeRipple(gameBoard.width / 2);
 
             if (!gameBoard)
                 yield break;
@@ -5520,16 +5521,51 @@ public partial class GameController : MonoBehaviour
                 }
         }
 
+        // Partition overlapping blast areas so each destroyed object emits debris
+        // once, directed away from the nearest bomb, with its own block color.
+        var presentations = new List<IEnumerator>();
+        for (int i = 0; i < bombCenters.Count; i++)
+        {
+            var units = new List<Vector2Int>();
+            var environment = new List<Vector2Int>();
+            foreach (var cell in affectedEnvironment)
+            {
+                int nearest = 0;
+                for (int j = 1; j < bombCenters.Count; j++)
+                    if ((cell - bombCenters[j]).sqrMagnitude < (cell - bombCenters[nearest]).sqrMagnitude) nearest = j;
+                if (nearest != i) continue;
+                environment.Add(cell);
+                if (toRemove.Contains(cell)) units.Add(cell);
+            }
+            presentations.Add(gameBoard.PlaySpecialDestruction(SpecialType.Bomb, bombCenters[i], units, environment));
+        }
+        try
+        {
+            while (presentations.Count > 0)
+            {
+                for (int i = presentations.Count - 1; i >= 0; i--)
+                    if (!presentations[i].MoveNext())
+                    {
+                        (presentations[i] as System.IDisposable)?.Dispose();
+                        presentations.RemoveAt(i);
+                    }
+                yield return null;
+            }
+        }
+        finally { foreach (var presentation in presentations) (presentation as System.IDisposable)?.Dispose(); }
+
         gameBoard.ApplySpecialToEnvironment(affectedEnvironment, SpecialType.Bomb);
 
         if (bombData)
             gameBoard.FlashCells(toRemove, bombData.specialFlashSprite, bombData.flashOnlyOccupied);
 
-        gameBoard.RemoveCellsAndFall(toRemove, out var removedA, out int dmgA, out float chargeA);
+        gameBoard.RemoveCellsAndFall(toRemove, out var removedA, out int dmgA, out float chargeA, settleImmediately: false);
 
         if (environmentTargets != null)
             for (int i = 0; i < environmentTargets.Count; i++)
                 gameBoard.ForceClearEnvironmentTarget(environmentTargets[i]);
+
+        yield return gameBoard.SettleAfterSpecial(affectedEnvironment);
 
         bool clearComplete = false;
         gameBoard.ClearFullLinesAnimated((rowsAfter, removedB, dmgB, chargeB, rowDamageB, rowDomB) =>
@@ -11102,6 +11138,7 @@ public partial class GameController : MonoBehaviour
 
     void OpenXpUiMode()
     {
+        if (nextPreview) nextPreview.ClearPreview();
         isPaused = true;
         Time.timeScale = 0f;
         AudioListener.pause = false;

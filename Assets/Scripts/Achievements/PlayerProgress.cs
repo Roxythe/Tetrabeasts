@@ -55,6 +55,7 @@ public class PlayerProgress : MonoBehaviour
     Coroutine saveCoroutine;
     bool saveQueued;
     float lastSaveQueueTime;
+    readonly BackgroundTextFileWriter progressWriter = new BackgroundTextFileWriter();
 
     public event Action<string> AchievementUnlocked;
     public event Action<string, double> StatChanged;
@@ -118,6 +119,15 @@ public class PlayerProgress : MonoBehaviour
     {
         FlushQueuedSave();
         SteamCloudSaveService.TryUploadNow();
+    }
+
+    void Update() => ReportCompletedWrite();
+
+    void ReportCompletedWrite()
+    {
+        if (!progressWriter.TryTakeCompletion(out var error)) return;
+        if (error != null) Debug.LogWarning("Progress save could not be written: " + error.Message);
+        else SteamCloudSaveService.QueueUpload();
     }
 
     void OnDestroy()
@@ -496,21 +506,28 @@ public class PlayerProgress : MonoBehaviour
             yield return null;
 
         saveCoroutine = null;
-        FlushQueuedSave();
+        FlushQueuedSave(asynchronous: true);
     }
 
-    void FlushQueuedSave()
+    void FlushQueuedSave(bool asynchronous = false)
     {
         if (saveCoroutine != null)
             StopCoroutine(saveCoroutine);
 
         saveCoroutine = null;
 
-        if (!saveQueued)
-            return;
-
-        saveQueued = false;
-        SaveImmediate();
+        if (saveQueued)
+        {
+            saveQueued = false;
+            SaveImmediate();
+        }
+        // Explicit pause/quit/end-run flushes still guarantee the newest snapshot
+        // is on disk. Routine combat saves never wait for filesystem I/O.
+        if (!asynchronous)
+        {
+            progressWriter.Flush();
+            ReportCompletedWrite();
+        }
     }
 
     void SaveImmediate()
@@ -520,8 +537,7 @@ public class PlayerProgress : MonoBehaviour
             SanitizeStarDifficultyState();
             var wrapper = SaveDataWrapper.FromData(_data);
             string json = JsonUtility.ToJson(wrapper, prettyPrint: true);
-            File.WriteAllText(SavePath, json);
-            SteamCloudSaveService.QueueUpload();
+            progressWriter.Enqueue(SavePath, json);
         }
         catch { /* ignore */ }
     }

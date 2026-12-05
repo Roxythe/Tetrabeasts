@@ -48,7 +48,7 @@ public static class LightningSpecialValidation
             pause.transform.SetParent(canvas.transform, false);
             pause.SetActive(false);
             var create = typeof(LightningStrikeOverlay).GetMethod("Create", BindingFlags.Static | BindingFlags.NonPublic);
-            var assets = GameplayPresentationAssets.Load();
+            var assets = LightningStrikeAssets.Load();
             Check(assets && assets.lightningStrikes.Length == 3, "All three authored strikes must be available.");
             foreach (var prefab in assets.lightningStrikes)
             {

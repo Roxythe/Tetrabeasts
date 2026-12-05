@@ -346,6 +346,7 @@ public class VictoryPanelUI : MonoBehaviour
         {
             icon.sprite = mod.icon;
             icon.enabled = mod.icon != null;
+            VictoryModifierRowUI.EnsureIconFrame(icon, titleColor);
         }
 
         var title = FindText(rowRoot, "titletext");

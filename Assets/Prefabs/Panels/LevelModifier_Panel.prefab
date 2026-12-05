@@ -1317,7 +1317,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 220, y: -494.09183}
+  m_AnchoredPosition: {x: -220, y: -494.0918}
   m_SizeDelta: {x: 160, y: 60}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3037215275492364013
@@ -2580,6 +2580,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0479585b181983b4eafa0acd47ebe76a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IgnoreGameplayUIButtonSFX
+--- !u!114 &910241109001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6404327181247834931}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 58e3a91165289e540be9b7fd14f69ce8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonSFX
+  hoverClip: {fileID: 8300000, guid: dae9f1364bb247044be20a7795e60123, type: 3}
+  clickClip: {fileID: 0}
+  hoverVolume: 1
+  clickVolume: 1
+  hoverCooldownSeconds: 0.08
+  requireInteractable: 1
+  hoverWhenDisabled: 0
+  clearSelectionOnKeyboardMouseClick: 1
 --- !u!1 &6621384297188226852
 GameObject:
   m_ObjectHideFlags: 0
@@ -2723,7 +2743,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -220, y: -494.09183}
+  m_AnchoredPosition: {x: 220, y: -494.0918}
   m_SizeDelta: {x: 160, y: 60}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4621374097142033556
@@ -2942,6 +2962,22 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &2446942857936618398
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7207416496196163793}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 26d579266873449b87094e299216aa41, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LevelModifierDetails
+  title: {fileID: 9104631605855226987}
+  titleShadow: {fileID: 5805365340349696573}
+  description: {fileID: 4738902525153254272}
+  icon: {fileID: 258596396511840626}
 --- !u!1 &7469491759566334218
 GameObject:
   m_ObjectHideFlags: 0
@@ -3611,6 +3647,7 @@ MonoBehaviour:
   rerollCountText: {fileID: 627016346073992468}
   shadowRerollCountText: {fileID: 4988683646380298625}
   modifierInfoPanel: {fileID: 7207416496196163793}
+  detailsView: {fileID: 2446942857936618398}
   modifierInfoTitleText: {fileID: 9104631605855226987}
   modifierInfoShadowTitleText: {fileID: 5805365340349696573}
   modifierInfoIcon: {fileID: 258596396511840626}
@@ -3667,7 +3704,6 @@ MonoBehaviour:
   revealLightSyncedBrightness: 1
   revealLightSyncedPhaseOffset: 0
   revealLightSyncedColorOffset: 0
-  detailsView: {fileID: 2446942857936618398}
 --- !u!114 &3208122978109747369
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6831,40 +6867,3 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 274785725865408363, guid: 422cc4b704b228b499992c68b6c55fb8, type: 3}
   m_PrefabInstance: {fileID: 9208371963049158043}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &2446942857936618398
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7207416496196163793}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 26d579266873449b87094e299216aa41, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LevelModifierDetails
-  title: {fileID: 9104631605855226987}
-  titleShadow: {fileID: 5805365340349696573}
-  description: {fileID: 4738902525153254272}
-  icon: {fileID: 258596396511840626}
-
---- !u!114 &910241109001
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6404327181247834931}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 58e3a91165289e540be9b7fd14f69ce8, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::UIButtonSFX
-  hoverClip: {fileID: 8300000, guid: dae9f1364bb247044be20a7795e60123, type: 3}
-  clickClip: {fileID: 0}
-  hoverVolume: 1
-  clickVolume: 1
-  hoverCooldownSeconds: 0.08
-  requireInteractable: 1
-  hoverWhenDisabled: 0
-  clearSelectionOnKeyboardMouseClick: 1

@@ -1235,6 +1235,7 @@ public partial class VolumePanelUI : MonoBehaviour
             RefreshModalSelectableScope();
         }
         UpdateVideoConfirmation();
+        RefreshPlaylistSongLabel();
         if (!UIPanelTransition.IsVisible(gameObject))
         {
             ClosePlaylistForSettingsExit();

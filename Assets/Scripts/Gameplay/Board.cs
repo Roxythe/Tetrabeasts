@@ -1703,17 +1703,36 @@ public partial class Board : MonoBehaviour
         return UnityEngine.Random.Range(min, max);
     }
 
+    readonly Dictionary<MonsterData, int> portraitSkinFrameCache = new();
+    int portraitSkinCacheFrame = -1;
+    int GetMonsterSkinForFrame(MonsterData monster)
+    {
+        // Idle animations can inspect the same squad member hundreds of times
+        // on a busy board. Resolve its saved skin once per frame, not per tile.
+        if (portraitSkinCacheFrame != Time.frameCount)
+        {
+            portraitSkinCacheFrame = Time.frameCount;
+            portraitSkinFrameCache.Clear();
+        }
+        if (!portraitSkinFrameCache.TryGetValue(monster, out int skin))
+        {
+            skin = MonsterSkinStore.GetValidSelected(monster);
+            portraitSkinFrameCache[monster] = skin;
+        }
+        return skin;
+    }
+
     Sprite GetCurrentMonsterPortrait(MonsterData monster)
     {
         if (!monster) return null;
-        int skin = MonsterSkinStore.GetValidSelected(monster);
+        int skin = GetMonsterSkinForFrame(monster);
         return MonsterSkinStore.GetPortrait(monster, skin);
     }
 
     Sprite GetCurrentMonsterAltPortrait(MonsterData monster)
     {
         if (!monster) return null;
-        int skin = MonsterSkinStore.GetValidSelected(monster);
+        int skin = GetMonsterSkinForFrame(monster);
         return MonsterSkinStore.GetAltPortrait(monster, skin);
     }
 
@@ -4457,14 +4476,16 @@ public partial class Board : MonoBehaviour
         flash.rectTransform.SetAsLastSibling();
     }
 
+    readonly List<Vector2Int> explosiveTickKeys = new();
     void TickMagicExplosives()
     {
         if (magicExplosives.Count == 0) return;
 
         float now = Time.time;
 
-        var keys = new List<Vector2Int>(magicExplosives.Keys);
-        foreach (var cell in keys)
+        explosiveTickKeys.Clear();
+        foreach (var key in magicExplosives.Keys) explosiveTickKeys.Add(key);
+        foreach (var cell in explosiveTickKeys)
         {
             // If the tile is gone, cleanup
             if (!placed.TryGetValue(cell, out var rt) || !rt || !obstacles.TryGetValue(cell, out var obs) || obs.type != ObstacleType.MagicExplosive)
@@ -4473,7 +4494,8 @@ public partial class Board : MonoBehaviour
                 continue;
             }
 
-            var st = magicExplosives[cell];
+            // A preceding detonation may have removed a later cell in this snapshot.
+            if (!magicExplosives.TryGetValue(cell, out var st)) continue;
 
             float t = Mathf.Clamp01((now - st.startTime) / Mathf.Max(0.1f, st.fuseSeconds));
             float remaining = Mathf.Max(0f, st.fuseSeconds - (now - st.startTime));
@@ -4731,7 +4753,7 @@ public partial class Board : MonoBehaviour
             existing.sprite = sprite;
             existing.rectTransform.sizeDelta = GetCellSize();
             existing.rectTransform.anchoredPosition = CellToAnchoredPos(cell);
-            existing.rectTransform.SetAsLastSibling();
+            OrderFloorBorder(existing, ambientKind);
             FloorAmbientVfx.Attach(existing, ambientKind);
             return;
         }
@@ -4751,6 +4773,7 @@ public partial class Board : MonoBehaviour
         rt.SetAsLastSibling(); // always above blocks
 
         dict[cell] = img;
+        OrderFloorBorder(img, ambientKind);
         FloorAmbientVfx.Attach(img, ambientKind);
     }
 
@@ -5065,14 +5088,7 @@ public partial class Board : MonoBehaviour
                 fx.type == FloorEffectType.ZipPad)
                 continue; // These effects are handled by placement/activation logic only
 
-            // Keep border overlays on top
-            if (fx.type == FloorEffectType.Poison && poisonBorders.TryGetValue(cell, out var p) && p)
-                p.rectTransform.SetAsLastSibling();
-            else if (fx.type == FloorEffectType.Burn && fireBorders.TryGetValue(cell, out var f) && f)
-                f.rectTransform.SetAsLastSibling();
-            else if (fx.type == FloorEffectType.Lightning && lightningBorders.TryGetValue(cell, out var l) && l)
-                l.rectTransform.SetAsLastSibling();
-
+            // Floor layers are established on creation, not reordered every tick.
             if (now < fx.nextTickTime)
                 continue;
 
@@ -5687,6 +5703,10 @@ public partial class Board : MonoBehaviour
         foreach (var kv in lightningBorders)
             if (kv.Value) { kv.Value.rectTransform.sizeDelta = GetCellSize(); kv.Value.rectTransform.anchoredPosition = CellToAnchoredPos(kv.Key); kv.Value.rectTransform.SetAsLastSibling(); }
 
+        if (lightningFloorLayer) lightningFloorLayer.SetAsLastSibling();
+        foreach (var kv in bossLightningBorders)
+            if (kv.Value) { kv.Value.rectTransform.sizeDelta = GetCellSize(); kv.Value.rectTransform.anchoredPosition = CellToAnchoredPos(kv.Key); }
+
         foreach (var kv in spikeVisuals)
             if (kv.Value != null && kv.Value.root)
             {
@@ -6098,9 +6118,6 @@ public class TetrominoBackgroundPulse : MonoBehaviour
         if (!targetImage || !targetRect)
             return;
 
-        EnsurePulseImage();
-        SyncPulseImageToTarget();
-
         if (clearPulseActive)
         {
             TickClearPulse(deltaTime);
@@ -6211,16 +6228,16 @@ public class TetrominoBackgroundPulse : MonoBehaviour
         if (useSiblingPulseLayers)
         {
             int backgroundIndex = targetRect.GetSiblingIndex();
-            if (glowRect)
+            if (glowRect && glowRect.GetSiblingIndex() != backgroundIndex + 1)
                 glowRect.SetSiblingIndex(backgroundIndex + 1);
-            if (pulseRect)
+            if (pulseRect && pulseRect.GetSiblingIndex() != backgroundIndex + 2)
                 pulseRect.SetSiblingIndex(backgroundIndex + 2);
         }
         else
         {
-            if (glowRect)
+            if (glowRect && glowRect.GetSiblingIndex() != 0)
                 glowRect.SetAsFirstSibling();
-            if (pulseRect)
+            if (pulseRect && pulseRect.GetSiblingIndex() != (glowRect ? glowRect.GetSiblingIndex() + 1 : 0))
                 pulseRect.SetSiblingIndex(glowRect ? glowRect.GetSiblingIndex() + 1 : 0);
         }
     }
@@ -6284,6 +6301,16 @@ public class TetrominoBackgroundPulse : MonoBehaviour
     {
         if (!pulseImage || !pulseRect)
             return;
+
+        // Most units spend most of their pulse cycle invisible. Do no layout,
+        // hierarchy or mesh work for those frames, even on a nearly full board.
+        if (alpha <= .001f)
+        {
+            if (pulseImage.enabled) pulseImage.enabled = false;
+            if (glowImage && glowImage.enabled) glowImage.enabled = false;
+            return;
+        }
+        SyncPulseImageToTarget();
 
         bool rowClear = clearPulseActive;
         var color = rowClear ? rowClearPulseColor : passivePulseColor;

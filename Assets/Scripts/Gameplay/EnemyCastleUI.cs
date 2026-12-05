@@ -26,6 +26,8 @@ public class EnemyCastleUI : MonoBehaviour
     [SerializeField, Min(1f)] float damageShakeSamplesPerSecond = 42f;
     [SerializeField, Min(0.01f)] float damageShakeAccumulationWindowSeconds = 0.35f;
     [SerializeField, Range(0.01f, 1f)] float damageForMaxShakeHpFraction = 0.25f;
+    [Tooltip("Cap the health used for shake strength so longer-lived castles do not weaken attack feedback.")]
+    [SerializeField, Min(1f)] float damageShakeReferenceHp = 350f;
 
     [Header("Runtime State (read-only for other scripts)")]
     public int maxHP { get; private set; }
@@ -76,6 +78,7 @@ public class EnemyCastleUI : MonoBehaviour
     Coroutine _damageShakeCR;
     float _damageShakeRemaining, _damageShakeDuration, _damageShakePixels;
     List<DamageShakeTarget> _damageShakeTargets;
+    readonly List<RectTransform> screenShakeRoots = new();
     readonly Queue<DamageShakeHit> _recentDamageShakeHits = new();
 
     public int CurrentHP => currentHP;
@@ -117,6 +120,7 @@ public class EnemyCastleUI : MonoBehaviour
         currentHP = maxHP;
         StopDamageShake();
         ClearDamageShakeHistory();
+        CacheScreenShakeRoots();
 
         this.levelNumber = Mathf.Max(1, levelNumber);
 
@@ -316,7 +320,10 @@ public class EnemyCastleUI : MonoBehaviour
 
         int recentDamage = RecordRecentDamageShakeHit(appliedDamage, Time.unscaledTime);
 
-        float maxDamageForShake = Mathf.Max(1f, maxHP * Mathf.Max(0.01f, damageForMaxShakeHpFraction));
+        // Marathon castle health grows much faster than individual attacks. Keep
+        // impact feedback on the starting-castle scale instead of diluting it
+        // toward the minimum shake as a run progresses.
+        float maxDamageForShake = Mathf.Max(1f, Mathf.Min(maxHP, damageShakeReferenceHp) * Mathf.Max(0.01f, damageForMaxShakeHpFraction));
         float intensity = Mathf.Clamp01(recentDamage / maxDamageForShake);
         GaugeLiquidMotion.NotifyScreenShake(intensity);
         float pixels = Mathf.Lerp(minDamageShakePixels, maxDamageShakePixels, intensity);
@@ -326,8 +333,9 @@ public class EnemyCastleUI : MonoBehaviour
         pixels *= burstBoost;
         seconds *= Mathf.Lerp(1f, 1.2f, (burstBoost - 1f) / 0.65f);
 
+        _damageShakePixels = Mathf.Max(pixels, _damageShakePixels *
+            (_damageShakeRemaining / Mathf.Max(.01f, _damageShakeDuration)));
         _damageShakeRemaining = _damageShakeDuration = Mathf.Max(seconds, _damageShakeRemaining);
-        _damageShakePixels = pixels;
         if (_damageShakeCR != null) return;
         _damageShakeTargets = BuildDamageShakeTargets();
         if (_damageShakeTargets.Count == 0) return;
@@ -393,7 +401,9 @@ public class EnemyCastleUI : MonoBehaviour
 
     List<DamageShakeTarget> BuildDamageShakeTargets()
     {
-        var targets = new List<DamageShakeTarget>(5);
+        var targets = new List<DamageShakeTarget>(screenShakeRoots.Count + 5);
+        foreach (var root in screenShakeRoots)
+            if (root && root.gameObject.activeInHierarchy) AddDamageShakeTarget(targets, root);
 
         AddDamageShakeTarget(targets, levelBackgroundImage ? levelBackgroundImage.rectTransform : null);
         AddDamageShakeTarget(targets, castleImage ? castleImage.rectTransform : null);
@@ -407,6 +417,20 @@ public class EnemyCastleUI : MonoBehaviour
         }
 
         return targets;
+    }
+
+    void CacheScreenShakeRoots()
+    {
+        screenShakeRoots.Clear();
+        // Overlay canvases ignore camera motion. Move their immediate visual roots,
+        // including the board, scenery and HUD, once each. Discover only at level init.
+        foreach (var canvas in FindObjectsByType<Canvas>(FindObjectsSortMode.None))
+        {
+            if (canvas.gameObject.scene != gameObject.scene || !canvas.isRootCanvas ||
+                canvas.name.IndexOf("Cursor", System.StringComparison.OrdinalIgnoreCase) >= 0) continue;
+            foreach (Transform child in canvas.transform)
+                if (child is RectTransform rect) screenShakeRoots.Add(rect);
+        }
     }
 
     RectTransform ResolveEnemyHpShakeRoot()
@@ -454,7 +478,7 @@ public class EnemyCastleUI : MonoBehaviour
 
         for (int i = 0; i < targets.Count; i++)
         {
-            if (targets[i].rectTransform == rectTransform)
+            if (targets[i].rectTransform == rectTransform || rectTransform.IsChildOf(targets[i].rectTransform))
                 return;
         }
 
