@@ -18,6 +18,9 @@ public sealed class SpecialSiphonParticleController : MonoBehaviour
     ParticleSystemRenderer[] particleRenderers;
 
     readonly List<UiParticle> uiParticles = new List<UiParticle>();
+    // Recycled particle views. Inactive views stay parented to overlayRoot with their Image disabled,
+    // so reusing one costs a component toggle instead of a GameObject Instantiate/Destroy.
+    readonly Stack<UiParticleView> uiParticlePool = new Stack<UiParticleView>();
     RectTransform overlayRoot;
     RectTransform helpOverlayParent;
     Sprite uiParticleSprite;
@@ -50,6 +53,12 @@ public sealed class SpecialSiphonParticleController : MonoBehaviour
     const float ArrivalPopMinInterval = 0.06f;
     const float ParticleWorldZ = -1f;
     readonly Vector3[] corners = new Vector3[4];
+
+    struct UiParticleView
+    {
+        public RectTransform rect;
+        public Image image;
+    }
 
     struct UiParticle
     {
@@ -129,6 +138,7 @@ public sealed class SpecialSiphonParticleController : MonoBehaviour
             EnsureUiOverlay();
             SetUiOverlayVisible(true);
             ClearUiParticles();
+            PrewarmUiParticlePool(uiTargetLiveParticleCount);
             uiEmitAccumulator = 0f;
 
             for (int i = 0; i < systems.Length; i++)
@@ -399,6 +409,8 @@ public sealed class SpecialSiphonParticleController : MonoBehaviour
     {
         ClearUiParticles();
 
+        // Pooled views are children of overlayRoot, so destroying the root takes them with it.
+        uiParticlePool.Clear();
         if (overlayRoot)
             DisposePresentationObject(overlayRoot.gameObject);
 
@@ -474,13 +486,68 @@ public sealed class SpecialSiphonParticleController : MonoBehaviour
     void ClearUiParticles()
     {
         for (int i = 0; i < uiParticles.Count; i++)
-        {
-            RectTransform rect = uiParticles[i].rect;
-            if (rect)
-                DisposePresentationObject(rect.gameObject);
-        }
+            ReleaseUiParticleView(uiParticles[i].rect, uiParticles[i].image);
 
         uiParticles.Clear();
+    }
+
+    void PrewarmUiParticlePool(int count)
+    {
+        if (!overlayRoot)
+            return;
+
+        int missing = count - uiParticlePool.Count - uiParticles.Count;
+        for (int i = 0; i < missing; i++)
+        {
+            UiParticleView view = CreateUiParticleView();
+            ReleaseUiParticleView(view.rect, view.image);
+        }
+    }
+
+    UiParticleView CreateUiParticleView()
+    {
+        GameObject particle = new GameObject("SpecialSiphon_UIParticle", typeof(RectTransform), typeof(Image));
+        RectTransform rect = particle.GetComponent<RectTransform>();
+        rect.SetParent(overlayRoot, false);
+        rect.anchorMin = new Vector2(0.5f, 0.5f);
+        rect.anchorMax = new Vector2(0.5f, 0.5f);
+        rect.localScale = Vector3.one;
+        rect.localRotation = Quaternion.identity;
+
+        Image image = particle.GetComponent<Image>();
+        image.preserveAspect = true;
+        image.raycastTarget = false;
+
+        return new UiParticleView { rect = rect, image = image };
+    }
+
+    UiParticleView AcquireUiParticleView()
+    {
+        while (uiParticlePool.Count > 0)
+        {
+            UiParticleView pooled = uiParticlePool.Pop();
+            // Skip views destroyed out from under us (e.g. overlay parent torn down by a scene change).
+            if (pooled.rect && pooled.image && pooled.rect.parent == overlayRoot)
+            {
+                pooled.image.enabled = true;
+                return pooled;
+            }
+        }
+
+        return CreateUiParticleView();
+    }
+
+    void ReleaseUiParticleView(RectTransform rect, Image image)
+    {
+        if (!rect || !image || rect.parent != overlayRoot)
+        {
+            if (rect)
+                DisposePresentationObject(rect.gameObject);
+            return;
+        }
+
+        image.enabled = false;
+        uiParticlePool.Push(new UiParticleView { rect = rect, image = image });
     }
 
     void EmitUiParticleBurst(int count)
@@ -539,21 +606,16 @@ public sealed class SpecialSiphonParticleController : MonoBehaviour
         if (startColor.a <= 0.01f)
             startColor = Color.white;
 
-        GameObject particle = new GameObject("SpecialSiphon_UIParticle", typeof(RectTransform), typeof(Image));
-        RectTransform rect = particle.GetComponent<RectTransform>();
-        rect.SetParent(overlayRoot, false);
-        rect.anchorMin = new Vector2(0.5f, 0.5f);
-        rect.anchorMax = new Vector2(0.5f, 0.5f);
+        UiParticleView view = AcquireUiParticleView();
+        RectTransform rect = view.rect;
         rect.sizeDelta = Vector2.one * Mathf.Max(1f, startSize);
         rect.anchoredPosition = spawnPosition;
-        rect.localScale = Vector3.one;
-        rect.localRotation = Quaternion.identity;
 
-        Image image = particle.GetComponent<Image>();
-        image.sprite = uiParticleSprite;
+        Image image = view.image;
+        // Sprite can be swapped by Configure(), so always reassign on reuse (no-op if unchanged).
+        if (image.sprite != uiParticleSprite)
+            image.sprite = uiParticleSprite;
         image.color = startColor;
-        image.preserveAspect = true;
-        image.raycastTarget = false;
 
         uiParticles.Add(new UiParticle
         {
@@ -594,8 +656,10 @@ public sealed class SpecialSiphonParticleController : MonoBehaviour
         for (int i = uiParticles.Count - 1; i >= 0; i--)
         {
             UiParticle particle = uiParticles[i];
-            if (!particle.rect)
+            if (!particle.rect || !particle.image)
             {
+                if (particle.rect)
+                    DisposePresentationObject(particle.rect.gameObject);
                 uiParticles.RemoveAt(i);
                 continue;
             }
@@ -609,7 +673,7 @@ public sealed class SpecialSiphonParticleController : MonoBehaviour
                 if (reachedTarget)
                     PlayArrivalPopSFX();
 
-                DisposePresentationObject(particle.rect.gameObject);
+                ReleaseUiParticleView(particle.rect, particle.image);
                 uiParticles.RemoveAt(i);
                 continue;
             }
