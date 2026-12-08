@@ -30,7 +30,7 @@ public partial class VolumePanelUI
         if (displayedSongTitle == null || displayedGameplaySong != song || displayedSongLanguage != language)
         {
             displayedGameplaySong = song; displayedSongLanguage = language;
-            displayedSongTitle = TetrabeastsLocalization.LocalizeFormat("Current Song: {0}", song ? GameplayPlaylist.Title(song) : "");
+            displayedSongTitle = song ? TetrabeastsLocalization.LocalizeFormat("Current Song: {0}", GameplayPlaylist.Title(song)) : "";
         }
         if (currentGameplaySongLabel.text != displayedSongTitle) currentGameplaySongLabel.text = displayedSongTitle;
     }

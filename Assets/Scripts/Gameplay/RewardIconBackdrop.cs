@@ -137,20 +137,41 @@ public sealed class RewardIconBackdrop : MaskableGraphic
         FloorAmbientVfx.Quad(mesh, new Vector2(rect.xMax - edge, rect.center.y), new Vector2(edge, rect.height - edge * 2), frame);
         if (!animate) return;
 
-        // Original common effect: two opposing pixels make a continuous circuit.
+        // Two opposing comet streaks follow the frame, with tapered colored wakes
+        // and a small star flare at each head. The existing motes/embers stay intact.
         float width = Mathf.Max(1f, rect.width - edge * 2);
         float height = Mathf.Max(1f, rect.height - edge * 2);
         float perimeter = 2f * (width + height);
+        float circuitSize = (profile ? profile.circuitPixelSize : 3f) * Mathf.Sqrt(strength);
+        float trailLength = Mathf.Min(perimeter * .23f, (profile ? profile.circuitTrailLength : 38f) * Mathf.Sqrt(strength));
+        Color circuitBright = MarathonSelectionBorder.VibrantTint(color);
         for (int i = 0; i < 2; i++)
         {
             float d = Mathf.Repeat(clock * (profile ? profile.circuitCyclesPerSecond : .16f) + i * .5f, 1f) * perimeter;
-            Vector2 p;
-            if (d < width) p = new Vector2(rect.xMin + edge + d, rect.yMax - edge);
-            else if ((d -= width) < height) p = new Vector2(rect.xMax - edge, rect.yMax - edge - d);
-            else if ((d -= height) < width) p = new Vector2(rect.xMax - edge - d, rect.yMin + edge);
-            else p = new Vector2(rect.xMin + edge, rect.yMin + edge + d - width);
-            FloorAmbientVfx.Quad(mesh, p, Vector2.one * ((profile ? profile.circuitPixelSize : 3f) + 2), new Color(0, 0, 0, color.a));
-            FloorAmbientVfx.Quad(mesh, p, Vector2.one * (profile ? profile.circuitPixelSize : 3f), color);
+            for (float tail = trailLength; tail > 0; tail -= 3f)
+            {
+                float energy = 1f - tail / Mathf.Max(1, trailLength);
+                Vector2 a = CircuitPoint(d - tail), b = CircuitPoint(d - Mathf.Max(0, tail - 3f));
+                Color tint = Color.Lerp(color, circuitBright, energy);
+                tint.a *= energy * .2f;
+                Line(mesh, a, b, circuitSize * (1 + energy * 2), tint);
+                tint.a = color.a * energy;
+                Line(mesh, a, b, circuitSize * (.3f + energy * .8f), tint);
+            }
+            Vector2 p = CircuitPoint(d);
+            Diamond(mesh, p, new Vector2(1.7f, 1.7f) * circuitSize, new Color(0, 0, 0, color.a * .8f));
+            Diamond(mesh, p, new Vector2(1.2f, 1.2f) * circuitSize, circuitBright);
+            Line(mesh, p - Vector2.up * circuitSize * 2.2f, p + Vector2.up * circuitSize * 2.2f, 1f, circuitBright);
+            Line(mesh, p - Vector2.right * circuitSize * 2.2f, p + Vector2.right * circuitSize * 2.2f, 1f, circuitBright);
+        }
+
+        Vector2 CircuitPoint(float d)
+        {
+            d = Mathf.Repeat(d, perimeter);
+            if (d < width) return new Vector2(rect.xMin + edge + d, rect.yMax - edge);
+            if ((d -= width) < height) return new Vector2(rect.xMax - edge, rect.yMax - edge - d);
+            if ((d -= height) < width) return new Vector2(rect.xMax - edge - d, rect.yMin + edge);
+            return new Vector2(rect.xMin + edge, rect.yMin + edge + d - width);
         }
 
         // All rarities share the original uncommon motion: rising sparkles for

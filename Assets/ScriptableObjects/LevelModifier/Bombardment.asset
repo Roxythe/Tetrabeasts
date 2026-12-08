@@ -112,7 +112,16 @@ MonoBehaviour:
   flipIntervalMin: 20
   flipIntervalMax: 30
   flipWarningSprite: {fileID: 0}
-  bombardmentImpactSfx: {fileID: 8300000, guid: 30735f7d23d827b47909e02b808f1414, type: 3}
+  bombardmentImpactSfx: {fileID: 8300000, guid: 6d376def3ab861f438f01700c6750aac, type: 3}
+  bombardmentImpactAlternates:
+  - {fileID: 8300000, guid: 6d376def3ab861f438f01700c6750aac, type: 3}
+  - {fileID: 8300000, guid: 5d26acf682f3ac346a82350180dab3cd, type: 3}
+  - {fileID: 8300000, guid: 71ec144f7cfd93e4d9c2cf92ed359a0f, type: 3}
+  - {fileID: 8300000, guid: 2f6beeb6f2b5df4449967f7bc29979cf, type: 3}
+  - {fileID: 8300000, guid: 7f7a61fa0de583d4bb168c857911d054, type: 3}
+  - {fileID: 8300000, guid: aa0d201c1945e9b429cd7aa0285f662b, type: 3}
+  - {fileID: 8300000, guid: 4f5ffa743077b0d4d972f6bf585caee0, type: 3}
+  - {fileID: 8300000, guid: dc8f63744b2b56b4aa1fffe37c7fa745, type: 3}
   bombardmentWarningSprite: {fileID: 21300000, guid: 7a19aa112f164197a85d180bc0068157, type: 3}
   bombardmentCraterSprite: {fileID: 0}
   hallucinationSpawnSfx: {fileID: 0}

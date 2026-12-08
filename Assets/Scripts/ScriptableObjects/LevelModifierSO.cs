@@ -201,6 +201,7 @@ public class LevelModifierSO : ScriptableObject
 
     [Header("Bombardment")]
     public AudioClip bombardmentImpactSfx;
+    public AudioClip[] bombardmentImpactAlternates;
     public Sprite bombardmentWarningSprite;
     public Sprite bombardmentCraterSprite;
 

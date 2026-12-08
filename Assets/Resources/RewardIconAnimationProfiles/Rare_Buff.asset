@@ -14,30 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RewardIconAnimationProfile
   intensity: 1.45
   particleCount: 9
-  cyclesPerSecond: 0.65
+  cyclesPerSecond: 0.95
   particleSize: 1
   travelDistance: 16
+  circuitCyclesPerSecond: 0.2
+  circuitPixelSize: 3
+  circuitTrailLength: 60
   auraOpacity: 0.521
-  auraRadialFadeOpacity: 1
-  auraRadialFadeStart: 0.586
-  auraScale: 1
+  edgeGlowWidth: 8
   auraPulse: 0.15
   auraPulseSpeed: 1.5
-  spotlightBeam1:
-    enabled: 0
-    opacity: 0.35
-    angle: -30
-    coneWidth: 28
-    length: 1.15
-    sweepAngle: 12
-    sweepCyclesPerSecond: 0.25
-    phase: 0
-  spotlightBeam2:
-    enabled: 0
-    opacity: 0.35
-    angle: 30
-    coneWidth: 28
-    length: 1.15
-    sweepAngle: 12
-    sweepCyclesPerSecond: 0.25
-    phase: 0.5

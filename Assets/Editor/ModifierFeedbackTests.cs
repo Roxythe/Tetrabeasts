@@ -42,7 +42,9 @@ public class ModifierFeedbackTests
         Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<LevelModifierSO>("Assets/ScriptableObjects/LevelModifier/FlipTheBoard.asset").flipWarningSprite);
         var ghost = AssetDatabase.LoadAssetAtPath<LevelModifierSO>("Assets/ScriptableObjects/LevelModifier/Hallucination.asset");
         Assert.IsNotNull(ghost.hallucinationSpawnSfx); Assert.IsNotNull(ghost.hallucinationMergeSfx); Assert.IsNotNull(ghost.hallucinationDeathSfx);
-        Assert.AreEqual("BoulderImpact", GameModeAssets.Load().boulderImpactSfx.name);
+        StringAssert.StartsWith("CrumblingRocks_SFX", GameModeAssets.Load().boulderImpactSfx.name);
+        Assert.AreEqual(7, GameModeAssets.Load().boulderImpactAlternates.Length);
+        Assert.AreEqual(8, AssetDatabase.LoadAssetAtPath<LevelModifierSO>("Assets/ScriptableObjects/LevelModifier/Bombardment.asset").bombardmentImpactAlternates.Length);
         var target = new GameObject("Shake test");
         try
         {

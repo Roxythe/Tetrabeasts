@@ -748,7 +748,9 @@ public partial class GameController : MonoBehaviour
     public int MaxReserveUnits => EffectiveMaxUnitLives;
     public int CurrentStarDifficulty => _starDifficulty;
     public float CurrentMisfortune => misfortune + _starDifficultyModifiers.misfortuneAdd;
-    public bool IsGameplaySuspended => IsInitializing || marathonRewardActive || marathonTransitionActive || gameOver || levelWon || winQueued || isPaused || LoadingScreen.IsVisible || ConfirmationPopupUI.IsAnyShowing || tutorialSuspended || _roundTransitionActive || _specialAbilityCinematicActive || _levelStartBlocked || _environmentRowClearResolving || (gameBoard && (gameBoard.IsEarthquakeAnimating || gameBoard.IsColumnSettling || gameBoard.IsSpecialAnimating)) || (levelModifierController && levelModifierController.IsSelectionRunning);
+    // Board resolution blocks piece input/spawning, but must not freeze moving hazards.
+    public bool IsRoundMotionSuspended => IsInitializing || marathonRewardActive || marathonTransitionActive || gameOver || levelWon || winQueued || isPaused || LoadingScreen.IsVisible || ConfirmationPopupUI.IsAnyShowing || tutorialSuspended || _roundTransitionActive || _specialAbilityCinematicActive || _levelStartBlocked || (levelModifierController && levelModifierController.IsSelectionRunning);
+    public bool IsGameplaySuspended => IsRoundMotionSuspended || _environmentRowClearResolving || (gameBoard && (gameBoard.IsEarthquakeAnimating || gameBoard.IsColumnSettling || gameBoard.IsSpecialAnimating));
     public bool IsRoundActive => !IsGameplaySuspended && !gameOver && !levelWon && !winQueued;
     public bool IsTutorialPieceInputBlocked => tutorialPieceInputBlocked;
     public bool IsTutorialHardDropInputGraceActive => Time.unscaledTime < _tutorialHardDropInputBlockedUntilRealtime;

@@ -443,7 +443,10 @@ public partial class LevelModifierController
                 _craters.RemoveAt(0);
             }
             var origin = _bombardmentTarget.Value;
-            PlayModifierSound(ActiveModifier.bombardmentImpactSfx);
+            var impactClips = ActiveModifier.bombardmentImpactAlternates;
+            var impactClip = impactClips != null && impactClips.Length > 0
+                ? impactClips[Random.Range(0, impactClips.Length)] : ActiveModifier.bombardmentImpactSfx;
+            if (AudioManager.I) AudioManager.I.PlayFadingSFX(impactClip);
             ImpactShake.Play(board.transform, .3f, 6f);
             PixelSprayVFX.Play(FeedbackRoot(), board.gridRoot.TransformPoint(board.CellToAnchoredPos(origin + Vector2Int.one)), Color.gray, 65f);
             foreach (var cell in CraterArea(origin))

@@ -13,7 +13,9 @@ public sealed class RewardIconAnimationProfile : ScriptableObject
     [Range(0f, 50f)] public float travelDistance = 16f;
     [Header("Frame circuit")]
     [Range(.02f, 1f)] public float circuitCyclesPerSecond = .16f;
-    [Range(2f, 8f)] public float circuitPixelSize = 3f;
+    [InspectorName("Circuit Head Size"), Range(2f, 8f)] public float circuitPixelSize = 3f;
+    [Tooltip("Length of each glowing frame comet, in icon-local pixels.")]
+    [Range(12f, 90f)] public float circuitTrailLength = 38f;
     [Header("Square background edge glow")]
     [Range(0f, 1f)] public float auraOpacity = .3f;
     [Range(1f, 20f)] public float edgeGlowWidth = 8f;

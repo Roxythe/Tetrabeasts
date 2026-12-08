@@ -87,6 +87,12 @@ public partial class AudioManager : MonoBehaviour
     private AudioSource sfxSrc;
     AudioSource[] sfxOneShotSources;
     int sfxOneShotSourceIndex;
+    // Separate bounded voices: fading a rock impact must never fade other one-shots.
+    const int FadingSfxVoiceCount = 8;
+    readonly AudioSource[] fadingSfxSources = new AudioSource[FadingSfxVoiceCount];
+    readonly float[] fadingSfxStarted = new float[FadingSfxVoiceCount];
+    readonly float[] fadingSfxDuration = new float[FadingSfxVoiceCount];
+    readonly float[] fadingSfxGain = new float[FadingSfxVoiceCount];
     AudioSource uiSfxSrc;
     AudioSource uiLoopSfxSrc;
     AudioSource specialAbilityOneShotSrc;
@@ -238,6 +244,11 @@ public partial class AudioManager : MonoBehaviour
 
     void BuildSfxOneShotSources()
     {
+        for (int i = 0; i < FadingSfxVoiceCount; i++)
+        {
+            fadingSfxSources[i] = gameObject.AddComponent<AudioSource>();
+            ConfigureSfxOneShotSource(fadingSfxSources[i]);
+        }
         sfxOneShotSources = new AudioSource[SfxOneShotSourceCount];
         sfxOneShotSources[0] = sfxSrc;
 
@@ -807,6 +818,40 @@ public partial class AudioManager : MonoBehaviour
         if (jitter) p += Random.Range(-sfxPitchJitter, sfxPitchJitter);
         source.pitch = Mathf.Clamp(p, 0.5f, 2f);
         source.PlayOneShot(clip, vol);
+    }
+
+    public void PlayFadingSFX(AudioClip clip, float volume = 1f, float duration = 1.35f)
+    {
+        if (!clip) return;
+        for (int i = 0; i < FadingSfxVoiceCount; i++)
+        {
+            var source = fadingSfxSources[i];
+            if (!source || source.isPlaying) continue;
+            source.clip = clip;
+            source.pitch = 1f + Random.Range(-.025f, .025f);
+            fadingSfxGain[i] = Mathf.Clamp01(volume);
+            fadingSfxDuration[i] = Mathf.Max(.01f, Mathf.Min(duration, clip.length / source.pitch));
+            fadingSfxStarted[i] = Time.unscaledTime;
+            source.volume = masterVolume * sfxVolume * fadingSfxGain[i];
+            source.Play();
+            return;
+        }
+        // Dense collisions share a capped mix instead of creating more voices or
+        // cutting a still-audible impact short to reuse its source.
+    }
+
+    void Update()
+    {
+        for (int i = 0; i < FadingSfxVoiceCount; i++)
+        {
+            var source = fadingSfxSources[i];
+            if (!source || !source.isPlaying) continue;
+            float t = (Time.unscaledTime - fadingSfxStarted[i]) / fadingSfxDuration[i];
+            // Preserve the initial crack, then smoothly remove the longer rubble tail.
+            float envelope = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.08f, 1f, t));
+            source.volume = masterVolume * sfxVolume * fadingSfxGain[i] * envelope;
+            if (t >= 1f) { source.Stop(); source.clip = null; }
+        }
     }
 
     public const float SelectionPitchJitter = .03f;

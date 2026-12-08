@@ -21,11 +21,15 @@ MonoBehaviour:
   marathonCastleStartingHealth: 1000
   marathonCastleHealthGrowth: 1.35
   boulderSprite: {fileID: 488204432910556299, guid: ae4a1f05e5f6f1044978738736519fab, type: 3}
-  boulderImpactSfx: {fileID: 8300000, guid: b2c2eab5668360d418e826b17f8a00dd, type: 3}
+  boulderImpactSfx: {fileID: 8300000, guid: 6d376def3ab861f438f01700c6750aac, type: 3}
   boulderImpactAlternates:
-  - {fileID: 8300000, guid: 752a6f1f93874be1807563403c7cfb4a, type: 3}
-  - {fileID: 8300000, guid: 3be3d879697b48d68e99e319bc0362d5, type: 3}
-  - {fileID: 8300000, guid: ba6c75d3ab7546b2a108cd6f91874fe5, type: 3}
+  - {fileID: 8300000, guid: 5d26acf682f3ac346a82350180dab3cd, type: 3}
+  - {fileID: 8300000, guid: 71ec144f7cfd93e4d9c2cf92ed359a0f, type: 3}
+  - {fileID: 8300000, guid: 2f6beeb6f2b5df4449967f7bc29979cf, type: 3}
+  - {fileID: 8300000, guid: 7f7a61fa0de583d4bb168c857911d054, type: 3}
+  - {fileID: 8300000, guid: aa0d201c1945e9b429cd7aa0285f662b, type: 3}
+  - {fileID: 8300000, guid: 4f5ffa743077b0d4d972f6bf585caee0, type: 3}
+  - {fileID: 8300000, guid: dc8f63744b2b56b4aa1fffe37c7fa745, type: 3}
   standardLevelCount: 14
   marathonStartingDamage: 500
   commanderLevelUpSfx: {fileID: 8300000, guid: f25fd68dbb2652b499c15bc4332b30c7, type: 3}

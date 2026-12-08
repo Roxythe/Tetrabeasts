@@ -54,13 +54,14 @@ public sealed partial class BoulderController : MonoBehaviour
 
     void Awake() { gc = GetComponent<GameController>(); }
     public void RequestBossVolley() { bossVolleyPending = true; }
-    void Update()
+    void Update() => Tick(Time.deltaTime);
+    void Tick(float deltaTime)
     {
         if (!gc) return;
         if (!board) board = gc.gameBoard;
         // Warm a bounded pool over several frames before the first modifier wave.
         if (board && board.gridRoot) WarmDebrisPool();
-        if (!board || !gc.IsRoundActive) return;
+        if (!board || gc.IsRoundMotionSuspended) return;
         if (lastFlipped != Flipped)
         {
             foreach (var rock in rocks) rock.contacts.Clear();
@@ -73,10 +74,10 @@ public sealed partial class BoulderController : MonoBehaviour
         }
         bool enabledByModifier = gc.levelModifierController &&
             gc.levelModifierController.HasModifier(LevelModifierKind.BouldersAway);
-        if (enabledByModifier) modifierElapsed += Time.deltaTime;
+        if (enabledByModifier) modifierElapsed += deltaTime;
         if (enabledByModifier && rocks.Count < Capacity && !bossVolleyPending)
         {
-            countdown -= Time.deltaTime;
+            countdown -= deltaTime;
             if (countdown <= 0f)
             {
                 SpawnModifierWave();
@@ -84,7 +85,7 @@ public sealed partial class BoulderController : MonoBehaviour
             }
         }
         // Substeps prevent fast rocks tunnelling through a tile or each other.
-        float remaining = Mathf.Min(Time.deltaTime, 0.25f);
+        float remaining = Mathf.Min(deltaTime, 0.25f);
         while (remaining > 0f)
         {
             float dt = Mathf.Min(remaining, 1f / 120f);
@@ -94,19 +95,19 @@ public sealed partial class BoulderController : MonoBehaviour
         foreach (var rock in rocks)
         {
             rock.image.rectTransform.anchoredPosition = ToLocal(rock.position);
-            rock.image.rectTransform.Rotate(0f, 0f, -rock.velocity.x * 90f * Time.deltaTime);
+            rock.image.rectTransform.Rotate(0f, 0f, -rock.velocity.x * 90f * deltaTime);
         }
         if (effectsRoot && effectsRoot.GetSiblingIndex() != board.gridRoot.childCount - 1)
             effectsRoot.SetAsLastSibling();
         for (int i = pixels.Count - 1; i >= 0; i--)
         {
             var p = pixels[i];
-            p.life -= Time.deltaTime;
+            p.life -= deltaTime;
             if (p.life <= 0f) { p.image.gameObject.SetActive(false); sparePixels.Enqueue(p); pixels.RemoveAt(i); continue; }
-            p.velocity += (Flipped ? Vector2.up : Vector2.down) * 500f * Time.deltaTime;
-            p.image.rectTransform.anchoredPosition += p.velocity * Time.deltaTime;
+            p.velocity += (Flipped ? Vector2.up : Vector2.down) * 500f * deltaTime;
+            p.image.rectTransform.anchoredPosition += p.velocity * deltaTime;
             p.image.color = new Color(p.shade, p.shade, p.shade, Mathf.Clamp01(p.life / 0.2f));
-            p.image.rectTransform.Rotate(0, 0, p.spin * Time.deltaTime);
+            p.image.rectTransform.Rotate(0, 0, p.spin * deltaTime);
         }
     }
     void SpawnModifierWave()
@@ -218,8 +219,7 @@ public sealed partial class BoulderController : MonoBehaviour
         if (!selected) return;
         lastImpactClip = selected;
         nextImpactTime = Time.unscaledTime + .04f;
-        // Extra mix gain makes the short stone transient audible over combat/music.
-        AudioManager.I.PlaySFX(selected, impactVolume * 2f);
+        AudioManager.I.PlayFadingSFX(selected, impactVolume);
     }
     static bool Overlaps(Vector2 p, Vector2Int c, float radius)
     {
