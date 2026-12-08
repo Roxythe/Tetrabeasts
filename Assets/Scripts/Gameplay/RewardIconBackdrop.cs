@@ -143,7 +143,8 @@ public sealed class RewardIconBackdrop : MaskableGraphic
         float height = Mathf.Max(1f, rect.height - edge * 2);
         float perimeter = 2f * (width + height);
         float circuitSize = (profile ? profile.circuitPixelSize : 3f) * Mathf.Sqrt(strength);
-        float trailLength = Mathf.Min(perimeter * .23f, (profile ? profile.circuitTrailLength : 38f) * Mathf.Sqrt(strength));
+        // Allow the longer Inspector range while keeping the opposing wakes apart.
+        float trailLength = Mathf.Min(perimeter * .45f, (profile ? profile.circuitTrailLength : 38f) * Mathf.Sqrt(strength));
         Color circuitBright = MarathonSelectionBorder.VibrantTint(color);
         for (int i = 0; i < 2; i++)
         {
