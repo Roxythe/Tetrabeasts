@@ -340,6 +340,11 @@ public class Board : MonoBehaviour
 
     readonly Dictionary<Vector2Int, FloorEffectState> floorEffects = new();
     readonly List<Vector2Int> floorEffectKeysScratch = new();
+
+    // Layering caches: lets the per-frame layering checks skip work when nothing changed.
+    readonly List<Transform> gridLineCache = new();
+    int floorBorderLayerChildCount = -1;
+    Transform floorBorderLayerLastChild;
     readonly List<Vector2Int> teleportDestinationScratch = new();
     readonly List<Vector2Int> teleportSafeDestinationScratch = new();
     readonly List<Vector2Int> floorEffectCellScratch = new();
@@ -2668,6 +2673,7 @@ public class Board : MonoBehaviour
                 if (m.name.StartsWith("GridLine_")) Destroy(m.gameObject);
             }
         }
+        gridLineCache.Clear();
 
         var col = new Color(1, 1, 1, 0.75f);
         for (int x = 0; x <= width; x++)
@@ -2680,6 +2686,7 @@ public class Board : MonoBehaviour
             rt.sizeDelta = new Vector2(2f, Mathf.Round(contentSize.y));
             rt.anchoredPosition = new Vector2(Mathf.Round(-contentSize.x * 0.5f + x * cellSize.x), 0f);
             img.name = "GridLine_" + img.name;
+            gridLineCache.Add(img.transform);
         }
         for (int y = 0; y <= height; y++)
         {
@@ -2691,6 +2698,7 @@ public class Board : MonoBehaviour
             rt.sizeDelta = new Vector2(Mathf.Round(contentSize.x), 2f);
             rt.anchoredPosition = new Vector2(0f, Mathf.Round(-contentSize.y * 0.5f + y * cellSize.y));
             img.name = "GridLine_" + img.name;
+            gridLineCache.Add(img.transform);
         }
 
         MaintainBoardVfxLayering();
@@ -3355,6 +3363,8 @@ public class Board : MonoBehaviour
         MaintainBoardVfxLayering();
     }
 
+    // Runs every frame, so it only touches sibling order when the order is actually wrong.
+    // Reordering a UI child dirties the canvas and forces a rebuild/re-batch.
     void MaintainBoardVfxLayering()
     {
         if (!boardVfxRoot)
@@ -3363,32 +3373,58 @@ public class Board : MonoBehaviour
         if (boardVfxRoot.transform.parent != transform)
             boardVfxRoot.SetParent(transform, false);
 
-        if (boardVfxRoot.transform.parent == transform)
+        if (boardVfxRoot.transform.parent == transform && transform.GetChild(0) != boardVfxRoot)
             boardVfxRoot.SetAsFirstSibling();
 
         if (underlayRoot && underlayRoot.transform.parent == transform)
-            underlayRoot.SetSiblingIndex(Mathf.Min(1, transform.childCount - 1));
+        {
+            int want = Mathf.Min(1, transform.childCount - 1);
+            if (underlayRoot.GetSiblingIndex() != want)
+                underlayRoot.SetSiblingIndex(want);
+        }
 
         if (gridRoot && gridRoot.transform.parent == transform)
-            gridRoot.SetSiblingIndex(Mathf.Min(2, transform.childCount - 1));
+        {
+            int want = Mathf.Min(2, transform.childCount - 1);
+            if (gridRoot.GetSiblingIndex() != want)
+                gridRoot.SetSiblingIndex(want);
+        }
 
-        if (overlayRoot && overlayRoot.transform.parent == transform)
+        if (overlayRoot && overlayRoot.transform.parent == transform && transform.GetChild(transform.childCount - 1) != overlayRoot)
             overlayRoot.SetAsLastSibling();
 
         if (!gridRoot)
             return;
 
-        var gridLines = new List<Transform>();
-        for (int i = 0; i < gridRoot.childCount; i++)
-        {
-            Transform child = gridRoot.GetChild(i);
-            if (child && child.name.StartsWith("GridLine_", StringComparison.Ordinal))
-                gridLines.Add(child);
-        }
+        MaintainGridLineLayering();
+    }
 
-        for (int i = 0; i < gridLines.Count; i++)
-            if (gridLines[i])
-                gridLines[i].SetAsLastSibling();
+    // Grid lines must be the last children of gridRoot (drawn over tiles), in their creation order.
+    // Uses the cached list from DrawGridOverlay instead of scanning child names every frame.
+    void MaintainGridLineLayering()
+    {
+        // Drop lines that were destroyed (board clear etc.)
+        for (int i = gridLineCache.Count - 1; i >= 0; i--)
+            if (!gridLineCache[i] || gridLineCache[i].parent != gridRoot)
+                gridLineCache.RemoveAt(i);
+
+        int lineCount = gridLineCache.Count;
+        if (lineCount == 0)
+            return;
+
+        // Already in place? (tail of gridRoot == cached lines, in order)
+        int childCount = gridRoot.childCount;
+        int start = childCount - lineCount;
+        bool inOrder = start >= 0;
+        for (int i = 0; inOrder && i < lineCount; i++)
+            if (gridRoot.GetChild(start + i) != gridLineCache[i])
+                inOrder = false;
+
+        if (inOrder)
+            return;
+
+        for (int i = 0; i < lineCount; i++)
+            gridLineCache[i].SetAsLastSibling();
     }
 
     System.Collections.IEnumerator FlashCellsCo(IEnumerable<Vector2Int> cells, Sprite sprite, bool onlyOccupied)
@@ -4980,6 +5016,10 @@ public class Board : MonoBehaviour
         foreach (var key in floorEffects.Keys)
             floorEffectKeysScratch.Add(key);
 
+        // Borders live in overlayRoot. If nothing was added to / moved to the top of that layer since
+        // the last re-sort, the borders are still on top and re-sorting would just dirty the canvas.
+        bool bordersNeedResort = FloorBorderLayerChanged();
+
         foreach (var cell in floorEffectKeysScratch)
         {
             if (!floorEffects.TryGetValue(cell, out var fx)) continue;
@@ -4989,13 +5029,16 @@ public class Board : MonoBehaviour
                 fx.type == FloorEffectType.ZipPad)
                 continue; // These effects are handled by placement/activation logic only
 
-            // Keep border overlays on top
-            if (fx.type == FloorEffectType.Poison && poisonBorders.TryGetValue(cell, out var p) && p)
-                p.rectTransform.SetAsLastSibling();
-            else if (fx.type == FloorEffectType.Burn && fireBorders.TryGetValue(cell, out var f) && f)
-                f.rectTransform.SetAsLastSibling();
-            else if (fx.type == FloorEffectType.Lightning && lightningBorders.TryGetValue(cell, out var l) && l)
-                l.rectTransform.SetAsLastSibling();
+            // Keep border overlays on top (only re-sorted when the overlay layer changed, see below)
+            if (bordersNeedResort)
+            {
+                if (fx.type == FloorEffectType.Poison && poisonBorders.TryGetValue(cell, out var p) && p)
+                    p.rectTransform.SetAsLastSibling();
+                else if (fx.type == FloorEffectType.Burn && fireBorders.TryGetValue(cell, out var f) && f)
+                    f.rectTransform.SetAsLastSibling();
+                else if (fx.type == FloorEffectType.Lightning && lightningBorders.TryGetValue(cell, out var l) && l)
+                    l.rectTransform.SetAsLastSibling();
+            }
 
             if (now < fx.nextTickTime)
                 continue;
@@ -5022,6 +5065,33 @@ public class Board : MonoBehaviour
             fx.nextTickTime = now + fx.interval;
             floorEffects[cell] = fx;
         }
+
+        if (bordersNeedResort)
+            RecordFloorBorderLayer();
+    }
+
+    // True when overlayRoot gained/lost children or something else was moved to the top since we
+    // last put the floor effect borders on top.
+    bool FloorBorderLayerChanged()
+    {
+        if (!overlayRoot)
+            return false;
+
+        int count = overlayRoot.childCount;
+        if (count != floorBorderLayerChildCount)
+            return true;
+
+        Transform last = count > 0 ? overlayRoot.GetChild(count - 1) : null;
+        return last != floorBorderLayerLastChild;
+    }
+
+    void RecordFloorBorderLayer()
+    {
+        if (!overlayRoot)
+            return;
+
+        floorBorderLayerChildCount = overlayRoot.childCount;
+        floorBorderLayerLastChild = floorBorderLayerChildCount > 0 ? overlayRoot.GetChild(floorBorderLayerChildCount - 1) : null;
     }
 
     float GetPoisonTickDamage(Vector2Int cell, ref FloorEffectState fx, out bool hadTarget)
