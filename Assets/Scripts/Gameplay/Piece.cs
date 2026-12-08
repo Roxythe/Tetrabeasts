@@ -11,6 +11,7 @@ public partial class Piece : MonoBehaviour
 
     [Header("Timing")]
     public float fallInterval = 0.8f;
+    const int MaxGravityStepsPerFrame = 64;
     public float lockDelay = 0.3f;
 
     [Header("Input Repeat")]
@@ -290,13 +291,37 @@ public partial class Piece : MonoBehaviour
         if (!freezeTutorialGravity)
         {
             fallTimer += Time.deltaTime;
-            if (fallTimer >= fallInterval)
+            if (fallInterval > 0f)
+            {
+                // Carry leftover time into the next step so gravity stays frame-rate independent
+                // and fast speeds can drop more than one cell per frame.
+                bool movedByGravity = false;
+                int gravitySteps = 0;
+                while (fallTimer >= fallInterval && gravitySteps < MaxGravityStepsPerFrame)
+                {
+                    fallTimer -= fallInterval;
+                    gravitySteps++;
+                    if (TryMove(Vector2Int.down, false))
+                    {
+                        movedByGravity = true;
+                        lockTimer = 0f;
+                    }
+                    else
+                    {
+                        lockTimer += fallInterval;
+                    }
+                }
+
+                // Drop any backlog past the cap (e.g. after a long hitch) so it can't snowball.
+                if (fallTimer >= fallInterval)
+                    fallTimer %= fallInterval;
+
+                if (movedByGravity)
+                    SyncVisuals();
+            }
+            else
             {
                 fallTimer = 0f;
-                if (!TryMove(Vector2Int.down))
-                    lockTimer += fallInterval;
-                else
-                    lockTimer = 0f;
             }
 
             if (lockTimer >= lockDelay)
