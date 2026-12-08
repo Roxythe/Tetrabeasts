@@ -3676,6 +3676,13 @@ public partial class Board : MonoBehaviour
 
     // ======== Healing VFX ========
 
+    static void EnsureLastSibling(Transform t)
+    {
+        var p = t.parent;
+        if (p && p.GetChild(p.childCount - 1) != t)
+            t.SetAsLastSibling();
+    }
+
     public void PlayHealVFX(Vector2Int cell, Sprite sprite, float duration = 0.75f)
     {
         if (!sprite) return;
@@ -3706,9 +3713,10 @@ public partial class Board : MonoBehaviour
         float t = 0f;
         while (t < duration && img && generation == healVfxGeneration)
         {
+            // Only re-sort when something else got moved on top; moving every frame dirties the canvas.
             if (parent)
-                parent.SetAsLastSibling();
-            img.transform.SetAsLastSibling();
+                EnsureLastSibling(parent);
+            EnsureLastSibling(img.transform);
 
             t += Time.deltaTime;
             float a = 1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / duration));
