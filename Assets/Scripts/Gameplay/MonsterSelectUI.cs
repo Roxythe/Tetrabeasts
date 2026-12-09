@@ -48,6 +48,8 @@ public class MonsterSelectUI : MonoBehaviour
 
     MonsterData previewMonster;
     int previewSkinIndex = 0;
+    UIImagePingPongAnimator previewAnimator;
+    Sprite previewFrameA, previewFrameB;
     bool showPreviewDescription = true;
 
     [Header("Preview Unlock UI")]
@@ -623,8 +625,7 @@ public class MonsterSelectUI : MonoBehaviour
         previewMonster = md;
         previewSkinIndex = skinIdx;
 
-        if (previewImage)
-            previewImage.sprite = MonsterSkinStore.GetPreviewPortrait(md, skinIdx);
+        RefreshPreviewAnimation(md, skinIdx);
 
         if (previewNameText)
         {
@@ -713,8 +714,29 @@ public class MonsterSelectUI : MonoBehaviour
             $"{healBlock}";
     }
 
+    void RefreshPreviewAnimation(MonsterData monster, int skinIndex)
+    {
+        if (!previewImage) return;
+        var frameA = MonsterSkinStore.GetPortrait(monster, skinIndex);
+        var frameB = MonsterSkinStore.GetAltPortrait(monster, skinIndex);
+        if (!frameA) frameA = frameB;
+        if (!frameB) frameB = frameA;
+        // Ordinary text/selection refreshes should not keep restarting the loop.
+        if (previewAnimator && previewFrameA == frameA && previewFrameB == frameB) return;
+        if (!previewAnimator)
+            previewAnimator = previewImage.GetComponent<UIImagePingPongAnimator>()
+                ?? previewImage.gameObject.AddComponent<UIImagePingPongAnimator>();
+        previewFrameA = frameA;
+        previewFrameB = frameB;
+        previewImage.sprite = frameA;
+        previewAnimator.Configure(previewImage, new[] { frameA, frameB }, MonsterSkinStore.PortraitAnimationFramesPerSecond);
+    }
+
     void ClearPreview()
     {
+        if (previewAnimator)
+            previewAnimator.Configure(previewImage, System.Array.Empty<Sprite>(), MonsterSkinStore.PortraitAnimationFramesPerSecond, false);
+        previewFrameA = previewFrameB = null;
         if (previewImage) previewImage.sprite = null;
         if (previewNameText) previewNameText.text = "";
         if (previewDescriptionText) previewDescriptionText.text = "";
