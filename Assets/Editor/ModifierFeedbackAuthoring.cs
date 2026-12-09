@@ -4,12 +4,114 @@ using UnityEngine;
 using System;
 using System.Collections;
 using System.Reflection;
+using System.Linq;
 using UnityEditor.SceneManagement;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public static class ModifierFeedbackAuthoring
 {
+    [MenuItem("Tetrabeasts/Validate Reward Layout and Gauge")]
+    public static void ValidateRewardLayoutAndGauge()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Validate outside Play mode.");
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        void Check(bool condition, string message) { if (!condition) throw new Exception(message); }
+        void Call(object target, string method, params object[] args) => target.GetType().GetMethod(method, flags).Invoke(target, args);
+        var inputField = typeof(UICursorController).GetField("s_targetInputSource", BindingFlags.Static | BindingFlags.NonPublic);
+        var previousInput = inputField.GetValue(null);
+        var random = UnityEngine.Random.state;
+        // URP registers global lights across preview and normal scenes. Suspend the
+        // existing globals only while loading the source, then restore them below.
+        var lights = Resources.FindObjectsOfTypeAll<UnityEngine.Rendering.Universal.Light2D>()
+            .Where(l => l.gameObject.scene.IsValid() && l.enabled && l.lightType == UnityEngine.Rendering.Universal.Light2D.LightType.Global).ToArray();
+        Scene source = default;
+        var preview = EditorSceneManager.NewPreviewScene();
+        try
+        {
+            foreach (var light in lights) light.enabled = false;
+            source = EditorSceneManager.OpenPreviewScene("Assets/Scenes/GameplayScene.unity");
+            var rewards = source.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<RoundRewardUI>(true)).Single();
+            foreach (var root in source.GetRootGameObjects()) root.SetActive(false);
+            foreach (var light in lights) if (light) light.enabled = true;
+            inputField.SetValue(null, UITargetInputSource.MousePointer);
+            var canvas = new GameObject("Actual reward layout preview", typeof(RectTransform), typeof(Canvas)).GetComponent<Canvas>();
+            SceneManager.MoveGameObjectToScene(canvas.gameObject, preview);
+            var mods = AssetDatabase.FindAssets("t:RunModifier").Select(g => AssetDatabase.LoadAssetAtPath<RunModifier>(AssetDatabase.GUIDToAssetPath(g))).Where(m => m).ToArray();
+            for (int kind = 0; kind < 2; kind++)
+            {
+                var original = (kind == 0 ? rewards.buffContainer : rewards.debuffContainer).GetComponentInParent<ScrollRect>(true);
+                var scroll = UnityEngine.Object.Instantiate(original, canvas.transform);
+                scroll.gameObject.SetActive(true);
+                var rootRect = (RectTransform)scroll.transform;
+                rootRect.anchorMin = rootRect.anchorMax = rootRect.pivot = new Vector2(.5f, .5f);
+                rootRect.anchoredPosition = new Vector2(kind == 0 ? -340 : 340, 0);
+                for (int i = scroll.content.childCount - 1; i >= 0; i--) UnityEngine.Object.DestroyImmediate(scroll.content.GetChild(i).gameObject);
+                var cards = new RunModOptionButton[3];
+                for (int i = 0; i < cards.Length; i++)
+                {
+                    var tier = new[] { RunModRarity.Common, RunModRarity.Uncommon, RunModRarity.Epic }[i];
+                    var mod = mods.First(m => m.isBuff == (kind == 0) && MarathonRewardUI.Rarity(m) == tier);
+                    cards[i] = UnityEngine.Object.Instantiate(kind == 0 ? rewards.buffOptionButtonPrefab : rewards.debuffOptionButtonPrefab, scroll.content);
+                    Call(cards[i], "Awake");
+                    var before = cards[i].backgroundImage.color;
+                    cards[i].Bind(mod, _ => { });
+                    cards[i].SetSelected(i == 0);
+                    if (i == 1) cards[i].OnPointerEnter(null);
+                    if (i == 0)
+                    {
+                        Color.RGBToHSV(before, out _, out float oldSaturation, out float oldValue);
+                        Color.RGBToHSV(cards[i].backgroundImage.color, out _, out float saturation, out float value);
+                        Check(saturation > oldSaturation && value > oldValue, "Selected background must be brighter and more saturated.");
+                    }
+                }
+                Canvas.ForceUpdateCanvases();
+                LayoutRebuilder.ForceRebuildLayoutImmediate(scroll.content);
+                // Exercise the same peak scale applied by the hover animation, with
+                // adjacent selected/hovered cards and the actual authored viewport.
+                float previousBottom = float.PositiveInfinity;
+                for (int i = 0; i < cards.Length; i++)
+                {
+                    var pulse = cards[i].GetComponent<UIButtonTargetVisual>();
+                    float peak = (float)typeof(UIButtonTargetVisual).GetField("targetPulseScale", flags).GetValue(pulse);
+                    Call(pulse, "ApplyTargetPulseScale", peak);
+                    var frame = cards[i].transform.Find("Selected Rarity VFX").GetComponent<MarathonSelectionBorder>();
+                    typeof(MarathonSelectionBorder).GetField("distance", flags).SetValue(frame, 330f + i * 170f);
+                    frame.SetVerticesDirty();
+                    var corners = new Vector3[4]; frame.rectTransform.GetWorldCorners(corners);
+                    var local = corners.Select(p => scroll.viewport.InverseTransformPoint(p)).ToArray();
+                    foreach (var corner in local)
+                        Check(scroll.viewport.rect.Contains(new Vector2(corner.x, corner.y)), "Reward border clipped at peak hover scale.");
+                    Check(previousBottom - local[1].y >= 8f, "Adjacent reward borders overlap or lack breathing room.");
+                    previousBottom = local[0].y;
+                    Check(frame.thickness >= 5 && frame.darkTrailLength >= 90, "Selection stroke or shaded wake is too short.");
+                }
+            }
+            foreach (float maximum in new[] { 100f, 250f })
+            {
+                foreach (float fraction in new[] { .995f, .999f, .999999f })
+                {
+                    float value = maximum * fraction;
+                    Check(GameController.SpecialGaugeDisplayPercent(value, maximum) == 99 && !GameController.IsSpecialGaugeCharged(value, maximum), "Nearly full gauge must not claim to be ready.");
+                }
+                Check(GameController.SpecialGaugeDisplayPercent(maximum, maximum) == 100 && GameController.IsSpecialGaugeCharged(maximum, maximum), "Full gauge must be ready and display 100%.");
+            }
+            Check(GameController.SpecialGaugeDisplayPercent(0, 0) == 0 && !GameController.IsSpecialGaugeCharged(0, 0), "Disabled gauge must not be ready.");
+            typeof(CastleCelebrationValidation).GetMethod("Capture", BindingFlags.Static | BindingFlags.NonPublic)
+                .Invoke(null, new object[] { canvas, preview, "Logs/RewardLayout-preview.png" });
+            System.IO.File.WriteAllText("Logs/RewardLayout-validation.txt", "PASS: actual scene reward viewports and prefab cards fit at peak hover scale, adjacent borders stay separated, selected colors gain saturation/brightness, extended shaded trails, and gauge percentages match activation at boundary values.");
+            Debug.Log("Reward layout and gauge validation passed.");
+        }
+        finally
+        {
+            inputField.SetValue(null, previousInput);
+            EditorSceneManager.ClosePreviewScene(preview);
+            if (source.IsValid()) EditorSceneManager.ClosePreviewScene(source);
+            foreach (var light in lights) if (light) light.enabled = true;
+            UnityEngine.Random.state = random;
+        }
+    }
+
     [MenuItem("Tetrabeasts/Validate Reward and Boulder Feedback")]
     public static void ValidateRewardAndBoulderFeedback()
     {

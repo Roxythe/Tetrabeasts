@@ -91,6 +91,11 @@ public class UIButtonTargetVisual : MonoBehaviour, IPointerEnterHandler, IPointe
         CaptureTargetBaseScale();
     }
 
+    public void SetTargetPulseScale(float scale)
+    {
+        targetPulseScale = Mathf.Max(1f, scale);
+    }
+
     public void Configure(AudioClip hoverClip, bool enableControllerArrow, Transform fireBorderSearchRoot = null)
     {
         Configure(

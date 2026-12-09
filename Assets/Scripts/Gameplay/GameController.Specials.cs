@@ -26,7 +26,7 @@ public partial class GameController
             return;
         }
 
-        if (specialGaugeMax <= 0f || specialGauge < specialGaugeMax) return; // Require full gauge
+        if (!IsSpecialGaugeCharged(specialGauge, specialGaugeMax)) return;
 
         PlayerCharacterData character = selectedCharacter;
         TrackSpecialActivation(character);

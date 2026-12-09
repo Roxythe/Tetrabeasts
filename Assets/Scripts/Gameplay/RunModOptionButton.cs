@@ -73,14 +73,21 @@ public class RunModOptionButton : MonoBehaviour, IPointerEnterHandler, IPointerM
             return border;
         }
         rarityBorder = Border("Rarity Border", 0, 3, 0);
-        selectionBorder = Border("Selected Rarity VFX", -5, 3, 160);
+        // Keep the entire stroke inside the card: the reward viewport clips anything
+        // outside its sides, which previously hid most of the vertical stroke.
+        selectionBorder = Border("Selected Rarity VFX", 0, 5, 160);
+        UIButtonTargetVisual.Ensure(gameObject).SetTargetPulseScale(1.02f);
         if (icon)
         {
             iconEffect = RewardIconBackdrop.Attach(icon, tint);
             iconEffect.rarity = rarity;
             iconEffect.isDebuff = mod is RunModifier generic && !generic.isBuff;
         }
-        useSelectedOverrideColor = false;
+        useSelectedOverrideColor = true;
+        bool debuff = mod is RunModifier modifier && !modifier.isBuff;
+        selectedOverrideColor = debuff
+            ? new Color(.64f, .16f, .13f, _bgDefaultColor.a)
+            : new Color(.12f, .36f, .70f, _bgDefaultColor.a);
         if (highlightOutline) highlightOutline.enabled = false;
     }
 

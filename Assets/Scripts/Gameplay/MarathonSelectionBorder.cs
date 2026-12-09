@@ -8,6 +8,7 @@ public sealed class MarathonSelectionBorder : MaskableGraphic
     [Min(1f)] public float thickness = 4f;
     [Min(2f)] public float pixelLength = 8f;
     [Min(0f)] public float pixelsPerSecond = 160f;
+    [Min(8f)] public float darkTrailLength = 100f;
     public bool fillRectangle;
     public RectTransform gradientReference;
     float distance;
@@ -85,9 +86,9 @@ public sealed class MarathonSelectionBorder : MaskableGraphic
                     if (pixelsPerSecond <= 0f) return rarity;
                     if (phase < trailLength)
                         return Color.Lerp(VibrantTint(rarity), rarity, Mathf.SmoothStep(0, 1, phase / trailLength));
-                    // Keep a short dark wake for common/bright frames, behind the
-                    // colored streak. Both head and wake use the full frame width.
-                    float wake = (phase - trailLength) / Mathf.Min(32f, perimeter * .12f);
+                    // A longer shaded wake separates the moving streak from the
+                    // base frame. Both head and wake use the full frame width.
+                    float wake = (phase - trailLength) / Mathf.Min(Mathf.Max(8f, darkTrailLength), perimeter * .22f);
                     return wake < 1f ? Color.Lerp(new Color(rarity.r * .06f, rarity.g * .06f, rarity.b * .06f, rarity.a),
                         rarity, Mathf.SmoothStep(0, 1, wake)) : rarity;
                 }

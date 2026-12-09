@@ -1965,7 +1965,16 @@ public partial class GameController : MonoBehaviour
 
     bool IsSpecialGaugeFullForDrainPause()
     {
-        return specialGaugeMax > 0f && specialGauge >= (specialGaugeMax - 0.001f);
+        return IsSpecialGaugeCharged(specialGauge, specialGaugeMax);
+    }
+
+    public static bool IsSpecialGaugeCharged(float value, float maximum) => maximum > 0f && value >= maximum;
+
+    public static int SpecialGaugeDisplayPercent(float value, float maximum)
+    {
+        if (maximum <= 0f) return 0;
+        return IsSpecialGaugeCharged(value, maximum) ? 100
+            : Mathf.Min(99, Mathf.RoundToInt(100f * Mathf.Clamp01(value / maximum)));
     }
 
     int GetScaledScorePoints(int points)
@@ -4771,11 +4780,11 @@ public partial class GameController : MonoBehaviour
         }
 
         if (specialText)
-            specialText.text = $"{Mathf.RoundToInt(100f * Mathf.Clamp01(specialGauge / Mathf.Max(1f, specialGaugeMax)))}%";
+            specialText.text = $"{SpecialGaugeDisplayPercent(specialGauge, specialGaugeMax)}%";
 
         UpdateSpecialGaugeFieryFill();
 
-        bool full = specialGauge >= (specialGaugeMax - 0.001f);
+        bool full = IsSpecialGaugeCharged(specialGauge, specialGaugeMax);
 
         if (full && !_wasSpecialGaugeFullLastFrame)
         {
@@ -7682,7 +7691,7 @@ public partial class GameController : MonoBehaviour
 
         while (true)
         {
-            bool full = specialGauge >= (specialGaugeMax - 0.001f);
+            bool full = IsSpecialGaugeCharged(specialGauge, specialGaugeMax);
             if (!full) yield break;
 
             float time = Time.unscaledTime;
@@ -7760,7 +7769,7 @@ public partial class GameController : MonoBehaviour
         if (specialGaugeMax <= 0f) return;
 
         float pct = Mathf.Clamp01(specialGauge / specialGaugeMax);
-        bool full = specialGauge >= (specialGaugeMax - 0.001f);
+        bool full = IsSpecialGaugeCharged(specialGauge, specialGaugeMax);
 
         if (!full)
         {

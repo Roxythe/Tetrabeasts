@@ -18,6 +18,8 @@ public partial class VolumePanelUI
     TMP_Text currentGameplaySongLabel;
     AudioClip displayedGameplaySong;
     string displayedSongLanguage, displayedSongTitle;
+    const float StickyPlaylistTopOverlap = 7f;
+    const float StickyPlaylistHeight = 60f;
 
     void RefreshPlaylistSongLabel()
     {
@@ -41,14 +43,16 @@ public partial class VolumePanelUI
         stickyPlaylistHeader.anchorMin = new Vector2(0, 1);
         stickyPlaylistHeader.anchorMax = Vector2.one;
         stickyPlaylistHeader.pivot = new Vector2(.5f, 1);
-        stickyPlaylistHeader.sizeDelta = new Vector2(2, 54);
-        stickyPlaylistHeader.anchoredPosition = new Vector2(0, 1);
+        stickyPlaylistHeader.sizeDelta = new Vector2(2, StickyPlaylistHeight);
+        stickyPlaylistHeader.anchoredPosition = new Vector2(0, StickyPlaylistTopOverlap);
         stickyPlaylistHeader.SetAsLastSibling();
         var background = stickyPlaylistHeader.GetComponent<Image>();
         if (background)
         {
             background.color = new Color(.04f, .04f, .06f, 1f);
             background.raycastTarget = true;
+            // Bleed above the viewport to cover the thin row edge at its boundary.
+            background.maskable = false;
         }
         if (stickyPlaylistLabel) stickyPlaylistLabel.raycastTarget = false;
     }
@@ -149,12 +153,13 @@ public partial class VolumePanelUI
         stickyPlaylistHeader.anchorMin = new Vector2(0, 1);
         stickyPlaylistHeader.anchorMax = Vector2.one;
         stickyPlaylistHeader.pivot = new Vector2(0.5f, 1);
-        stickyPlaylistHeader.sizeDelta = new Vector2(2, 54);
-        stickyPlaylistHeader.anchoredPosition = new Vector2(0, 1);
+        stickyPlaylistHeader.sizeDelta = new Vector2(2, StickyPlaylistHeight);
+        stickyPlaylistHeader.anchoredPosition = new Vector2(0, StickyPlaylistTopOverlap);
         stickyPlaylistLabel = PlaylistText(sticky.transform, "Label", "", 25, TextAlignmentOptions.Left);
         stickyPlaylistLabel.color = new Color(1, 0.72f, 0.25f);
         StretchToFill(stickyPlaylistLabel.rectTransform, new Vector2(12, 0), new Vector2(-6, 0));
         sticky.raycastTarget = true;
+        sticky.maskable = false;
         stickyPlaylistLabel.raycastTarget = false;
 
         var track = CreateImage(scrollGo.transform, "Scroll_Track", new Color(0.12f, 0.12f, 0.15f, 1));
@@ -301,14 +306,14 @@ public partial class VolumePanelUI
             float y = viewport.InverseTransformPoint(rect.TransformPoint(new Vector3(0, rect.rect.yMax, 0))).y;
             // Switch when the next heading enters the pinned area, hiding its
             // scrolling copy so no sliced duplicate text peeks below the header.
-            bool pinned = y >= top - stickyPlaylistHeader.rect.height;
+            bool pinned = y >= top + StickyPlaylistTopOverlap - stickyPlaylistHeader.rect.height;
             playlistHeaders[i].enabled = !pinned;
             if (pinned) current = i;
         }
         stickyPlaylistHeader.gameObject.SetActive(current >= 0);
         if (current < 0) return;
         stickyPlaylistLabel.text = playlistHeaders[current].text;
-        stickyPlaylistHeader.anchoredPosition = new Vector2(0, 1);
+        stickyPlaylistHeader.anchoredPosition = new Vector2(0, StickyPlaylistTopOverlap);
     }
 
     void CopyPlaylistPanelImage(string sourceName, Transform parent = null)
