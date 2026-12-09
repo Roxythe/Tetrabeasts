@@ -41,6 +41,9 @@ public class UIPanelTransition : MonoBehaviour
     {
         if (!panel) return;
 
+        if (!IsVisible(panel))
+            UIInputCooldown.Trigger();
+
         var transition = Ensure(panel);
         transition.ShowPanel(targetAlpha, instant);
     }
@@ -48,6 +51,9 @@ public class UIPanelTransition : MonoBehaviour
     public static void Hide(GameObject panel, bool instant = false)
     {
         if (!panel) return;
+
+        if (IsVisible(panel))
+            UIInputCooldown.Trigger();
 
         var transition = Ensure(panel);
         transition.HidePanel(instant);

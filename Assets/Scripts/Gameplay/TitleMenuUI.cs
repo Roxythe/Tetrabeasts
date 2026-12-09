@@ -248,6 +248,8 @@ public class TitleMenuUI : MonoBehaviour
     GameModeSelectionUI modeSelection;
     public void OnStartGame()
     {
+        if (IsMenuClickOnCooldown()) return;
+
         var assets = GameModeAssets.Load();
         if (!assets || !assets.modeMenuPrefab) { Debug.LogError("Game mode menu prefab is missing."); return; }
         if (!modeSelection)
@@ -327,6 +329,8 @@ public class TitleMenuUI : MonoBehaviour
 
     public void OnContinueRun()
     {
+        if (IsMenuClickOnCooldown()) return;
+
         if (!TryGetValidTempRun(out var tempRun))
         {
             RefreshTempRunUI();
@@ -350,6 +354,8 @@ public class TitleMenuUI : MonoBehaviour
 
     public void OnDeleteTempRun()
     {
+        if (IsMenuClickOnCooldown()) return;
+
         if (!TryGetValidTempRun(out _))
         {
             RefreshTempRunUI();
@@ -375,6 +381,8 @@ public class TitleMenuUI : MonoBehaviour
 
     public void OnToggleHighScore()
     {
+        if (IsMenuClickOnCooldown()) return;
+
         if (!highScorePanel) return;
         bool show = !UIPanelTransition.IsVisible(highScorePanel);
 
@@ -391,11 +399,15 @@ public class TitleMenuUI : MonoBehaviour
 
     public void OnToggleSteamLeaderboard()
     {
+        if (IsMenuClickOnCooldown()) return;
+
         TryToggleSteamLeaderboard();
     }
 
     public void OnToggleSelectCharacter()
     {
+        if (IsMenuClickOnCooldown()) return;
+
         if (TryGetValidTempRun(out _))
         {
             ShowSavedRunLockedPopup();
@@ -416,6 +428,8 @@ public class TitleMenuUI : MonoBehaviour
 
     public void OnToggleSelectMonster()
     {
+        if (IsMenuClickOnCooldown()) return;
+
         if (TryGetValidTempRun(out _))
         {
             ShowSavedRunLockedPopup();
@@ -436,6 +450,8 @@ public class TitleMenuUI : MonoBehaviour
 
     public void OnToggleSettings()
     {
+        if (IsMenuClickOnCooldown()) return;
+
         if (!settingsPanel) return;
         bool show = !UIPanelTransition.IsVisible(settingsPanel);
         UIPanelTransition.SetVisible(settingsPanel, show);
@@ -445,6 +461,8 @@ public class TitleMenuUI : MonoBehaviour
 
     public void OnToggleShop()
     {
+        if (IsMenuClickOnCooldown()) return;
+
         if (TryGetValidTempRun(out _))
         {
             ShowSavedRunLockedPopup();
@@ -490,6 +508,8 @@ public class TitleMenuUI : MonoBehaviour
 
     public void OnToggleHelp()
     {
+        if (IsMenuClickOnCooldown()) return;
+
         if (!helpPanel) return;
 
         bool show = !UIPanelTransition.IsVisible(helpPanel);
@@ -500,6 +520,8 @@ public class TitleMenuUI : MonoBehaviour
 
     public void OnToggleAchievement()
     {
+        if (IsMenuClickOnCooldown()) return;
+
         if (!achievementPanel) return;
 
         bool show = !UIPanelTransition.IsVisible(achievementPanel);
@@ -510,6 +532,8 @@ public class TitleMenuUI : MonoBehaviour
 
     public void OnToggleCodex()
     {
+        if (IsMenuClickOnCooldown()) return;
+
         if (!codexPanel) return;
 
         bool show = !UIPanelTransition.IsVisible(codexPanel);
@@ -523,6 +547,8 @@ public class TitleMenuUI : MonoBehaviour
 
     public void OnToggleCredits()
     {
+        if (IsMenuClickOnCooldown()) return;
+
         ResolveCreditsReferences();
 
         if (!creditsPanel)
@@ -547,12 +573,16 @@ public class TitleMenuUI : MonoBehaviour
 
     public void OnCloseCredits()
     {
+        if (IsMenuClickOnCooldown()) return;
+
         ResolveCreditsReferences();
         HideCreditsPanel();
     }
 
     public void OnQuitGame()
     {
+        if (IsMenuClickOnCooldown()) return;
+
         PlayerProgress.I?.EndRun();
 
 #if UNITY_EDITOR
@@ -870,6 +900,13 @@ public class TitleMenuUI : MonoBehaviour
             return false;
 
         return UINavigationUtility.TryPressNamedButton(root, "Back", "Close", "Cancel");
+    }
+
+    // Menu buttons ignore clicks for a moment after any panel opens/closes, so a quick
+    // double click can't close a panel and then hit the button that was underneath it.
+    static bool IsMenuClickOnCooldown()
+    {
+        return UIInputCooldown.IsActive;
     }
 
     void HideTitlePanel(GameObject panel)

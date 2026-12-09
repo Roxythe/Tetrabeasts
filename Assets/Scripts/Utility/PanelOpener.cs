@@ -7,21 +7,21 @@ public class PanelOpener : MonoBehaviour
     public void Toggle()
     {
         if (!panel) return;
-        if (UIPanelTransition.IsAnyTransitioning) return;
+        if (UIPanelTransition.IsAnyTransitioning || UIInputCooldown.IsActive) return;
 
         UIPanelTransition.SetVisible(panel, !UIPanelTransition.IsVisible(panel));
     }
 
     public void Open()
     {
-        if (UIPanelTransition.IsAnyTransitioning) return;
+        if (UIPanelTransition.IsAnyTransitioning || UIInputCooldown.IsActive) return;
 
         if (panel) UIPanelTransition.Show(panel);
     }
 
     public void Close()
     {
-        if (UIPanelTransition.IsAnyTransitioning) return;
+        if (UIPanelTransition.IsAnyTransitioning || UIInputCooldown.IsActive) return;
 
         if (panel) UIPanelTransition.Hide(panel);
     }

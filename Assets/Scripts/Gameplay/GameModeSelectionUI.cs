@@ -44,6 +44,7 @@ public sealed class GameModeSelectionUI : MonoBehaviour
     }
     void Pick(RunGameMode mode)
     {
+        if (UIInputCooldown.IsActive) return;
         if (mode == RunGameMode.Chaos && !chaosButton.interactable ||
             mode == RunGameMode.Marathon && !marathonButton.interactable) return;
         var callback = selected;
@@ -77,5 +78,5 @@ public sealed class GameModeSelectionUI : MonoBehaviour
         if (tooltip) tooltip.gameObject.SetActive(false);
     }
     void OnDisable() => HideTooltip();
-    public void Close() { HideTooltip(); UIPanelTransition.Hide(gameObject, true); }
+    public void Close() { if (UIInputCooldown.IsActive) return; HideTooltip(); UIPanelTransition.Hide(gameObject, true); }
 }
