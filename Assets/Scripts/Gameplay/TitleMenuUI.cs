@@ -186,6 +186,7 @@ public class TitleMenuUI : MonoBehaviour
             HideSteamLeaderboardIfUnavailable();
             RefreshSteamLeaderboardIfVisible();
             HookAllButtonsForSFX(); // Auto-hook all buttons under this menu for click/hover sounds
+            yield return PrewarmTitlePanels();
             TetrabeastsFirstLaunchLanguagePrompt.ShowIfNeeded(transform);
         }
         finally { IsInitializing = false; }
@@ -253,10 +254,8 @@ public class TitleMenuUI : MonoBehaviour
         var assets = GameModeAssets.Load();
         if (!assets || !assets.modeMenuPrefab) { Debug.LogError("Game mode menu prefab is missing."); return; }
         if (!modeSelection)
-        {
-            var canvas = GetComponentInParent<Canvas>() ?? FindFirstObjectByType<Canvas>();
-            modeSelection = Instantiate(assets.modeMenuPrefab, canvas.transform);
-        }
+            EnsureModeSelectionInstance();
+        if (!modeSelection) return;
         modeSelection.Show(assets.standardLevelCount, mode =>
         {
             GameModeStore.Current = mode;
@@ -644,6 +643,8 @@ public class TitleMenuUI : MonoBehaviour
     // ESC closes panels
     void Update()
     {
+        if (_prewarmingPanels) return;
+
         TetrabeastsControls.RefreshActiveInputProfile();
 
         GameObject root = GetCurrentNavigationRoot();
@@ -687,6 +688,8 @@ public class TitleMenuUI : MonoBehaviour
 
     void LateUpdate()
     {
+        if (_prewarmingPanels) return;
+
         if (!UICursorController.IsButtonNavigationMode)
             return;
 
@@ -907,6 +910,137 @@ public class TitleMenuUI : MonoBehaviour
     static bool IsMenuClickOnCooldown()
     {
         return UIInputCooldown.IsActive;
+    }
+
+    // --- First-open lag fix ---
+    // The first time a panel is shown Unity runs Awake/OnEnable/Start for everything in it
+    // (monster/commander lists get instantiated, settings builds its dropdowns, the mode menu
+    // prefab gets spawned, layouts/text meshes get built). Doing that once here, while the
+    // loading screen is still up and the panels are invisible, means the first real open is
+    // as quick as every later one.
+    bool _prewarmingPanels;
+
+    System.Collections.IEnumerator PrewarmTitlePanels()
+    {
+        EnsureModeSelectionInstance();
+
+        var panels = new List<GameObject>();
+        AddPrewarmPanel(panels, shopPanel);
+        AddPrewarmPanel(panels, monsterSelectPanel ? monsterSelectPanel.gameObject : null);
+        AddPrewarmPanel(panels, monsterSelectUI ? monsterSelectUI.gameObject : null);
+        AddPrewarmPanel(panels, characterSelectPanel ? characterSelectPanel.gameObject : null);
+        AddPrewarmPanel(panels, characterSelectUI ? characterSelectUI.gameObject : null);
+        AddPrewarmPanel(panels, settingsPanel);
+        AddPrewarmPanel(panels, helpPanel);
+        AddPrewarmPanel(panels, achievementPanel);
+        AddPrewarmPanel(panels, codexPanel);
+        AddPrewarmPanel(panels, highScorePanel);
+        AddPrewarmPanel(panels, creditsPanel);
+        AddPrewarmPanel(panels, modeSelection ? modeSelection.gameObject : null);
+
+        if (panels.Count == 0)
+            yield break;
+
+        float savedTimeScale = Time.timeScale;
+        var savedGroups = new List<(CanvasGroup group, float alpha, bool interactable, bool blocksRaycasts)>(panels.Count);
+        _prewarmingPanels = true;
+
+        try
+        {
+            foreach (var panel in panels)
+            {
+                var group = panel.GetComponent<CanvasGroup>();
+                if (!group)
+                    group = panel.AddComponent<CanvasGroup>();
+
+                savedGroups.Add((group, group.alpha, group.interactable, group.blocksRaycasts));
+                HidePrewarmGroup(group);
+
+                panel.SetActive(true); // Awake + OnEnable run here
+
+                // Some panels (settings) force their CanvasGroup visible in OnEnable.
+                HidePrewarmGroup(group);
+            }
+
+            Canvas.ForceUpdateCanvases();
+
+            // Stay alive one frame so child Start() calls and the first render-side rebuild happen now too.
+            yield return null;
+
+            foreach (var entry in savedGroups)
+                if (entry.group) HidePrewarmGroup(entry.group);
+
+            Canvas.ForceUpdateCanvases();
+        }
+        finally
+        {
+            for (int i = 0; i < panels.Count; i++)
+            {
+                var panel = panels[i];
+                if (!panel)
+                    continue;
+
+                panel.SetActive(false);
+
+                if (i < savedGroups.Count && savedGroups[i].group)
+                {
+                    var entry = savedGroups[i];
+                    entry.group.alpha = entry.alpha;
+                    entry.group.interactable = entry.interactable;
+                    entry.group.blocksRaycasts = entry.blocksRaycasts;
+                }
+            }
+
+            Time.timeScale = savedTimeScale;
+            _prewarmingPanels = false;
+            ClearCurrentSelection();
+        }
+
+        // Opening the monster/commander pickers re-reads the saved squad. If a temp run is
+        // waiting, put its picks back so the title loadout still matches the saved run.
+        if (TryGetValidTempRun(out var tempRun))
+        {
+            ApplyTempRunSelectionsToStores(tempRun);
+            RefreshSelectedLoadoutUI();
+        }
+
+        UIInputCooldown.Clear();
+    }
+
+    static void AddPrewarmPanel(List<GameObject> panels, GameObject panel)
+    {
+        // Only panels that are hidden right now and have never been shown need warming.
+        if (!panel || panel.activeSelf || panels.Contains(panel))
+            return;
+
+        if (panel.transform.parent && !panel.transform.parent.gameObject.activeInHierarchy)
+            return;
+
+        panels.Add(panel);
+    }
+
+    static void HidePrewarmGroup(CanvasGroup group)
+    {
+        group.alpha = 0f;
+        group.interactable = false;
+        group.blocksRaycasts = false;
+    }
+
+    void EnsureModeSelectionInstance()
+    {
+        if (modeSelection)
+            return;
+
+        var assets = GameModeAssets.Load();
+        if (!assets || !assets.modeMenuPrefab)
+            return;
+
+        var canvas = GetComponentInParent<Canvas>() ?? FindFirstObjectByType<Canvas>();
+        if (!canvas)
+            return;
+
+        modeSelection = Instantiate(assets.modeMenuPrefab, canvas.transform);
+        modeSelection.gameObject.SetActive(false);
     }
 
     void HideTitlePanel(GameObject panel)
