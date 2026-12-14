@@ -1,0 +1,5867 @@
+fileFormatVersion: 2
+guid: 2d76c6f5935530f48b108398970fea11
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 2607075390360532683
+    second: GrockSpecial_NoAura_Spritesheet_256_0
+  - first:
+      213: -1877524621863804768
+    second: GrockSpecial_NoAura_Spritesheet_256_1
+  - first:
+      213: 3363893368145895164
+    second: GrockSpecial_NoAura_Spritesheet_256_2
+  - first:
+      213: -8605943808483038490
+    second: GrockSpecial_NoAura_Spritesheet_256_3
+  - first:
+      213: 2883321532694875595
+    second: GrockSpecial_NoAura_Spritesheet_256_4
+  - first:
+      213: -2562319416736237618
+    second: GrockSpecial_NoAura_Spritesheet_256_5
+  - first:
+      213: -2986156188041877298
+    second: GrockSpecial_NoAura_Spritesheet_256_6
+  - first:
+      213: 6938746872282903214
+    second: GrockSpecial_NoAura_Spritesheet_256_7
+  - first:
+      213: -5593580706473528425
+    second: GrockSpecial_NoAura_Spritesheet_256_8
+  - first:
+      213: 1749745516427500758
+    second: GrockSpecial_NoAura_Spritesheet_256_9
+  - first:
+      213: 2283594167567246988
+    second: GrockSpecial_NoAura_Spritesheet_256_10
+  - first:
+      213: 3383140285854591463
+    second: GrockSpecial_NoAura_Spritesheet_256_11
+  - first:
+      213: 99662272268148263
+    second: GrockSpecial_NoAura_Spritesheet_256_12
+  - first:
+      213: 2365177324172948902
+    second: GrockSpecial_NoAura_Spritesheet_256_13
+  - first:
+      213: 1326724097196026447
+    second: GrockSpecial_NoAura_Spritesheet_256_14
+  - first:
+      213: 3227756359441328770
+    second: GrockSpecial_NoAura_Spritesheet_256_15
+  - first:
+      213: -829631745484314781
+    second: GrockSpecial_NoAura_Spritesheet_256_16
+  - first:
+      213: -352192225920243642
+    second: GrockSpecial_NoAura_Spritesheet_256_17
+  - first:
+      213: -663907271885921564
+    second: GrockSpecial_NoAura_Spritesheet_256_18
+  - first:
+      213: 444772533051543510
+    second: GrockSpecial_NoAura_Spritesheet_256_19
+  - first:
+      213: -3874512517448715712
+    second: GrockSpecial_NoAura_Spritesheet_256_20
+  - first:
+      213: 1479016805521480981
+    second: GrockSpecial_NoAura_Spritesheet_256_21
+  - first:
+      213: 4626616710096799414
+    second: GrockSpecial_NoAura_Spritesheet_256_22
+  - first:
+      213: -4369463080561665863
+    second: GrockSpecial_NoAura_Spritesheet_256_23
+  - first:
+      213: -7258382785698931120
+    second: GrockSpecial_NoAura_Spritesheet_256_24
+  - first:
+      213: 4083016347683772178
+    second: GrockSpecial_NoAura_Spritesheet_256_25
+  - first:
+      213: 5982966114632042721
+    second: GrockSpecial_NoAura_Spritesheet_256_26
+  - first:
+      213: -4623061748379279450
+    second: GrockSpecial_NoAura_Spritesheet_256_27
+  - first:
+      213: -4065860514822244394
+    second: GrockSpecial_NoAura_Spritesheet_256_28
+  - first:
+      213: -4929228729945487192
+    second: GrockSpecial_NoAura_Spritesheet_256_29
+  - first:
+      213: -3379659890769584115
+    second: GrockSpecial_NoAura_Spritesheet_256_30
+  - first:
+      213: 7914534245611350982
+    second: GrockSpecial_NoAura_Spritesheet_256_31
+  - first:
+      213: 7730509258212263116
+    second: GrockSpecial_NoAura_Spritesheet_256_32
+  - first:
+      213: 2645563316347538990
+    second: GrockSpecial_NoAura_Spritesheet_256_33
+  - first:
+      213: 1392426171812630886
+    second: GrockSpecial_NoAura_Spritesheet_256_34
+  - first:
+      213: 6089011392398953212
+    second: GrockSpecial_NoAura_Spritesheet_256_35
+  - first:
+      213: -3912712644785222765
+    second: GrockSpecial_NoAura_Spritesheet_256_36
+  - first:
+      213: -5966054271982822644
+    second: GrockSpecial_NoAura_Spritesheet_256_37
+  - first:
+      213: 8504819363170998143
+    second: GrockSpecial_NoAura_Spritesheet_256_38
+  - first:
+      213: -580520250981622951
+    second: GrockSpecial_NoAura_Spritesheet_256_39
+  - first:
+      213: 124953765349027311
+    second: GrockSpecial_NoAura_Spritesheet_256_40
+  - first:
+      213: -8540368339805425526
+    second: GrockSpecial_NoAura_Spritesheet_256_41
+  - first:
+      213: -6809953784462372408
+    second: GrockSpecial_NoAura_Spritesheet_256_42
+  - first:
+      213: -2187211267353530077
+    second: GrockSpecial_NoAura_Spritesheet_256_43
+  - first:
+      213: 5488484062212107326
+    second: GrockSpecial_NoAura_Spritesheet_256_44
+  - first:
+      213: -3222760145475247575
+    second: GrockSpecial_NoAura_Spritesheet_256_45
+  - first:
+      213: 8772581251838051502
+    second: GrockSpecial_NoAura_Spritesheet_256_46
+  - first:
+      213: -810539921059581786
+    second: GrockSpecial_NoAura_Spritesheet_256_47
+  - first:
+      213: -6145231929184516064
+    second: GrockSpecial_NoAura_Spritesheet_256_48
+  - first:
+      213: -6134606553189436753
+    second: GrockSpecial_NoAura_Spritesheet_256_49
+  - first:
+      213: 2028038153525719170
+    second: GrockSpecial_NoAura_Spritesheet_256_50
+  - first:
+      213: 8995077642020630726
+    second: GrockSpecial_NoAura_Spritesheet_256_51
+  - first:
+      213: 1514370530164126039
+    second: GrockSpecial_NoAura_Spritesheet_256_52
+  - first:
+      213: 2796438326534734253
+    second: GrockSpecial_NoAura_Spritesheet_256_53
+  - first:
+      213: 4933712736270689959
+    second: GrockSpecial_NoAura_Spritesheet_256_54
+  - first:
+      213: -1336297811918674408
+    second: GrockSpecial_NoAura_Spritesheet_256_55
+  - first:
+      213: -2498695977453974380
+    second: GrockSpecial_NoAura_Spritesheet_256_56
+  - first:
+      213: 2348404694500511589
+    second: GrockSpecial_NoAura_Spritesheet_256_57
+  - first:
+      213: 7174651666462083863
+    second: GrockSpecial_NoAura_Spritesheet_256_58
+  - first:
+      213: -5424022700276550137
+    second: GrockSpecial_NoAura_Spritesheet_256_59
+  - first:
+      213: 728353416506485544
+    second: GrockSpecial_NoAura_Spritesheet_256_60
+  - first:
+      213: -8493138614325289557
+    second: GrockSpecial_NoAura_Spritesheet_256_61
+  - first:
+      213: -6218012707055482707
+    second: GrockSpecial_NoAura_Spritesheet_256_62
+  - first:
+      213: -6825959480546643780
+    second: GrockSpecial_NoAura_Spritesheet_256_63
+  - first:
+      213: 1115768341135835641
+    second: GrockSpecial_NoAura_Spritesheet_256_64
+  - first:
+      213: 5603829224965558325
+    second: GrockSpecial_NoAura_Spritesheet_256_65
+  - first:
+      213: -2666830853300113484
+    second: GrockSpecial_NoAura_Spritesheet_256_66
+  - first:
+      213: -1408945520315389168
+    second: GrockSpecial_NoAura_Spritesheet_256_67
+  - first:
+      213: -5830016698393072960
+    second: GrockSpecial_NoAura_Spritesheet_256_68
+  - first:
+      213: 3670059632590750789
+    second: GrockSpecial_NoAura_Spritesheet_256_69
+  - first:
+      213: 986439045087093683
+    second: GrockSpecial_NoAura_Spritesheet_256_70
+  - first:
+      213: -4182769123398643700
+    second: GrockSpecial_NoAura_Spritesheet_256_71
+  - first:
+      213: -5458669098012697636
+    second: GrockSpecial_NoAura_Spritesheet_256_72
+  - first:
+      213: -1290734022855481054
+    second: GrockSpecial_NoAura_Spritesheet_256_73
+  - first:
+      213: 1527765010967730125
+    second: GrockSpecial_NoAura_Spritesheet_256_74
+  - first:
+      213: 6074258289756340727
+    second: GrockSpecial_NoAura_Spritesheet_256_75
+  - first:
+      213: 2725770680083257567
+    second: GrockSpecial_NoAura_Spritesheet_256_76
+  - first:
+      213: -8208372925608702785
+    second: GrockSpecial_NoAura_Spritesheet_256_77
+  - first:
+      213: 5347363195430966379
+    second: GrockSpecial_NoAura_Spritesheet_256_78
+  - first:
+      213: -2265079552828277577
+    second: GrockSpecial_NoAura_Spritesheet_256_79
+  - first:
+      213: 7624595576931266974
+    second: GrockSpecial_NoAura_Spritesheet_256_80
+  - first:
+      213: 7888126184920718571
+    second: GrockSpecial_NoAura_Spritesheet_256_81
+  - first:
+      213: 1867366442721794202
+    second: GrockSpecial_NoAura_Spritesheet_256_82
+  - first:
+      213: 7395570444906022393
+    second: GrockSpecial_NoAura_Spritesheet_256_83
+  - first:
+      213: -2233831153117924080
+    second: GrockSpecial_NoAura_Spritesheet_256_84
+  - first:
+      213: 68352649596381863
+    second: GrockSpecial_NoAura_Spritesheet_256_85
+  - first:
+      213: 10432308235327602
+    second: GrockSpecial_NoAura_Spritesheet_256_86
+  - first:
+      213: -7258852774404070401
+    second: GrockSpecial_NoAura_Spritesheet_256_87
+  - first:
+      213: 8567909482483459568
+    second: GrockSpecial_NoAura_Spritesheet_256_88
+  - first:
+      213: -899332633405387356
+    second: GrockSpecial_NoAura_Spritesheet_256_89
+  - first:
+      213: 5932065571643555071
+    second: GrockSpecial_NoAura_Spritesheet_256_90
+  - first:
+      213: 6932323093111953328
+    second: GrockSpecial_NoAura_Spritesheet_256_91
+  - first:
+      213: 8818013121616954340
+    second: GrockSpecial_NoAura_Spritesheet_256_92
+  - first:
+      213: -2648344244832065866
+    second: GrockSpecial_NoAura_Spritesheet_256_93
+  - first:
+      213: 1699491504119764013
+    second: GrockSpecial_NoAura_Spritesheet_256_94
+  - first:
+      213: 4140937316400574044
+    second: GrockSpecial_NoAura_Spritesheet_256_95
+  - first:
+      213: 7474645406759120440
+    second: GrockSpecial_NoAura_Spritesheet_256_96
+  - first:
+      213: -6956041596806208620
+    second: GrockSpecial_NoAura_Spritesheet_256_97
+  - first:
+      213: -3986109447209402769
+    second: GrockSpecial_NoAura_Spritesheet_256_98
+  - first:
+      213: -995508753693715712
+    second: GrockSpecial_NoAura_Spritesheet_256_99
+  - first:
+      213: 7658322525408602778
+    second: GrockSpecial_NoAura_Spritesheet_256_100
+  - first:
+      213: -9089132573861391185
+    second: GrockSpecial_NoAura_Spritesheet_256_101
+  - first:
+      213: 2057784922456310209
+    second: GrockSpecial_NoAura_Spritesheet_256_102
+  - first:
+      213: 7056929438910830627
+    second: GrockSpecial_NoAura_Spritesheet_256_103
+  - first:
+      213: -2581394355635777369
+    second: GrockSpecial_NoAura_Spritesheet_256_104
+  - first:
+      213: -1361011869014366988
+    second: GrockSpecial_NoAura_Spritesheet_256_105
+  - first:
+      213: -2378276743437956227
+    second: GrockSpecial_NoAura_Spritesheet_256_106
+  - first:
+      213: -2113643454905246817
+    second: GrockSpecial_NoAura_Spritesheet_256_107
+  - first:
+      213: 3367242462458571814
+    second: GrockSpecial_NoAura_Spritesheet_256_108
+  - first:
+      213: 2182312617372489880
+    second: GrockSpecial_NoAura_Spritesheet_256_109
+  - first:
+      213: 2066749225257884458
+    second: GrockSpecial_NoAura_Spritesheet_256_110
+  - first:
+      213: -8648638055471657536
+    second: GrockSpecial_NoAura_Spritesheet_256_111
+  - first:
+      213: 6847909059511932800
+    second: GrockSpecial_NoAura_Spritesheet_256_112
+  - first:
+      213: -536482458318061380
+    second: GrockSpecial_NoAura_Spritesheet_256_113
+  - first:
+      213: 1762613021608041620
+    second: GrockSpecial_NoAura_Spritesheet_256_114
+  - first:
+      213: 2185151839495288238
+    second: GrockSpecial_NoAura_Spritesheet_256_115
+  - first:
+      213: 4616979138303789399
+    second: GrockSpecial_NoAura_Spritesheet_256_116
+  - first:
+      213: -2846325357519462303
+    second: GrockSpecial_NoAura_Spritesheet_256_117
+  - first:
+      213: 3209861851012354173
+    second: GrockSpecial_NoAura_Spritesheet_256_118
+  - first:
+      213: -3760647420606248342
+    second: GrockSpecial_NoAura_Spritesheet_256_119
+  - first:
+      213: 1196760209606734437
+    second: GrockSpecial_NoAura_Spritesheet_256_120
+  - first:
+      213: 6810189558492044051
+    second: GrockSpecial_NoAura_Spritesheet_256_121
+  - first:
+      213: -2850136684093920886
+    second: GrockSpecial_NoAura_Spritesheet_256_122
+  - first:
+      213: 8580677190242009516
+    second: GrockSpecial_NoAura_Spritesheet_256_123
+  - first:
+      213: 5652837610754427863
+    second: GrockSpecial_NoAura_Spritesheet_256_124
+  - first:
+      213: 7097188261755318046
+    second: GrockSpecial_NoAura_Spritesheet_256_125
+  - first:
+      213: -4827079408590469875
+    second: GrockSpecial_NoAura_Spritesheet_256_126
+  - first:
+      213: -8477783877788748425
+    second: GrockSpecial_NoAura_Spritesheet_256_127
+  - first:
+      213: -2001432191128010917
+    second: GrockSpecial_NoAura_Spritesheet_256_128
+  - first:
+      213: -6711290924832192974
+    second: GrockSpecial_NoAura_Spritesheet_256_129
+  - first:
+      213: -4569863340919937481
+    second: GrockSpecial_NoAura_Spritesheet_256_130
+  - first:
+      213: -1179844290692547225
+    second: GrockSpecial_NoAura_Spritesheet_256_131
+  - first:
+      213: -6927063715092610642
+    second: GrockSpecial_NoAura_Spritesheet_256_132
+  - first:
+      213: -1541217001554683745
+    second: GrockSpecial_NoAura_Spritesheet_256_133
+  - first:
+      213: -6932713522175301203
+    second: GrockSpecial_NoAura_Spritesheet_256_134
+  - first:
+      213: -7412918824981514468
+    second: GrockSpecial_NoAura_Spritesheet_256_135
+  - first:
+      213: -1123481271584799615
+    second: GrockSpecial_NoAura_Spritesheet_256_136
+  - first:
+      213: -5381603559317887301
+    second: GrockSpecial_NoAura_Spritesheet_256_137
+  - first:
+      213: -5349101209378788454
+    second: GrockSpecial_NoAura_Spritesheet_256_138
+  - first:
+      213: 1128915889397311578
+    second: GrockSpecial_NoAura_Spritesheet_256_139
+  - first:
+      213: -815588864340273029
+    second: GrockSpecial_NoAura_Spritesheet_256_140
+  - first:
+      213: -2670432312179973498
+    second: GrockSpecial_NoAura_Spritesheet_256_141
+  - first:
+      213: 4010145026974575263
+    second: GrockSpecial_NoAura_Spritesheet_256_142
+  - first:
+      213: -2755421017866582386
+    second: GrockSpecial_NoAura_Spritesheet_256_143
+  - first:
+      213: 4865679844522940569
+    second: GrockSpecial_NoAura_Spritesheet_256_144
+  - first:
+      213: 3221449728006170717
+    second: GrockSpecial_NoAura_Spritesheet_256_145
+  - first:
+      213: -1520248477615585596
+    second: GrockSpecial_NoAura_Spritesheet_256_146
+  - first:
+      213: -2060610443278086884
+    second: GrockSpecial_NoAura_Spritesheet_256_147
+  - first:
+      213: 2899274258281331493
+    second: GrockSpecial_NoAura_Spritesheet_256_148
+  - first:
+      213: 2512966625187493807
+    second: GrockSpecial_NoAura_Spritesheet_256_149
+  - first:
+      213: -7478084403134840361
+    second: GrockSpecial_NoAura_Spritesheet_256_150
+  - first:
+      213: -424319507941170886
+    second: GrockSpecial_NoAura_Spritesheet_256_151
+  - first:
+      213: -7717751907900829845
+    second: GrockSpecial_NoAura_Spritesheet_256_152
+  - first:
+      213: -5228237272364060867
+    second: GrockSpecial_NoAura_Spritesheet_256_153
+  - first:
+      213: 8453400190801608078
+    second: GrockSpecial_NoAura_Spritesheet_256_154
+  - first:
+      213: -8515349619082403138
+    second: GrockSpecial_NoAura_Spritesheet_256_155
+  - first:
+      213: -8839498013175870785
+    second: GrockSpecial_NoAura_Spritesheet_256_156
+  - first:
+      213: -6192397647220927465
+    second: GrockSpecial_NoAura_Spritesheet_256_157
+  - first:
+      213: -4501783148911309421
+    second: GrockSpecial_NoAura_Spritesheet_256_158
+  - first:
+      213: 4387492112950010627
+    second: GrockSpecial_NoAura_Spritesheet_256_159
+  - first:
+      213: -34113162370196157
+    second: GrockSpecial_NoAura_Spritesheet_256_160
+  - first:
+      213: 7559449630212016722
+    second: GrockSpecial_NoAura_Spritesheet_256_161
+  - first:
+      213: 5692261490997540916
+    second: GrockSpecial_NoAura_Spritesheet_256_162
+  - first:
+      213: 5402684670819965975
+    second: GrockSpecial_NoAura_Spritesheet_256_163
+  - first:
+      213: -1712543493272038696
+    second: GrockSpecial_NoAura_Spritesheet_256_164
+  - first:
+      213: 4484530420811027940
+    second: GrockSpecial_NoAura_Spritesheet_256_165
+  - first:
+      213: 2142040642415318055
+    second: GrockSpecial_NoAura_Spritesheet_256_166
+  - first:
+      213: -6017003050713005353
+    second: GrockSpecial_NoAura_Spritesheet_256_167
+  - first:
+      213: 7783930667047274035
+    second: GrockSpecial_NoAura_Spritesheet_256_168
+  - first:
+      213: 2066907340655564657
+    second: GrockSpecial_NoAura_Spritesheet_256_169
+  - first:
+      213: 1166534572226657848
+    second: GrockSpecial_NoAura_Spritesheet_256_170
+  - first:
+      213: -6042602434239741333
+    second: GrockSpecial_NoAura_Spritesheet_256_171
+  - first:
+      213: -5096736440378185582
+    second: GrockSpecial_NoAura_Spritesheet_256_172
+  - first:
+      213: 834840365570041480
+    second: GrockSpecial_NoAura_Spritesheet_256_173
+  - first:
+      213: 7858126095030209888
+    second: GrockSpecial_NoAura_Spritesheet_256_174
+  - first:
+      213: -6888908957353232781
+    second: GrockSpecial_NoAura_Spritesheet_256_175
+  - first:
+      213: -6640099481711557244
+    second: GrockSpecial_NoAura_Spritesheet_256_176
+  - first:
+      213: -3713168915978037584
+    second: GrockSpecial_NoAura_Spritesheet_256_177
+  - first:
+      213: -7597689422128080699
+    second: GrockSpecial_NoAura_Spritesheet_256_178
+  - first:
+      213: 2193472308230987959
+    second: GrockSpecial_NoAura_Spritesheet_256_179
+  - first:
+      213: 4637444663949808955
+    second: GrockSpecial_NoAura_Spritesheet_256_180
+  - first:
+      213: -6357423898865436170
+    second: GrockSpecial_NoAura_Spritesheet_256_181
+  - first:
+      213: 7363342864954053500
+    second: GrockSpecial_NoAura_Spritesheet_256_182
+  - first:
+      213: 1160475118028856927
+    second: GrockSpecial_NoAura_Spritesheet_256_183
+  - first:
+      213: -2928757605559808844
+    second: GrockSpecial_NoAura_Spritesheet_256_184
+  - first:
+      213: -8447788507870094452
+    second: GrockSpecial_NoAura_Spritesheet_256_185
+  - first:
+      213: 1966680787752764431
+    second: GrockSpecial_NoAura_Spritesheet_256_186
+  - first:
+      213: -3451180887896100118
+    second: GrockSpecial_NoAura_Spritesheet_256_187
+  - first:
+      213: 1047745435239869856
+    second: GrockSpecial_NoAura_Spritesheet_256_188
+  - first:
+      213: 1096793089906980837
+    second: GrockSpecial_NoAura_Spritesheet_256_189
+  - first:
+      213: -4473382549797120908
+    second: GrockSpecial_NoAura_Spritesheet_256_190
+  - first:
+      213: -6181289112129907289
+    second: GrockSpecial_NoAura_Spritesheet_256_191
+  - first:
+      213: -8126717707330959544
+    second: GrockSpecial_NoAura_Spritesheet_256_192
+  - first:
+      213: 808908694227090163
+    second: GrockSpecial_NoAura_Spritesheet_256_193
+  - first:
+      213: -8698632216358309405
+    second: GrockSpecial_NoAura_Spritesheet_256_194
+  - first:
+      213: 4745678800240641275
+    second: GrockSpecial_NoAura_Spritesheet_256_195
+  - first:
+      213: -5108154555571895037
+    second: GrockSpecial_NoAura_Spritesheet_256_196
+  - first:
+      213: 670920467617840469
+    second: GrockSpecial_NoAura_Spritesheet_256_197
+  - first:
+      213: 3101675032876850365
+    second: GrockSpecial_NoAura_Spritesheet_256_198
+  - first:
+      213: -8860731963263845400
+    second: GrockSpecial_NoAura_Spritesheet_256_199
+  - first:
+      213: -1657852258646575254
+    second: GrockSpecial_NoAura_Spritesheet_256_200
+  - first:
+      213: -2550324415297029674
+    second: GrockSpecial_NoAura_Spritesheet_256_201
+  - first:
+      213: -2979837854308249619
+    second: GrockSpecial_NoAura_Spritesheet_256_202
+  - first:
+      213: 1366369084452740183
+    second: GrockSpecial_NoAura_Spritesheet_256_203
+  - first:
+      213: -872099466664942843
+    second: GrockSpecial_NoAura_Spritesheet_256_204
+  - first:
+      213: -437097930814654
+    second: GrockSpecial_NoAura_Spritesheet_256_205
+  - first:
+      213: 5035970948209868693
+    second: GrockSpecial_NoAura_Spritesheet_256_206
+  - first:
+      213: -7240476874035515185
+    second: GrockSpecial_NoAura_Spritesheet_256_207
+  - first:
+      213: 942271781255507264
+    second: GrockSpecial_NoAura_Spritesheet_256_208
+  - first:
+      213: 2749967233935630838
+    second: GrockSpecial_NoAura_Spritesheet_256_209
+  - first:
+      213: 9012657912581252183
+    second: GrockSpecial_NoAura_Spritesheet_256_210
+  - first:
+      213: -4850710258321417502
+    second: GrockSpecial_NoAura_Spritesheet_256_211
+  - first:
+      213: -6325005628361782132
+    second: GrockSpecial_NoAura_Spritesheet_256_212
+  - first:
+      213: 2773693385886323140
+    second: GrockSpecial_NoAura_Spritesheet_256_213
+  - first:
+      213: 2791815677370073599
+    second: GrockSpecial_NoAura_Spritesheet_256_214
+  - first:
+      213: -1750828690409233403
+    second: GrockSpecial_NoAura_Spritesheet_256_215
+  - first:
+      213: -9088274760832102929
+    second: GrockSpecial_NoAura_Spritesheet_256_216
+  - first:
+      213: -2652037145317978445
+    second: GrockSpecial_NoAura_Spritesheet_256_217
+  - first:
+      213: 7019289494325224782
+    second: GrockSpecial_NoAura_Spritesheet_256_218
+  - first:
+      213: 4991000669434483402
+    second: GrockSpecial_NoAura_Spritesheet_256_219
+  - first:
+      213: 3871533380194435957
+    second: GrockSpecial_NoAura_Spritesheet_256_220
+  - first:
+      213: 5465450096507935676
+    second: GrockSpecial_NoAura_Spritesheet_256_221
+  - first:
+      213: -4228677518478739151
+    second: GrockSpecial_NoAura_Spritesheet_256_222
+  - first:
+      213: -2271082247332882561
+    second: GrockSpecial_NoAura_Spritesheet_256_223
+  - first:
+      213: 5540708513353382547
+    second: GrockSpecial_NoAura_Spritesheet_256_224
+  - first:
+      213: 2414968695941921144
+    second: GrockSpecial_NoAura_Spritesheet_256_225
+  - first:
+      213: -2968055129849659185
+    second: GrockSpecial_NoAura_Spritesheet_256_226
+  - first:
+      213: -8119300883240920983
+    second: GrockSpecial_NoAura_Spritesheet_256_227
+  - first:
+      213: 3778281567773145727
+    second: GrockSpecial_NoAura_Spritesheet_256_228
+  - first:
+      213: 1220768947381428875
+    second: GrockSpecial_NoAura_Spritesheet_256_229
+  - first:
+      213: -2714894877009641938
+    second: GrockSpecial_NoAura_Spritesheet_256_230
+  - first:
+      213: -4812008659172726283
+    second: GrockSpecial_NoAura_Spritesheet_256_231
+  - first:
+      213: 2858028954695147192
+    second: GrockSpecial_NoAura_Spritesheet_256_232
+  - first:
+      213: 2889884271378710443
+    second: GrockSpecial_NoAura_Spritesheet_256_233
+  - first:
+      213: 6906104709724740967
+    second: GrockSpecial_NoAura_Spritesheet_256_234
+  - first:
+      213: -4519230577207927811
+    second: GrockSpecial_NoAura_Spritesheet_256_235
+  - first:
+      213: -3515469447834137119
+    second: GrockSpecial_NoAura_Spritesheet_256_236
+  - first:
+      213: 1845611128005906022
+    second: GrockSpecial_NoAura_Spritesheet_256_237
+  - first:
+      213: -1045018131717916853
+    second: GrockSpecial_NoAura_Spritesheet_256_238
+  - first:
+      213: 3779810742105961970
+    second: GrockSpecial_NoAura_Spritesheet_256_239
+  - first:
+      213: 2398421251074835971
+    second: GrockSpecial_NoAura_Spritesheet_256_240
+  - first:
+      213: 4208861206177931663
+    second: GrockSpecial_NoAura_Spritesheet_256_241
+  - first:
+      213: -2602929591249357254
+    second: GrockSpecial_NoAura_Spritesheet_256_242
+  - first:
+      213: -4761541177081946693
+    second: GrockSpecial_NoAura_Spritesheet_256_243
+  - first:
+      213: -508516894618495890
+    second: GrockSpecial_NoAura_Spritesheet_256_244
+  - first:
+      213: -3261559958606498456
+    second: GrockSpecial_NoAura_Spritesheet_256_245
+  - first:
+      213: -8114130759857970592
+    second: GrockSpecial_NoAura_Spritesheet_256_246
+  - first:
+      213: 2847774457535174727
+    second: GrockSpecial_NoAura_Spritesheet_256_247
+  - first:
+      213: -9055127097750032874
+    second: GrockSpecial_NoAura_Spritesheet_256_248
+  - first:
+      213: 3305560539201179187
+    second: GrockSpecial_NoAura_Spritesheet_256_249
+  - first:
+      213: -1302731325342384077
+    second: GrockSpecial_NoAura_Spritesheet_256_250
+  - first:
+      213: 2552711047292964529
+    second: GrockSpecial_NoAura_Spritesheet_256_251
+  - first:
+      213: 6995338840109047088
+    second: GrockSpecial_NoAura_Spritesheet_256_252
+  - first:
+      213: -6636757148041367338
+    second: GrockSpecial_NoAura_Spritesheet_256_253
+  - first:
+      213: -2894708332187731539
+    second: GrockSpecial_NoAura_Spritesheet_256_254
+  - first:
+      213: 3558806750514293821
+    second: GrockSpecial_NoAura_Spritesheet_256_255
+  - first:
+      213: 2953920751141006158
+    second: GrockSpecial_NoAura_Spritesheet_256_256
+  - first:
+      213: -752066881824896663
+    second: GrockSpecial_NoAura_Spritesheet_256_257
+  - first:
+      213: -8566555226032029623
+    second: GrockSpecial_NoAura_Spritesheet_256_258
+  - first:
+      213: -73643396170817796
+    second: GrockSpecial_NoAura_Spritesheet_256_259
+  - first:
+      213: -5511146083275543909
+    second: GrockSpecial_NoAura_Spritesheet_256_260
+  - first:
+      213: 1414132597974389199
+    second: GrockSpecial_NoAura_Spritesheet_256_261
+  - first:
+      213: 371706182905536965
+    second: GrockSpecial_NoAura_Spritesheet_256_262
+  - first:
+      213: 4417670836203868603
+    second: GrockSpecial_NoAura_Spritesheet_256_263
+  - first:
+      213: -8034020267456014062
+    second: GrockSpecial_NoAura_Spritesheet_256_264
+  - first:
+      213: 486253633142275939
+    second: GrockSpecial_NoAura_Spritesheet_256_265
+  - first:
+      213: 7118447915238901806
+    second: GrockSpecial_NoAura_Spritesheet_256_266
+  - first:
+      213: 4334171166889278188
+    second: GrockSpecial_NoAura_Spritesheet_256_267
+  - first:
+      213: 6250230944004278277
+    second: GrockSpecial_NoAura_Spritesheet_256_268
+  - first:
+      213: -8066420072809981017
+    second: GrockSpecial_NoAura_Spritesheet_256_269
+  - first:
+      213: 4372563304780835377
+    second: GrockSpecial_NoAura_Spritesheet_256_270
+  - first:
+      213: -396759314043977337
+    second: GrockSpecial_NoAura_Spritesheet_256_271
+  - first:
+      213: 3277755012523594203
+    second: GrockSpecial_NoAura_Spritesheet_256_272
+  - first:
+      213: 8153593946464712040
+    second: GrockSpecial_NoAura_Spritesheet_256_273
+  - first:
+      213: 6597807732154620533
+    second: GrockSpecial_NoAura_Spritesheet_256_274
+  - first:
+      213: 2935048395363435863
+    second: GrockSpecial_NoAura_Spritesheet_256_275
+  - first:
+      213: -605645341435990532
+    second: GrockSpecial_NoAura_Spritesheet_256_276
+  - first:
+      213: 5333157514462177584
+    second: GrockSpecial_NoAura_Spritesheet_256_277
+  - first:
+      213: 765362781061154190
+    second: GrockSpecial_NoAura_Spritesheet_256_278
+  - first:
+      213: -3602712049597597149
+    second: GrockSpecial_NoAura_Spritesheet_256_279
+  - first:
+      213: -7140178870023806681
+    second: GrockSpecial_NoAura_Spritesheet_256_280
+  - first:
+      213: 4280522438277726061
+    second: GrockSpecial_NoAura_Spritesheet_256_281
+  - first:
+      213: -8712227200094015828
+    second: GrockSpecial_NoAura_Spritesheet_256_282
+  - first:
+      213: 1934261425468996443
+    second: GrockSpecial_NoAura_Spritesheet_256_283
+  - first:
+      213: -5499366260789593286
+    second: GrockSpecial_NoAura_Spritesheet_256_284
+  - first:
+      213: 7214022968128436728
+    second: GrockSpecial_NoAura_Spritesheet_256_285
+  - first:
+      213: -4348511393447762693
+    second: GrockSpecial_NoAura_Spritesheet_256_286
+  - first:
+      213: 1835259894528330106
+    second: GrockSpecial_NoAura_Spritesheet_256_287
+  - first:
+      213: 8566590447289000821
+    second: GrockSpecial_NoAura_Spritesheet_256_288
+  - first:
+      213: -2463208673442057893
+    second: GrockSpecial_NoAura_Spritesheet_256_289
+  - first:
+      213: -7115461044044096567
+    second: GrockSpecial_NoAura_Spritesheet_256_290
+  - first:
+      213: 1528367407798277923
+    second: GrockSpecial_NoAura_Spritesheet_256_291
+  - first:
+      213: -2155350694743357709
+    second: GrockSpecial_NoAura_Spritesheet_256_292
+  - first:
+      213: -1729064116513029263
+    second: GrockSpecial_NoAura_Spritesheet_256_293
+  - first:
+      213: 6924373838608781003
+    second: GrockSpecial_NoAura_Spritesheet_256_294
+  - first:
+      213: 5899461868402526045
+    second: GrockSpecial_NoAura_Spritesheet_256_295
+  - first:
+      213: 8164475053283004012
+    second: GrockSpecial_NoAura_Spritesheet_256_296
+  - first:
+      213: 1424673174007247436
+    second: GrockSpecial_NoAura_Spritesheet_256_297
+  - first:
+      213: -3275680493763615076
+    second: GrockSpecial_NoAura_Spritesheet_256_298
+  - first:
+      213: 282132862444905626
+    second: GrockSpecial_NoAura_Spritesheet_256_299
+  - first:
+      213: -614669313015103227
+    second: GrockSpecial_NoAura_Spritesheet_256_300
+  - first:
+      213: -7993424665554802549
+    second: GrockSpecial_NoAura_Spritesheet_256_301
+  - first:
+      213: 8015382935158974529
+    second: GrockSpecial_NoAura_Spritesheet_256_302
+  - first:
+      213: 262269414243045743
+    second: GrockSpecial_NoAura_Spritesheet_256_303
+  - first:
+      213: 4947161406404043772
+    second: GrockSpecial_NoAura_Spritesheet_256_304
+  - first:
+      213: 1172148061757688857
+    second: GrockSpecial_NoAura_Spritesheet_256_305
+  - first:
+      213: 7611844304782035133
+    second: GrockSpecial_NoAura_Spritesheet_256_306
+  - first:
+      213: 6953311745214036245
+    second: GrockSpecial_NoAura_Spritesheet_256_307
+  - first:
+      213: 3936126064609297490
+    second: GrockSpecial_NoAura_Spritesheet_256_308
+  - first:
+      213: 6964318202168683309
+    second: GrockSpecial_NoAura_Spritesheet_256_309
+  - first:
+      213: 8601928562117028489
+    second: GrockSpecial_NoAura_Spritesheet_256_310
+  - first:
+      213: -3924394895520785249
+    second: GrockSpecial_NoAura_Spritesheet_256_311
+  - first:
+      213: -914275589031683540
+    second: GrockSpecial_NoAura_Spritesheet_256_312
+  - first:
+      213: -2060579575811311248
+    second: GrockSpecial_NoAura_Spritesheet_256_313
+  - first:
+      213: -7184137377999177709
+    second: GrockSpecial_NoAura_Spritesheet_256_314
+  - first:
+      213: -3899257574485756107
+    second: GrockSpecial_NoAura_Spritesheet_256_315
+  - first:
+      213: 8074119063566882051
+    second: GrockSpecial_NoAura_Spritesheet_256_316
+  - first:
+      213: -7954400556787866626
+    second: GrockSpecial_NoAura_Spritesheet_256_317
+  - first:
+      213: -6962582122656342189
+    second: GrockSpecial_NoAura_Spritesheet_256_318
+  - first:
+      213: -3051484465122458508
+    second: GrockSpecial_NoAura_Spritesheet_256_319
+  - first:
+      213: -1955960900184380004
+    second: GrockSpecial_NoAura_Spritesheet_256_320
+  - first:
+      213: 457727978394400482
+    second: GrockSpecial_NoAura_Spritesheet_256_321
+  - first:
+      213: 6303825211448085584
+    second: GrockSpecial_NoAura_Spritesheet_256_322
+  - first:
+      213: 3051378281027745714
+    second: GrockSpecial_NoAura_Spritesheet_256_323
+  - first:
+      213: 4819533119538016892
+    second: GrockSpecial_NoAura_Spritesheet_256_324
+  - first:
+      213: 2456799283516862283
+    second: GrockSpecial_NoAura_Spritesheet_256_325
+  - first:
+      213: 3288631213566630917
+    second: GrockSpecial_NoAura_Spritesheet_256_326
+  - first:
+      213: -5483003753092227326
+    second: GrockSpecial_NoAura_Spritesheet_256_327
+  - first:
+      213: -5539187263257371827
+    second: GrockSpecial_NoAura_Spritesheet_256_328
+  - first:
+      213: 2621317412129877344
+    second: GrockSpecial_NoAura_Spritesheet_256_329
+  - first:
+      213: 269898362416531204
+    second: GrockSpecial_NoAura_Spritesheet_256_330
+  - first:
+      213: 7194665260605004793
+    second: GrockSpecial_NoAura_Spritesheet_256_331
+  - first:
+      213: 5754141562053675994
+    second: GrockSpecial_NoAura_Spritesheet_256_332
+  - first:
+      213: -7705926264037217967
+    second: GrockSpecial_NoAura_Spritesheet_256_333
+  - first:
+      213: 8599150677779137351
+    second: GrockSpecial_NoAura_Spritesheet_256_334
+  - first:
+      213: -5564659780585185920
+    second: GrockSpecial_NoAura_Spritesheet_256_335
+  - first:
+      213: 7695219632167187221
+    second: GrockSpecial_NoAura_Spritesheet_256_336
+  - first:
+      213: -495743153536414766
+    second: GrockSpecial_NoAura_Spritesheet_256_337
+  - first:
+      213: 1396553217265405273
+    second: GrockSpecial_NoAura_Spritesheet_256_338
+  - first:
+      213: 6132597176354070127
+    second: GrockSpecial_NoAura_Spritesheet_256_339
+  - first:
+      213: 4345434506049537365
+    second: GrockSpecial_NoAura_Spritesheet_256_340
+  - first:
+      213: -7088436556303081111
+    second: GrockSpecial_NoAura_Spritesheet_256_341
+  - first:
+      213: -2046242069985982625
+    second: GrockSpecial_NoAura_Spritesheet_256_342
+  - first:
+      213: -7079504839400585359
+    second: GrockSpecial_NoAura_Spritesheet_256_343
+  - first:
+      213: 4963880985961670153
+    second: GrockSpecial_NoAura_Spritesheet_256_344
+  - first:
+      213: -6538760098705865161
+    second: GrockSpecial_NoAura_Spritesheet_256_345
+  - first:
+      213: 746928587484637230
+    second: GrockSpecial_NoAura_Spritesheet_256_346
+  - first:
+      213: 4071616388896497950
+    second: GrockSpecial_NoAura_Spritesheet_256_347
+  - first:
+      213: 4475227148601266702
+    second: GrockSpecial_NoAura_Spritesheet_256_348
+  - first:
+      213: 1029921272407324301
+    second: GrockSpecial_NoAura_Spritesheet_256_349
+  - first:
+      213: -8212371455712586733
+    second: GrockSpecial_NoAura_Spritesheet_256_350
+  - first:
+      213: 3738292433832201709
+    second: GrockSpecial_NoAura_Spritesheet_256_351
+  - first:
+      213: -1841781672457889428
+    second: GrockSpecial_NoAura_Spritesheet_256_352
+  - first:
+      213: -3219822979923128823
+    second: GrockSpecial_NoAura_Spritesheet_256_353
+  - first:
+      213: -1026692747076239059
+    second: GrockSpecial_NoAura_Spritesheet_256_354
+  - first:
+      213: 1899572618727819657
+    second: GrockSpecial_NoAura_Spritesheet_256_355
+  - first:
+      213: 6140440665005213081
+    second: GrockSpecial_NoAura_Spritesheet_256_356
+  - first:
+      213: -1481310908897436152
+    second: GrockSpecial_NoAura_Spritesheet_256_357
+  - first:
+      213: 410442899947482786
+    second: GrockSpecial_NoAura_Spritesheet_256_358
+  - first:
+      213: 2467948532706480219
+    second: GrockSpecial_NoAura_Spritesheet_256_359
+  - first:
+      213: -7175104667735081528
+    second: GrockSpecial_NoAura_Spritesheet_256_360
+  - first:
+      213: 3889547141687676581
+    second: GrockSpecial_NoAura_Spritesheet_256_361
+  - first:
+      213: 4095357436165025479
+    second: GrockSpecial_NoAura_Spritesheet_256_362
+  - first:
+      213: -9126535686320026923
+    second: GrockSpecial_NoAura_Spritesheet_256_363
+  - first:
+      213: -393750033151705675
+    second: GrockSpecial_NoAura_Spritesheet_256_364
+  - first:
+      213: 1918658861793286844
+    second: GrockSpecial_NoAura_Spritesheet_256_365
+  - first:
+      213: 5680178352275547206
+    second: GrockSpecial_NoAura_Spritesheet_256_366
+  - first:
+      213: -5391638500018535256
+    second: GrockSpecial_NoAura_Spritesheet_256_367
+  - first:
+      213: -2148976040716748639
+    second: GrockSpecial_NoAura_Spritesheet_256_368
+  - first:
+      213: 2839695005271276923
+    second: GrockSpecial_NoAura_Spritesheet_256_369
+  - first:
+      213: 6023616027689071483
+    second: GrockSpecial_NoAura_Spritesheet_256_370
+  - first:
+      213: 1992635749091185124
+    second: GrockSpecial_NoAura_Spritesheet_256_371
+  - first:
+      213: -2767478251231015883
+    second: GrockSpecial_NoAura_Spritesheet_256_372
+  - first:
+      213: -3127572357056855525
+    second: GrockSpecial_NoAura_Spritesheet_256_373
+  - first:
+      213: -1077478538812076771
+    second: GrockSpecial_NoAura_Spritesheet_256_374
+  - first:
+      213: -7452330284968914649
+    second: GrockSpecial_NoAura_Spritesheet_256_375
+  - first:
+      213: 8229421970782062280
+    second: GrockSpecial_NoAura_Spritesheet_256_376
+  - first:
+      213: 1180776189713512844
+    second: GrockSpecial_NoAura_Spritesheet_256_377
+  - first:
+      213: 4820338914122819521
+    second: GrockSpecial_NoAura_Spritesheet_256_378
+  - first:
+      213: -6346928503388919869
+    second: GrockSpecial_NoAura_Spritesheet_256_379
+  - first:
+      213: -4949117452332225341
+    second: GrockSpecial_NoAura_Spritesheet_256_380
+  - first:
+      213: -2016248488506662811
+    second: GrockSpecial_NoAura_Spritesheet_256_381
+  - first:
+      213: 3079776976227219150
+    second: GrockSpecial_NoAura_Spritesheet_256_382
+  - first:
+      213: -6698123531001281399
+    second: GrockSpecial_NoAura_Spritesheet_256_383
+  - first:
+      213: -672039020128559185
+    second: GrockSpecial_NoAura_Spritesheet_256_384
+  - first:
+      213: -6044654595021528468
+    second: GrockSpecial_NoAura_Spritesheet_256_385
+  - first:
+      213: 8143353158618733252
+    second: GrockSpecial_NoAura_Spritesheet_256_386
+  - first:
+      213: 7362451893805519306
+    second: GrockSpecial_NoAura_Spritesheet_256_387
+  - first:
+      213: -560258352442562164
+    second: GrockSpecial_NoAura_Spritesheet_256_388
+  - first:
+      213: 9068712722251409298
+    second: GrockSpecial_NoAura_Spritesheet_256_389
+  - first:
+      213: 1440835745396088406
+    second: GrockSpecial_NoAura_Spritesheet_256_390
+  - first:
+      213: -8444154255064126233
+    second: GrockSpecial_NoAura_Spritesheet_256_391
+  - first:
+      213: -8647372191030729782
+    second: GrockSpecial_NoAura_Spritesheet_256_392
+  - first:
+      213: -1473893086290837107
+    second: GrockSpecial_NoAura_Spritesheet_256_393
+  - first:
+      213: 8424635216462704858
+    second: GrockSpecial_NoAura_Spritesheet_256_394
+  - first:
+      213: -3367040278656194338
+    second: GrockSpecial_NoAura_Spritesheet_256_395
+  - first:
+      213: -719104292350907181
+    second: GrockSpecial_NoAura_Spritesheet_256_396
+  - first:
+      213: -3310651279965706191
+    second: GrockSpecial_NoAura_Spritesheet_256_397
+  - first:
+      213: 1683451151545555115
+    second: GrockSpecial_NoAura_Spritesheet_256_398
+  - first:
+      213: 8068852770797023122
+    second: GrockSpecial_NoAura_Spritesheet_256_399
+  - first:
+      213: -7096323813420207536
+    second: GrockSpecial_NoAura_Spritesheet_256_400
+  - first:
+      213: 469033152690557225
+    second: GrockSpecial_NoAura_Spritesheet_256_401
+  - first:
+      213: -3623664494089674186
+    second: GrockSpecial_NoAura_Spritesheet_256_402
+  - first:
+      213: 6657115531030117383
+    second: GrockSpecial_NoAura_Spritesheet_256_403
+  - first:
+      213: -6153776454229893713
+    second: GrockSpecial_NoAura_Spritesheet_256_404
+  - first:
+      213: 2049740834615292190
+    second: GrockSpecial_NoAura_Spritesheet_256_405
+  - first:
+      213: -1835813979357925628
+    second: GrockSpecial_NoAura_Spritesheet_256_406
+  - first:
+      213: 3131966580654820875
+    second: GrockSpecial_NoAura_Spritesheet_256_407
+  - first:
+      213: 6909769553087371696
+    second: GrockSpecial_NoAura_Spritesheet_256_408
+  - first:
+      213: 8536163934427816788
+    second: GrockSpecial_NoAura_Spritesheet_256_409
+  - first:
+      213: -8128635822590409311
+    second: GrockSpecial_NoAura_Spritesheet_256_410
+  - first:
+      213: -7047264737710821114
+    second: GrockSpecial_NoAura_Spritesheet_256_411
+  - first:
+      213: -1046711644758852499
+    second: GrockSpecial_NoAura_Spritesheet_256_412
+  - first:
+      213: -5265383690239212097
+    second: GrockSpecial_NoAura_Spritesheet_256_413
+  - first:
+      213: -3111270702418520682
+    second: GrockSpecial_NoAura_Spritesheet_256_414
+  - first:
+      213: -2295237522852737578
+    second: GrockSpecial_NoAura_Spritesheet_256_415
+  - first:
+      213: -310906589378528486
+    second: GrockSpecial_NoAura_Spritesheet_256_416
+  - first:
+      213: -1909990898442717771
+    second: GrockSpecial_NoAura_Spritesheet_256_417
+  - first:
+      213: -6060623663890739819
+    second: GrockSpecial_NoAura_Spritesheet_256_418
+  - first:
+      213: -3416182462724257529
+    second: GrockSpecial_NoAura_Spritesheet_256_419
+  - first:
+      213: 3866755847116295610
+    second: GrockSpecial_NoAura_Spritesheet_256_420
+  - first:
+      213: -9035144584590478845
+    second: GrockSpecial_NoAura_Spritesheet_256_421
+  - first:
+      213: 199367899264846487
+    second: GrockSpecial_NoAura_Spritesheet_256_422
+  - first:
+      213: 7452172977293710614
+    second: GrockSpecial_NoAura_Spritesheet_256_423
+  - first:
+      213: 4662439909476105534
+    second: GrockSpecial_NoAura_Spritesheet_256_424
+  - first:
+      213: -5662694181050937880
+    second: GrockSpecial_NoAura_Spritesheet_256_425
+  - first:
+      213: 6629745295695978059
+    second: GrockSpecial_NoAura_Spritesheet_256_426
+  - first:
+      213: 3953726896970707697
+    second: GrockSpecial_NoAura_Spritesheet_256_427
+  - first:
+      213: 5373441376035879956
+    second: GrockSpecial_NoAura_Spritesheet_256_428
+  - first:
+      213: -2150562131894089830
+    second: GrockSpecial_NoAura_Spritesheet_256_429
+  - first:
+      213: 4314280779588578633
+    second: GrockSpecial_NoAura_Spritesheet_256_430
+  - first:
+      213: 2337479402256553226
+    second: GrockSpecial_NoAura_Spritesheet_256_431
+  - first:
+      213: 6176746168389505585
+    second: GrockSpecial_NoAura_Spritesheet_256_432
+  - first:
+      213: -2517932643073516824
+    second: GrockSpecial_NoAura_Spritesheet_256_433
+  - first:
+      213: -6554282785689651946
+    second: GrockSpecial_NoAura_Spritesheet_256_434
+  - first:
+      213: -2177488711396857461
+    second: GrockSpecial_NoAura_Spritesheet_256_435
+  - first:
+      213: 9048349611372749330
+    second: GrockSpecial_NoAura_Spritesheet_256_436
+  - first:
+      213: 5866460656257792992
+    second: GrockSpecial_NoAura_Spritesheet_256_437
+  - first:
+      213: -5410628921484617168
+    second: GrockSpecial_NoAura_Spritesheet_256_438
+  - first:
+      213: 984434749595728951
+    second: GrockSpecial_NoAura_Spritesheet_256_439
+  - first:
+      213: -4152894864105072366
+    second: GrockSpecial_NoAura_Spritesheet_256_440
+  - first:
+      213: 3512699977660947643
+    second: GrockSpecial_NoAura_Spritesheet_256_441
+  - first:
+      213: 5315975730875860015
+    second: GrockSpecial_NoAura_Spritesheet_256_442
+  - first:
+      213: 7332975414910371015
+    second: GrockSpecial_NoAura_Spritesheet_256_443
+  - first:
+      213: 9162270566704508020
+    second: GrockSpecial_NoAura_Spritesheet_256_444
+  - first:
+      213: -2282289561498686311
+    second: GrockSpecial_NoAura_Spritesheet_256_445
+  - first:
+      213: -7102486631009200374
+    second: GrockSpecial_NoAura_Spritesheet_256_446
+  - first:
+      213: -4972564093221611636
+    second: GrockSpecial_NoAura_Spritesheet_256_447
+  - first:
+      213: 4089778442414634448
+    second: GrockSpecial_NoAura_Spritesheet_256_448
+  - first:
+      213: -4126801246055143607
+    second: GrockSpecial_NoAura_Spritesheet_256_449
+  - first:
+      213: 6567910242336999936
+    second: GrockSpecial_NoAura_Spritesheet_256_450
+  - first:
+      213: -9044602422786405594
+    second: GrockSpecial_NoAura_Spritesheet_256_451
+  - first:
+      213: 2248632737656264452
+    second: GrockSpecial_NoAura_Spritesheet_256_452
+  - first:
+      213: -70086511083045925
+    second: GrockSpecial_NoAura_Spritesheet_256_453
+  - first:
+      213: -754620552555509907
+    second: GrockSpecial_NoAura_Spritesheet_256_454
+  - first:
+      213: -155046728185932378
+    second: GrockSpecial_NoAura_Spritesheet_256_455
+  - first:
+      213: 6896267445386576268
+    second: GrockSpecial_NoAura_Spritesheet_256_456
+  - first:
+      213: 6022607492754052906
+    second: GrockSpecial_NoAura_Spritesheet_256_457
+  - first:
+      213: -5268482091274368624
+    second: GrockSpecial_NoAura_Spritesheet_256_458
+  - first:
+      213: -6238598003359270147
+    second: GrockSpecial_NoAura_Spritesheet_256_459
+  - first:
+      213: 2645931830972281837
+    second: GrockSpecial_NoAura_Spritesheet_256_460
+  - first:
+      213: 3448030516472704706
+    second: GrockSpecial_NoAura_Spritesheet_256_461
+  - first:
+      213: 5076826874956975216
+    second: GrockSpecial_NoAura_Spritesheet_256_462
+  - first:
+      213: 8299107190675299345
+    second: GrockSpecial_NoAura_Spritesheet_256_463
+  - first:
+      213: -3633388283563193012
+    second: GrockSpecial_NoAura_Spritesheet_256_464
+  - first:
+      213: 626744849500081060
+    second: GrockSpecial_NoAura_Spritesheet_256_465
+  - first:
+      213: -7329751246820665532
+    second: GrockSpecial_NoAura_Spritesheet_256_466
+  - first:
+      213: 2590230095781973084
+    second: GrockSpecial_NoAura_Spritesheet_256_467
+  - first:
+      213: 7951150951499020118
+    second: GrockSpecial_NoAura_Spritesheet_256_468
+  - first:
+      213: -5795039106084836731
+    second: GrockSpecial_NoAura_Spritesheet_256_469
+  - first:
+      213: -2213627012505094476
+    second: GrockSpecial_NoAura_Spritesheet_256_470
+  - first:
+      213: -7622927610422718492
+    second: GrockSpecial_NoAura_Spritesheet_256_471
+  - first:
+      213: -1793131117579367174
+    second: GrockSpecial_NoAura_Spritesheet_256_472
+  - first:
+      213: -2881878617223953147
+    second: GrockSpecial_NoAura_Spritesheet_256_473
+  - first:
+      213: -893679053725353501
+    second: GrockSpecial_NoAura_Spritesheet_256_474
+  - first:
+      213: 1984543270076763166
+    second: GrockSpecial_NoAura_Spritesheet_256_475
+  - first:
+      213: 2049088030904593824
+    second: GrockSpecial_NoAura_Spritesheet_256_476
+  - first:
+      213: 9070669195145849446
+    second: GrockSpecial_NoAura_Spritesheet_256_477
+  - first:
+      213: 5549789579986428993
+    second: GrockSpecial_NoAura_Spritesheet_256_478
+  - first:
+      213: 930927946926461632
+    second: GrockSpecial_NoAura_Spritesheet_256_479
+  - first:
+      213: 3984256943788268502
+    second: GrockSpecial_NoAura_Spritesheet_256_480
+  - first:
+      213: 9146070647486375477
+    second: GrockSpecial_NoAura_Spritesheet_256_481
+  - first:
+      213: -1088607260616338208
+    second: GrockSpecial_NoAura_Spritesheet_256_482
+  - first:
+      213: 7797321250166215802
+    second: GrockSpecial_NoAura_Spritesheet_256_483
+  - first:
+      213: 5719442504391864903
+    second: GrockSpecial_NoAura_Spritesheet_256_484
+  - first:
+      213: 7638082039329140308
+    second: GrockSpecial_NoAura_Spritesheet_256_485
+  - first:
+      213: 4663141288150364690
+    second: GrockSpecial_NoAura_Spritesheet_256_486
+  - first:
+      213: -72671394165444745
+    second: GrockSpecial_NoAura_Spritesheet_256_487
+  - first:
+      213: 3907103769478786225
+    second: GrockSpecial_NoAura_Spritesheet_256_488
+  - first:
+      213: 6461451854944189744
+    second: GrockSpecial_NoAura_Spritesheet_256_489
+  - first:
+      213: 4217330016414380856
+    second: GrockSpecial_NoAura_Spritesheet_256_490
+  - first:
+      213: 6934256392289291712
+    second: GrockSpecial_NoAura_Spritesheet_256_491
+  - first:
+      213: -7287931951134366335
+    second: GrockSpecial_NoAura_Spritesheet_256_492
+  - first:
+      213: -935514564728375658
+    second: GrockSpecial_NoAura_Spritesheet_256_493
+  - first:
+      213: 5994467921408556318
+    second: GrockSpecial_NoAura_Spritesheet_256_494
+  - first:
+      213: 8282724787876505851
+    second: GrockSpecial_NoAura_Spritesheet_256_495
+  - first:
+      213: -9011073235446096997
+    second: GrockSpecial_NoAura_Spritesheet_256_496
+  - first:
+      213: -1287915192584356670
+    second: GrockSpecial_NoAura_Spritesheet_256_497
+  - first:
+      213: -6089491866336930191
+    second: GrockSpecial_NoAura_Spritesheet_256_498
+  - first:
+      213: -4934322176816150500
+    second: GrockSpecial_NoAura_Spritesheet_256_499
+  - first:
+      213: 1058005528982337493
+    second: GrockSpecial_NoAura_Spritesheet_256_500
+  - first:
+      213: -1918158348067205116
+    second: GrockSpecial_NoAura_Spritesheet_256_501
+  - first:
+      213: 2471348879420823689
+    second: GrockSpecial_NoAura_Spritesheet_256_502
+  - first:
+      213: 7410150585576282049
+    second: GrockSpecial_NoAura_Spritesheet_256_503
+  - first:
+      213: -4312564211275368911
+    second: GrockSpecial_NoAura_Spritesheet_256_504
+  - first:
+      213: -5030844427750805575
+    second: GrockSpecial_NoAura_Spritesheet_256_505
+  - first:
+      213: 2125392834407018286
+    second: GrockSpecial_NoAura_Spritesheet_256_506
+  - first:
+      213: 1248726250389228692
+    second: GrockSpecial_NoAura_Spritesheet_256_507
+  - first:
+      213: 5966852173914441174
+    second: GrockSpecial_NoAura_Spritesheet_256_508
+  - first:
+      213: -106567517841678188
+    second: GrockSpecial_NoAura_Spritesheet_256_509
+  - first:
+      213: -8107533098396620049
+    second: GrockSpecial_NoAura_Spritesheet_256_510
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 8192
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WindowsStoreApps
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 3072
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bc63a1131413e2420800000000000000
+      internalID: 2607075390360532683
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_1
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 3072
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0a022c0dd41b1f5e0800000000000000
+      internalID: -1877524621863804768
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_2
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 3072
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cfed0a61233feae20800000000000000
+      internalID: 3363893368145895164
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_3
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 3072
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6ea6562d3bb819880800000000000000
+      internalID: -8605943808483038490
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_4
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 3072
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bcd438158ad930820800000000000000
+      internalID: 2883321532694875595
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_5
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 3072
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec7b954f010d07cd0800000000000000
+      internalID: -2562319416736237618
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_6
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 3072
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec8edefa4ca0f86d0800000000000000
+      internalID: -2986156188041877298
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_7
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 3072
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea276cc64816b4060800000000000000
+      internalID: 6938746872282903214
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_8
+      rect:
+        serializedVersion: 2
+        x: 2048
+        y: 3072
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 793ba28cbfb9f52b0800000000000000
+      internalID: -5593580706473528425
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_9
+      rect:
+        serializedVersion: 2
+        x: 2304
+        y: 3072
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6dc5ef1d648584810800000000000000
+      internalID: 1749745516427500758
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_10
+      rect:
+        serializedVersion: 2
+        x: 2560
+        y: 3072
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c86eff0ebc4f0bf10800000000000000
+      internalID: 2283594167567246988
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_11
+      rect:
+        serializedVersion: 2
+        x: 2816
+        y: 3072
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7e92da35a2453fe20800000000000000
+      internalID: 3383140285854591463
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_12
+      rect:
+        serializedVersion: 2
+        x: 3072
+        y: 3072
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 72e1d000f42126100800000000000000
+      internalID: 99662272268148263
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_13
+      rect:
+        serializedVersion: 2
+        x: 3328
+        y: 3072
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6a5332ebe3cc2d020800000000000000
+      internalID: 2365177324172948902
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_14
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 2816
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f4ae1508988796210800000000000000
+      internalID: 1326724097196026447
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_15
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 2816
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 28a220abe4b4bcc20800000000000000
+      internalID: 3227756359441328770
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_16
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 2816
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3672504b25e8c74f0800000000000000
+      internalID: -829631745484314781
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_17
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 2816
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 648ae595903cc1bf0800000000000000
+      internalID: -352192225920243642
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_18
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 2816
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4e2e07f8ad359c6f0800000000000000
+      internalID: -663907271885921564
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_19
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 2816
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6df436623462c2600800000000000000
+      internalID: 444772533051543510
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_20
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 2816
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0423aa7b467fa3ac0800000000000000
+      internalID: -3874512517448715712
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_21
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 2816
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 51dd0fdc2f5868410800000000000000
+      internalID: 1479016805521480981
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_22
+      rect:
+        serializedVersion: 2
+        x: 2048
+        y: 2816
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6b6c43d826b053040800000000000000
+      internalID: 4626616710096799414
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_23
+      rect:
+        serializedVersion: 2
+        x: 2304
+        y: 2816
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9b810f78a7c8c53c0800000000000000
+      internalID: -4369463080561665863
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_24
+      rect:
+        serializedVersion: 2
+        x: 2560
+        y: 2816
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 05eda9e105b054b90800000000000000
+      internalID: -7258382785698931120
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_25
+      rect:
+        serializedVersion: 2
+        x: 2816
+        y: 2816
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 217ddc74cb9c9a830800000000000000
+      internalID: 4083016347683772178
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_26
+      rect:
+        serializedVersion: 2
+        x: 3072
+        y: 2816
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1e887dd6bf3c70350800000000000000
+      internalID: 5982966114632042721
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_27
+      rect:
+        serializedVersion: 2
+        x: 3328
+        y: 2816
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6af182975d597dfb0800000000000000
+      internalID: -4623061748379279450
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_28
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 2560
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6d7bbb357692397c0800000000000000
+      internalID: -4065860514822244394
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_29
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 2560
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8a803f6169cd79bb0800000000000000
+      internalID: -4929228729945487192
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_30
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 2560
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d002b0d4c390911d0800000000000000
+      internalID: -3379659890769584115
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_31
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 2560
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6cb2450a6f216dd60800000000000000
+      internalID: 7914534245611350982
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_32
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 2560
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cc44c9c5639484b60800000000000000
+      internalID: 7730509258212263116
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_33
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 2560
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e2e03b5c1dde6b420800000000000000
+      internalID: 2645563316347538990
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_34
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 2560
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 66159d2d934e25310800000000000000
+      internalID: 1392426171812630886
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_35
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 2560
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cfa0f35b993808450800000000000000
+      internalID: 6089011392398953212
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_36
+      rect:
+        serializedVersion: 2
+        x: 2048
+        y: 2560
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 39bc56b749043b9c0800000000000000
+      internalID: -3912712644785222765
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_37
+      rect:
+        serializedVersion: 2
+        x: 2304
+        y: 2560
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c0b13c7cf31543da0800000000000000
+      internalID: -5966054271982822644
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_38
+      rect:
+        serializedVersion: 2
+        x: 2560
+        y: 2560
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f77dbac7620370670800000000000000
+      internalID: 8504819363170998143
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_39
+      rect:
+        serializedVersion: 2
+        x: 2816
+        y: 2560
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 95bd15f48e391f7f0800000000000000
+      internalID: -580520250981622951
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_40
+      rect:
+        serializedVersion: 2
+        x: 3072
+        y: 2560
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fede9fc99ccebb100800000000000000
+      internalID: 124953765349027311
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_41
+      rect:
+        serializedVersion: 2
+        x: 3328
+        y: 2560
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a80b7e66e348a7980800000000000000
+      internalID: -8540368339805425526
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_42
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 2304
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8c11b4c1d1f2e71a0800000000000000
+      internalID: -6809953784462372408
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_43
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 2304
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 32139a0d0f675a1e0800000000000000
+      internalID: -2187211267353530077
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_44
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 2304
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e3cab83ec230b2c40800000000000000
+      internalID: 5488484062212107326
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_45
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 2304
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 92269acf8b47643d0800000000000000
+      internalID: -3222760145475247575
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_46
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 2304
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea40f0f5b287eb970800000000000000
+      internalID: 8772581251838051502
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_47
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 2304
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6a078f87c3260c4f0800000000000000
+      internalID: -810539921059581786
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_48
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 2304
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 02881968e10c7baa0800000000000000
+      internalID: -6145231929184516064
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_49
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 2304
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fa23c58a7df7ddaa0800000000000000
+      internalID: -6134606553189436753
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_50
+      rect:
+        serializedVersion: 2
+        x: 2048
+        y: 2304
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 280f6d3a4f9052c10800000000000000
+      internalID: 2028038153525719170
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_51
+      rect:
+        serializedVersion: 2
+        x: 2304
+        y: 2304
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6c0b2bb157fe4dc70800000000000000
+      internalID: 8995077642020630726
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_52
+      rect:
+        serializedVersion: 2
+        x: 2560
+        y: 2304
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 751b0c449ff140510800000000000000
+      internalID: 1514370530164126039
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_53
+      rect:
+        serializedVersion: 2
+        x: 2816
+        y: 2304
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da1046187d1fec620800000000000000
+      internalID: 2796438326534734253
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_54
+      rect:
+        serializedVersion: 2
+        x: 3072
+        y: 2304
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7a62c3df791187440800000000000000
+      internalID: 4933712736270689959
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_55
+      rect:
+        serializedVersion: 2
+        x: 3328
+        y: 2304
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 816a4765834847de0800000000000000
+      internalID: -1336297811918674408
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_56
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 2048
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 49c88264f39d25dd0800000000000000
+      internalID: -2498695977453974380
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_57
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 2048
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 56f009490a5379020800000000000000
+      internalID: 2348404694500511589
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_58
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 2048
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 71b03ae7dab719360800000000000000
+      internalID: 7174651666462083863
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_59
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 2048
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7067c5087100ab4b0800000000000000
+      internalID: -5424022700276550137
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_60
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 2048
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 82bafc5c291ab1a00800000000000000
+      internalID: 728353416506485544
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_61
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 2048
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: baddcf8cd6f422a80800000000000000
+      internalID: -8493138614325289557
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_62
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 2048
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da8c71b236e25b9a0800000000000000
+      internalID: -6218012707055482707
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_63
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 2048
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cb0bec694025541a0800000000000000
+      internalID: -6825959480546643780
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_64
+      rect:
+        serializedVersion: 2
+        x: 2048
+        y: 2048
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f1470905610c7f00800000000000000
+      internalID: 1115768341135835641
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_65
+      rect:
+        serializedVersion: 2
+        x: 2304
+        y: 2048
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 53056006dfcc4cd40800000000000000
+      internalID: 5603829224965558325
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_66
+      rect:
+        serializedVersion: 2
+        x: 2560
+        y: 2048
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4bfaef8e7738dfad0800000000000000
+      internalID: -2666830853300113484
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_67
+      rect:
+        serializedVersion: 2
+        x: 2816
+        y: 2048
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 01b29b1a38b627ce0800000000000000
+      internalID: -1408945520315389168
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_68
+      rect:
+        serializedVersion: 2
+        x: 3072
+        y: 2048
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0ca6fa993be971fa0800000000000000
+      internalID: -5830016698393072960
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_69
+      rect:
+        serializedVersion: 2
+        x: 3328
+        y: 2048
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 54482118acbaee230800000000000000
+      internalID: 3670059632590750789
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_70
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1792
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3b3edfac51980bd00800000000000000
+      internalID: 986439045087093683
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_71
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 1792
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c001a5eb4a1d3f5c0800000000000000
+      internalID: -4182769123398643700
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_72
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 1792
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cdb1d8a6069ee34b0800000000000000
+      internalID: -5458669098012697636
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_73
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 1792
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 229203cae34661ee0800000000000000
+      internalID: -1290734022855481054
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_74
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 1792
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dc7900bde26b33510800000000000000
+      internalID: 1527765010967730125
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_75
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 1792
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7f106e25bb91c4450800000000000000
+      internalID: 6074258289756340727
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_76
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 1792
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fd89985edf1e3d520800000000000000
+      internalID: 2725770680083257567
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_77
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 1792
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fbcc8216050061e80800000000000000
+      internalID: -8208372925608702785
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_78
+      rect:
+        serializedVersion: 2
+        x: 2048
+        y: 1792
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b6419a4ae76a53a40800000000000000
+      internalID: 5347363195430966379
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_79
+      rect:
+        serializedVersion: 2
+        x: 2304
+        y: 1792
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7bc7ba9c522d090e0800000000000000
+      internalID: -2265079552828277577
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_80
+      rect:
+        serializedVersion: 2
+        x: 2560
+        y: 1792
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e91b007c74100d960800000000000000
+      internalID: 7624595576931266974
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_81
+      rect:
+        serializedVersion: 2
+        x: 2816
+        y: 1792
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bec18abd8f0487d60800000000000000
+      internalID: 7888126184920718571
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_82
+      rect:
+        serializedVersion: 2
+        x: 3072
+        y: 1792
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a98daebc2e73ae910800000000000000
+      internalID: 1867366442721794202
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_83
+      rect:
+        serializedVersion: 2
+        x: 3328
+        y: 1792
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f54000e22852a660800000000000000
+      internalID: 7395570444906022393
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_84
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1536
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 015743ec666dff0e0800000000000000
+      internalID: -2233831153117924080
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_85
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 1536
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7aa26a66f56d2f000800000000000000
+      internalID: 68352649596381863
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_86
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 1536
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 278dd8a0120152000800000000000000
+      internalID: 10432308235327602
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_87
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 1536
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ff369c85cdf534b90800000000000000
+      internalID: -7258852774404070401
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_88
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 1536
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0f5a023974457e670800000000000000
+      internalID: 8567909482483459568
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_89
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 1536
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4ad84fa1cbde483f0800000000000000
+      internalID: -899332633405387356
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_90
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 1536
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ffc732e353ee25250800000000000000
+      internalID: 5932065571643555071
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_91
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 1536
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0b7dc29cf1f843060800000000000000
+      internalID: 6932323093111953328
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_92
+      rect:
+        serializedVersion: 2
+        x: 2048
+        y: 1536
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4e346bad630ef5a70800000000000000
+      internalID: 8818013121616954340
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_93
+      rect:
+        serializedVersion: 2
+        x: 2304
+        y: 1536
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6b6a5dbd0f03f3bd0800000000000000
+      internalID: -2648344244832065866
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_94
+      rect:
+        serializedVersion: 2
+        x: 2560
+        y: 1536
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d245ad9c48ec59710800000000000000
+      internalID: 1699491504119764013
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_95
+      rect:
+        serializedVersion: 2
+        x: 2816
+        y: 1536
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c5e2735bc80977930800000000000000
+      internalID: 4140937316400574044
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_96
+      rect:
+        serializedVersion: 2
+        x: 3072
+        y: 1536
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 83ee1e325664bb760800000000000000
+      internalID: 7474645406759120440
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_97
+      rect:
+        serializedVersion: 2
+        x: 3328
+        y: 1536
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 493668bb50d277f90800000000000000
+      internalID: -6956041596806208620
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_98
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1280
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f6e314bb39e7ea8c0800000000000000
+      internalID: -3986109447209402769
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_99
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 1280
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0035b4d101e3f22f0800000000000000
+      internalID: -995508753693715712
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_100
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 1280
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a9a2a56e2c3d74a60800000000000000
+      internalID: 7658322525408602778
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_101
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 1280
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fa45f82941aecd180800000000000000
+      internalID: -9089132573861391185
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_102
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 1280
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1c1c92ffb78be8c10800000000000000
+      internalID: 2057784922456310209
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_103
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 1280
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 328d64b7fef3fe160800000000000000
+      internalID: 7056929438910830627
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_104
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 1280
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7a09127a28b0d2cd0800000000000000
+      internalID: -2581394355635777369
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_105
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 1280
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4f4ee448ae6bc1de0800000000000000
+      internalID: -1361011869014366988
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_106
+      rect:
+        serializedVersion: 2
+        x: 2048
+        y: 1280
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d7bcec907e9aefed0800000000000000
+      internalID: -2378276743437956227
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_107
+      rect:
+        serializedVersion: 2
+        x: 2304
+        y: 1280
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f9b1b80f974daa2e0800000000000000
+      internalID: -2113643454905246817
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_108
+      rect:
+        serializedVersion: 2
+        x: 2560
+        y: 1280
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 62c647fdd29dabe20800000000000000
+      internalID: 3367242462458571814
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_109
+      rect:
+        serializedVersion: 2
+        x: 2816
+        y: 1280
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 898175b53c1294e10800000000000000
+      internalID: 2182312617372489880
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_110
+      rect:
+        serializedVersion: 2
+        x: 3072
+        y: 1280
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a2b5f4368719eac10800000000000000
+      internalID: 2066749225257884458
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_111
+      rect:
+        serializedVersion: 2
+        x: 3328
+        y: 1280
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0cdcfa0d28dd9f780800000000000000
+      internalID: -8648638055471657536
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_112
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1024
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 08753620209a80f50800000000000000
+      internalID: 6847909059511932800
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_113
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 1024
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cb049bbeb080e88f0800000000000000
+      internalID: -536482458318061380
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_114
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 1024
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 49cdc65543f067810800000000000000
+      internalID: 1762613021608041620
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_115
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 1024
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea578654508335e10800000000000000
+      internalID: 2185151839495288238
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_116
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 1024
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7598cf1801ec21040800000000000000
+      internalID: 4616979138303789399
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_117
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 1024
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 160add5fa22df78d0800000000000000
+      internalID: -2846325357519462303
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_118
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 1024
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d705bafc858bb8c20800000000000000
+      internalID: 3209861851012354173
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_119
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 1024
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a6a8641881f7fcbc0800000000000000
+      internalID: -3760647420606248342
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_120
+      rect:
+        serializedVersion: 2
+        x: 2048
+        y: 1024
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5627ee6e11fbb9010800000000000000
+      internalID: 1196760209606734437
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_121
+      rect:
+        serializedVersion: 2
+        x: 2304
+        y: 1024
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 31b1efe4257a28e50800000000000000
+      internalID: 6810189558492044051
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_122
+      rect:
+        serializedVersion: 2
+        x: 2560
+        y: 1024
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a89a54759c74278d0800000000000000
+      internalID: -2850136684093920886
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_123
+      rect:
+        serializedVersion: 2
+        x: 2816
+        y: 1024
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca10ca03170b41770800000000000000
+      internalID: 8580677190242009516
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_124
+      rect:
+        serializedVersion: 2
+        x: 3072
+        y: 1024
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7db4cf16bd9e27e40800000000000000
+      internalID: 5652837610754427863
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_125
+      rect:
+        serializedVersion: 2
+        x: 3328
+        y: 1024
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e1f6ffd1f174e7260800000000000000
+      internalID: 7097188261755318046
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_126
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 768
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d05cc545ad4c20db0800000000000000
+      internalID: -4827079408590469875
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_127
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 768
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7753ed9fa7cd85a80800000000000000
+      internalID: -8477783877788748425
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_128
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 768
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b5f78c5b60c7934e0800000000000000
+      internalID: -2001432191128010917
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_129
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 768
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23603193674bcd2a0800000000000000
+      internalID: -6711290924832192974
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_130
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 768
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 736236ce0859490c0800000000000000
+      internalID: -4569863340919937481
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_131
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 768
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 76d7ff26ed950afe0800000000000000
+      internalID: -1179844290692547225
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_132
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 768
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea1486590402edf90800000000000000
+      internalID: -6927063715092610642
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_133
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 768
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f985a848d4f7c9ae0800000000000000
+      internalID: -1541217001554683745
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_134
+      rect:
+        serializedVersion: 2
+        x: 2048
+        y: 768
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da9a13d58cd0acf90800000000000000
+      internalID: -6932713522175301203
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_135
+      rect:
+        serializedVersion: 2
+        x: 2304
+        y: 768
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c17bb20aa95002990800000000000000
+      internalID: -7412918824981514468
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_136
+      rect:
+        serializedVersion: 2
+        x: 2560
+        y: 768
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 18442676cb79860f0800000000000000
+      internalID: -1123481271584799615
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_137
+      rect:
+        serializedVersion: 2
+        x: 2816
+        y: 768
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bb621e46314b055b0800000000000000
+      internalID: -5381603559317887301
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_138
+      rect:
+        serializedVersion: 2
+        x: 3072
+        y: 768
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a9b6d537acc24c5b0800000000000000
+      internalID: -5349101209378788454
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_139
+      rect:
+        serializedVersion: 2
+        x: 3328
+        y: 768
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a5822d82507baaf00800000000000000
+      internalID: 1128915889397311578
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_140
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 512
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b78db32cf327ea4f0800000000000000
+      internalID: -815588864340273029
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_141
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 512
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 682a9cbe5f7b0fad0800000000000000
+      internalID: -2670432312179973498
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_142
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 512
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f9a6e96c7a5e6a730800000000000000
+      internalID: 4010145026974575263
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_143
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 512
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e86ca6fde27c2c9d0800000000000000
+      internalID: -2755421017866582386
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_144
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 512
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 99851930a0e568340800000000000000
+      internalID: 4865679844522940569
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_145
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 512
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d58269ba573e4bc20800000000000000
+      internalID: 3221449728006170717
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_146
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 512
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4c60561701ef6eae0800000000000000
+      internalID: -1520248477615585596
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_147
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 512
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c1d03fb28bd3763e0800000000000000
+      internalID: -2060610443278086884
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_148
+      rect:
+        serializedVersion: 2
+        x: 2048
+        y: 512
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 52bfa4fa39a4c3820800000000000000
+      internalID: 2899274258281331493
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_149
+      rect:
+        serializedVersion: 2
+        x: 2304
+        y: 512
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fa776b2d4d9dfd220800000000000000
+      internalID: 2512966625187493807
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_150
+      rect:
+        serializedVersion: 2
+        x: 2560
+        y: 512
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d142ce1bd1883890800000000000000
+      internalID: -7478084403134840361
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_151
+      rect:
+        serializedVersion: 2
+        x: 2816
+        y: 512
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a31e5e9d7a38c1af0800000000000000
+      internalID: -424319507941170886
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_152
+      rect:
+        serializedVersion: 2
+        x: 3072
+        y: 512
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b6f4af8b78905e490800000000000000
+      internalID: -7717751907900829845
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_153
+      rect:
+        serializedVersion: 2
+        x: 3328
+        y: 512
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d3f6843b6e19177b0800000000000000
+      internalID: -5228237272364060867
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_154
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 256
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e8df2fc7fa2805570800000000000000
+      internalID: 8453400190801608078
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_155
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 256
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eb2e55043a663d980800000000000000
+      internalID: -8515349619082403138
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_156
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 256
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fba81e3046bc35580800000000000000
+      internalID: -8839498013175870785
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_157
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 256
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7149e69062f201aa0800000000000000
+      internalID: -6192397647220927465
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_158
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 256
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 39d4d49d3147681c0800000000000000
+      internalID: -4501783148911309421
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_159
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 256
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 303a63fa4d083ec30800000000000000
+      internalID: 4387492112950010627
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_160
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 256
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 34d52c2724ec68ff0800000000000000
+      internalID: -34113162370196157
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_161
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 256
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 25ace32136f88e860800000000000000
+      internalID: 7559449630212016722
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_162
+      rect:
+        serializedVersion: 2
+        x: 2048
+        y: 256
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4383b8bcaa9fefe40800000000000000
+      internalID: 5692261490997540916
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_163
+      rect:
+        serializedVersion: 2
+        x: 2304
+        y: 256
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 71c1cad55113afa40800000000000000
+      internalID: 5402684670819965975
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_164
+      rect:
+        serializedVersion: 2
+        x: 2560
+        y: 256
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8d21d1d24c2db38e0800000000000000
+      internalID: -1712543493272038696
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_165
+      rect:
+        serializedVersion: 2
+        x: 2816
+        y: 256
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4e5dfdc58a04c3e30800000000000000
+      internalID: 4484530420811027940
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_166
+      rect:
+        serializedVersion: 2
+        x: 3072
+        y: 256
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7245d918d9e0abd10800000000000000
+      internalID: 2142040642415318055
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_167
+      rect:
+        serializedVersion: 2
+        x: 3328
+        y: 256
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d24fc5da9f4f7ca0800000000000000
+      internalID: -6017003050713005353
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_168
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3364f9d53b3160c60800000000000000
+      internalID: 7783930667047274035
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_169
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 0
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1771c6f76412fac10800000000000000
+      internalID: 2066907340655564657
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_170
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 0
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 83e38cb430d503010800000000000000
+      internalID: 1166534572226657848
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_171
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 0
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b62ca34e91d542ca0800000000000000
+      internalID: -6042602434239741333
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_172
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 0
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 298287d0631c449b0800000000000000
+      internalID: -5096736440378185582
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_173
+      rect:
+        serializedVersion: 2
+        x: 1280
+        y: 0
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 886a5f9a3e2f59b00800000000000000
+      internalID: 834840365570041480
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_174
+      rect:
+        serializedVersion: 2
+        x: 1536
+        y: 0
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06dc08e9c0cad0d60800000000000000
+      internalID: 7858126095030209888
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_175
+      rect:
+        serializedVersion: 2
+        x: 1792
+        y: 0
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 37634f26dcda560a0800000000000000
+      internalID: -6888908957353232781
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_176
+      rect:
+        serializedVersion: 2
+        x: 2048
+        y: 0
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 485c35fb3b0a9d3a0800000000000000
+      internalID: -6640099481711557244
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_177
+      rect:
+        serializedVersion: 2
+        x: 2304
+        y: 0
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0b65b1c4b8c287cc0800000000000000
+      internalID: -3713168915978037584
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_178
+      rect:
+        serializedVersion: 2
+        x: 2560
+        y: 0
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5c8105099b59f8690800000000000000
+      internalID: -7597689422128080699
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_179
+      rect:
+        serializedVersion: 2
+        x: 2816
+        y: 0
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7b0a3cc5177c07e10800000000000000
+      internalID: 2193472308230987959
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GrockSpecial_NoAura_Spritesheet_256_180
+      rect:
+        serializedVersion: 2
+        x: 3072
+        y: 0
+        width: 256
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b3552440a538b5040800000000000000
+      internalID: 4637444663949808955
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 14889606ed9e4cd44bfe5b2c0ebd1749
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":256.0,"y":256.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":1,"keepEmptyRects":false,"isAlternate":false}'
+    nameFileIdTable:
+      GrockSpecial_NoAura_Spritesheet_256_0: 2607075390360532683
+      GrockSpecial_NoAura_Spritesheet_256_1: -1877524621863804768
+      GrockSpecial_NoAura_Spritesheet_256_10: 2283594167567246988
+      GrockSpecial_NoAura_Spritesheet_256_100: 7658322525408602778
+      GrockSpecial_NoAura_Spritesheet_256_101: -9089132573861391185
+      GrockSpecial_NoAura_Spritesheet_256_102: 2057784922456310209
+      GrockSpecial_NoAura_Spritesheet_256_103: 7056929438910830627
+      GrockSpecial_NoAura_Spritesheet_256_104: -2581394355635777369
+      GrockSpecial_NoAura_Spritesheet_256_105: -1361011869014366988
+      GrockSpecial_NoAura_Spritesheet_256_106: -2378276743437956227
+      GrockSpecial_NoAura_Spritesheet_256_107: -2113643454905246817
+      GrockSpecial_NoAura_Spritesheet_256_108: 3367242462458571814
+      GrockSpecial_NoAura_Spritesheet_256_109: 2182312617372489880
+      GrockSpecial_NoAura_Spritesheet_256_11: 3383140285854591463
+      GrockSpecial_NoAura_Spritesheet_256_110: 2066749225257884458
+      GrockSpecial_NoAura_Spritesheet_256_111: -8648638055471657536
+      GrockSpecial_NoAura_Spritesheet_256_112: 6847909059511932800
+      GrockSpecial_NoAura_Spritesheet_256_113: -536482458318061380
+      GrockSpecial_NoAura_Spritesheet_256_114: 1762613021608041620
+      GrockSpecial_NoAura_Spritesheet_256_115: 2185151839495288238
+      GrockSpecial_NoAura_Spritesheet_256_116: 4616979138303789399
+      GrockSpecial_NoAura_Spritesheet_256_117: -2846325357519462303
+      GrockSpecial_NoAura_Spritesheet_256_118: 3209861851012354173
+      GrockSpecial_NoAura_Spritesheet_256_119: -3760647420606248342
+      GrockSpecial_NoAura_Spritesheet_256_12: 99662272268148263
+      GrockSpecial_NoAura_Spritesheet_256_120: 1196760209606734437
+      GrockSpecial_NoAura_Spritesheet_256_121: 6810189558492044051
+      GrockSpecial_NoAura_Spritesheet_256_122: -2850136684093920886
+      GrockSpecial_NoAura_Spritesheet_256_123: 8580677190242009516
+      GrockSpecial_NoAura_Spritesheet_256_124: 5652837610754427863
+      GrockSpecial_NoAura_Spritesheet_256_125: 7097188261755318046
+      GrockSpecial_NoAura_Spritesheet_256_126: -4827079408590469875
+      GrockSpecial_NoAura_Spritesheet_256_127: -8477783877788748425
+      GrockSpecial_NoAura_Spritesheet_256_128: -2001432191128010917
+      GrockSpecial_NoAura_Spritesheet_256_129: -6711290924832192974
+      GrockSpecial_NoAura_Spritesheet_256_13: 2365177324172948902
+      GrockSpecial_NoAura_Spritesheet_256_130: -4569863340919937481
+      GrockSpecial_NoAura_Spritesheet_256_131: -1179844290692547225
+      GrockSpecial_NoAura_Spritesheet_256_132: -6927063715092610642
+      GrockSpecial_NoAura_Spritesheet_256_133: -1541217001554683745
+      GrockSpecial_NoAura_Spritesheet_256_134: -6932713522175301203
+      GrockSpecial_NoAura_Spritesheet_256_135: -7412918824981514468
+      GrockSpecial_NoAura_Spritesheet_256_136: -1123481271584799615
+      GrockSpecial_NoAura_Spritesheet_256_137: -5381603559317887301
+      GrockSpecial_NoAura_Spritesheet_256_138: -5349101209378788454
+      GrockSpecial_NoAura_Spritesheet_256_139: 1128915889397311578
+      GrockSpecial_NoAura_Spritesheet_256_14: 1326724097196026447
+      GrockSpecial_NoAura_Spritesheet_256_140: -815588864340273029
+      GrockSpecial_NoAura_Spritesheet_256_141: -2670432312179973498
+      GrockSpecial_NoAura_Spritesheet_256_142: 4010145026974575263
+      GrockSpecial_NoAura_Spritesheet_256_143: -2755421017866582386
+      GrockSpecial_NoAura_Spritesheet_256_144: 4865679844522940569
+      GrockSpecial_NoAura_Spritesheet_256_145: 3221449728006170717
+      GrockSpecial_NoAura_Spritesheet_256_146: -1520248477615585596
+      GrockSpecial_NoAura_Spritesheet_256_147: -2060610443278086884
+      GrockSpecial_NoAura_Spritesheet_256_148: 2899274258281331493
+      GrockSpecial_NoAura_Spritesheet_256_149: 2512966625187493807
+      GrockSpecial_NoAura_Spritesheet_256_15: 3227756359441328770
+      GrockSpecial_NoAura_Spritesheet_256_150: -7478084403134840361
+      GrockSpecial_NoAura_Spritesheet_256_151: -424319507941170886
+      GrockSpecial_NoAura_Spritesheet_256_152: -7717751907900829845
+      GrockSpecial_NoAura_Spritesheet_256_153: -5228237272364060867
+      GrockSpecial_NoAura_Spritesheet_256_154: 8453400190801608078
+      GrockSpecial_NoAura_Spritesheet_256_155: -8515349619082403138
+      GrockSpecial_NoAura_Spritesheet_256_156: -8839498013175870785
+      GrockSpecial_NoAura_Spritesheet_256_157: -6192397647220927465
+      GrockSpecial_NoAura_Spritesheet_256_158: -4501783148911309421
+      GrockSpecial_NoAura_Spritesheet_256_159: 4387492112950010627
+      GrockSpecial_NoAura_Spritesheet_256_16: -829631745484314781
+      GrockSpecial_NoAura_Spritesheet_256_160: -34113162370196157
+      GrockSpecial_NoAura_Spritesheet_256_161: 7559449630212016722
+      GrockSpecial_NoAura_Spritesheet_256_162: 5692261490997540916
+      GrockSpecial_NoAura_Spritesheet_256_163: 5402684670819965975
+      GrockSpecial_NoAura_Spritesheet_256_164: -1712543493272038696
+      GrockSpecial_NoAura_Spritesheet_256_165: 4484530420811027940
+      GrockSpecial_NoAura_Spritesheet_256_166: 2142040642415318055
+      GrockSpecial_NoAura_Spritesheet_256_167: -6017003050713005353
+      GrockSpecial_NoAura_Spritesheet_256_168: 7783930667047274035
+      GrockSpecial_NoAura_Spritesheet_256_169: 2066907340655564657
+      GrockSpecial_NoAura_Spritesheet_256_17: -352192225920243642
+      GrockSpecial_NoAura_Spritesheet_256_170: 1166534572226657848
+      GrockSpecial_NoAura_Spritesheet_256_171: -6042602434239741333
+      GrockSpecial_NoAura_Spritesheet_256_172: -5096736440378185582
+      GrockSpecial_NoAura_Spritesheet_256_173: 834840365570041480
+      GrockSpecial_NoAura_Spritesheet_256_174: 7858126095030209888
+      GrockSpecial_NoAura_Spritesheet_256_175: -6888908957353232781
+      GrockSpecial_NoAura_Spritesheet_256_176: -6640099481711557244
+      GrockSpecial_NoAura_Spritesheet_256_177: -3713168915978037584
+      GrockSpecial_NoAura_Spritesheet_256_178: -7597689422128080699
+      GrockSpecial_NoAura_Spritesheet_256_179: 2193472308230987959
+      GrockSpecial_NoAura_Spritesheet_256_18: -663907271885921564
+      GrockSpecial_NoAura_Spritesheet_256_180: 4637444663949808955
+      GrockSpecial_NoAura_Spritesheet_256_19: 444772533051543510
+      GrockSpecial_NoAura_Spritesheet_256_2: 3363893368145895164
+      GrockSpecial_NoAura_Spritesheet_256_20: -3874512517448715712
+      GrockSpecial_NoAura_Spritesheet_256_21: 1479016805521480981
+      GrockSpecial_NoAura_Spritesheet_256_22: 4626616710096799414
+      GrockSpecial_NoAura_Spritesheet_256_23: -4369463080561665863
+      GrockSpecial_NoAura_Spritesheet_256_24: -7258382785698931120
+      GrockSpecial_NoAura_Spritesheet_256_25: 4083016347683772178
+      GrockSpecial_NoAura_Spritesheet_256_26: 5982966114632042721
+      GrockSpecial_NoAura_Spritesheet_256_27: -4623061748379279450
+      GrockSpecial_NoAura_Spritesheet_256_28: -4065860514822244394
+      GrockSpecial_NoAura_Spritesheet_256_29: -4929228729945487192
+      GrockSpecial_NoAura_Spritesheet_256_3: -8605943808483038490
+      GrockSpecial_NoAura_Spritesheet_256_30: -3379659890769584115
+      GrockSpecial_NoAura_Spritesheet_256_31: 7914534245611350982
+      GrockSpecial_NoAura_Spritesheet_256_32: 7730509258212263116
+      GrockSpecial_NoAura_Spritesheet_256_33: 2645563316347538990
+      GrockSpecial_NoAura_Spritesheet_256_34: 1392426171812630886
+      GrockSpecial_NoAura_Spritesheet_256_35: 6089011392398953212
+      GrockSpecial_NoAura_Spritesheet_256_36: -3912712644785222765
+      GrockSpecial_NoAura_Spritesheet_256_37: -5966054271982822644
+      GrockSpecial_NoAura_Spritesheet_256_38: 8504819363170998143
+      GrockSpecial_NoAura_Spritesheet_256_39: -580520250981622951
+      GrockSpecial_NoAura_Spritesheet_256_4: 2883321532694875595
+      GrockSpecial_NoAura_Spritesheet_256_40: 124953765349027311
+      GrockSpecial_NoAura_Spritesheet_256_41: -8540368339805425526
+      GrockSpecial_NoAura_Spritesheet_256_42: -6809953784462372408
+      GrockSpecial_NoAura_Spritesheet_256_43: -2187211267353530077
+      GrockSpecial_NoAura_Spritesheet_256_44: 5488484062212107326
+      GrockSpecial_NoAura_Spritesheet_256_45: -3222760145475247575
+      GrockSpecial_NoAura_Spritesheet_256_46: 8772581251838051502
+      GrockSpecial_NoAura_Spritesheet_256_47: -810539921059581786
+      GrockSpecial_NoAura_Spritesheet_256_48: -6145231929184516064
+      GrockSpecial_NoAura_Spritesheet_256_49: -6134606553189436753
+      GrockSpecial_NoAura_Spritesheet_256_5: -2562319416736237618
+      GrockSpecial_NoAura_Spritesheet_256_50: 2028038153525719170
+      GrockSpecial_NoAura_Spritesheet_256_51: 8995077642020630726
+      GrockSpecial_NoAura_Spritesheet_256_52: 1514370530164126039
+      GrockSpecial_NoAura_Spritesheet_256_53: 2796438326534734253
+      GrockSpecial_NoAura_Spritesheet_256_54: 4933712736270689959
+      GrockSpecial_NoAura_Spritesheet_256_55: -1336297811918674408
+      GrockSpecial_NoAura_Spritesheet_256_56: -2498695977453974380
+      GrockSpecial_NoAura_Spritesheet_256_57: 2348404694500511589
+      GrockSpecial_NoAura_Spritesheet_256_58: 7174651666462083863
+      GrockSpecial_NoAura_Spritesheet_256_59: -5424022700276550137
+      GrockSpecial_NoAura_Spritesheet_256_6: -2986156188041877298
+      GrockSpecial_NoAura_Spritesheet_256_60: 728353416506485544
+      GrockSpecial_NoAura_Spritesheet_256_61: -8493138614325289557
+      GrockSpecial_NoAura_Spritesheet_256_62: -6218012707055482707
+      GrockSpecial_NoAura_Spritesheet_256_63: -6825959480546643780
+      GrockSpecial_NoAura_Spritesheet_256_64: 1115768341135835641
+      GrockSpecial_NoAura_Spritesheet_256_65: 5603829224965558325
+      GrockSpecial_NoAura_Spritesheet_256_66: -2666830853300113484
+      GrockSpecial_NoAura_Spritesheet_256_67: -1408945520315389168
+      GrockSpecial_NoAura_Spritesheet_256_68: -5830016698393072960
+      GrockSpecial_NoAura_Spritesheet_256_69: 3670059632590750789
+      GrockSpecial_NoAura_Spritesheet_256_7: 6938746872282903214
+      GrockSpecial_NoAura_Spritesheet_256_70: 986439045087093683
+      GrockSpecial_NoAura_Spritesheet_256_71: -4182769123398643700
+      GrockSpecial_NoAura_Spritesheet_256_72: -5458669098012697636
+      GrockSpecial_NoAura_Spritesheet_256_73: -1290734022855481054
+      GrockSpecial_NoAura_Spritesheet_256_74: 1527765010967730125
+      GrockSpecial_NoAura_Spritesheet_256_75: 6074258289756340727
+      GrockSpecial_NoAura_Spritesheet_256_76: 2725770680083257567
+      GrockSpecial_NoAura_Spritesheet_256_77: -8208372925608702785
+      GrockSpecial_NoAura_Spritesheet_256_78: 5347363195430966379
+      GrockSpecial_NoAura_Spritesheet_256_79: -2265079552828277577
+      GrockSpecial_NoAura_Spritesheet_256_8: -5593580706473528425
+      GrockSpecial_NoAura_Spritesheet_256_80: 7624595576931266974
+      GrockSpecial_NoAura_Spritesheet_256_81: 7888126184920718571
+      GrockSpecial_NoAura_Spritesheet_256_82: 1867366442721794202
+      GrockSpecial_NoAura_Spritesheet_256_83: 7395570444906022393
+      GrockSpecial_NoAura_Spritesheet_256_84: -2233831153117924080
+      GrockSpecial_NoAura_Spritesheet_256_85: 68352649596381863
+      GrockSpecial_NoAura_Spritesheet_256_86: 10432308235327602
+      GrockSpecial_NoAura_Spritesheet_256_87: -7258852774404070401
+      GrockSpecial_NoAura_Spritesheet_256_88: 8567909482483459568
+      GrockSpecial_NoAura_Spritesheet_256_89: -899332633405387356
+      GrockSpecial_NoAura_Spritesheet_256_9: 1749745516427500758
+      GrockSpecial_NoAura_Spritesheet_256_90: 5932065571643555071
+      GrockSpecial_NoAura_Spritesheet_256_91: 6932323093111953328
+      GrockSpecial_NoAura_Spritesheet_256_92: 8818013121616954340
+      GrockSpecial_NoAura_Spritesheet_256_93: -2648344244832065866
+      GrockSpecial_NoAura_Spritesheet_256_94: 1699491504119764013
+      GrockSpecial_NoAura_Spritesheet_256_95: 4140937316400574044
+      GrockSpecial_NoAura_Spritesheet_256_96: 7474645406759120440
+      GrockSpecial_NoAura_Spritesheet_256_97: -6956041596806208620
+      GrockSpecial_NoAura_Spritesheet_256_98: -3986109447209402769
+      GrockSpecial_NoAura_Spritesheet_256_99: -995508753693715712
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

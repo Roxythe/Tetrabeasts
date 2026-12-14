@@ -7,7 +7,7 @@ public enum SpecialAbility
     RestoreAllToFull,   // Revive (hp>0) and heal to max for all inactive tiles
     GlobalImmunity,     // Tiles take no damage for a duration, with gold border + pulse
     ReducedGravity,     // Temporarily reduce gravity by 1/3 for a duration
-    DoubleStats,        // Temporarily double all tile stats for a duration
+    DoubleStats,        // Legacy serialized name: temporarily increase unit attack by 50%.
     ShakeNQuake,        // Settle every column like an earthquake special block
     BombsAway           // Drop multiple bomb special blocks at once
 }
@@ -58,8 +58,8 @@ public class PlayerCharacterData : ScriptableObject
     [Min(0.25f)] public float reducedGravityDuration = 10f;
     [Range(0.1f, 2f)] public float reducedGravityMultiplier = 0.333334f; // 1/3 = reduce by 2/3 of toal gravity
 
-    [Header("Double Stats (HP + Attack)")]
-    [Min(0.25f)] public float doubleStatsDuration = 10f;
+    [Header("Attack Boost (+50%)")]
+    [InspectorName("Attack Boost Duration"), Min(0.25f)] public float doubleStatsDuration = 10f;
     public AudioClip sfxDoubleStatsOn;
     public AudioClip sfxDoubleStatsOff;
 }

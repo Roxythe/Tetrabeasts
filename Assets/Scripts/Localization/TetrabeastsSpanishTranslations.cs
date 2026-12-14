@@ -829,6 +829,7 @@ public static class TetrabeastsSpanishTranslations
         Add(text, "Grock SMASH!", "¡Grock APLASTA!");
         Add(text, "Let loose a war cry doubling all units on the boards health and attack damage for 10 seconds.",
             "Desata un grito de guerra que duplica la salud y el daño de ataque de todas las unidades del tablero durante 10 segundos.");
+        Add(text, "Let loose a war cry increasing all units on the boards attack damage by 50% for 10 seconds.", "Lanza un grito de guerra que aumenta un 50% el daño de ataque de todas las unidades del tablero durante 10 segundos.");
         Add(text, "Immutable Bulwark", "Baluarte inmutable");
         Add(text, "All units become immune to damage for 12 seconds.",
             "Todas las unidades se vuelven inmunes al daño durante 12 segundos.");

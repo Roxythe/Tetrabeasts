@@ -40,6 +40,8 @@ public partial class Board
             if (pair.Value) origins[pair.Value] = pair.Value.anchoredPosition;
         for (int x = 0; x < width; x++)
             if (columns == null || columns.Contains(x)) SettleColumn(x, false, filledColumnsByRow);
+        if (_gc && _gc.EnvironmentClearActive && _gc.piece && _gc.piece.HasActiveCells)
+            _gc.piece.TryResolvePlacedOverlapByShiftingUp();
         var falling = new List<EarthquakeTile>();
         foreach (var pair in placed)
             if (pair.Value && origins.TryGetValue(pair.Value, out var origin) && origin.y > CellToAnchoredPos(pair.Key).y + .01f)

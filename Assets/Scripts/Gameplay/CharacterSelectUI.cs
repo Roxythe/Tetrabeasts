@@ -39,6 +39,9 @@ public class CharacterSelectUI : MonoBehaviour
 
     void Awake()
     {
+        TMPLabelShadow.EnsurePreview(selectedName);
+        TMPLabelShadow.EnsurePreview(selectedSpecialAbilityName);
+        TMPLabelShadow.EnsurePreview(selectedSpecialDescription);
         ConfigureScrollInput();
         ResolveFrameSwapButton();
         WireFrameSwapButton();
@@ -99,7 +102,8 @@ public class CharacterSelectUI : MonoBehaviour
             var targetVisual = UIButtonTargetVisual.Ensure(btn.gameObject);
 
             buttons[data] = btn;
-            var txt = btn.GetComponentInChildren<TMP_Text>();
+            var nameLabel = FindDeep(btn.transform, "CharacterName_ButtonText (TMP)");
+            var txt = nameLabel ? nameLabel.GetComponent<TMP_Text>() : btn.GetComponentInChildren<TMP_Text>();
             var portraitT = FindDeep(btn.transform, "CharacterPortrait_Image");
             var img = portraitT ? portraitT.GetComponent<Image>() : btn.GetComponentInChildren<Image>();
             var borderT = FindDeep(btn.transform, "Border_Image");
@@ -117,7 +121,11 @@ public class CharacterSelectUI : MonoBehaviour
 
             ConfigureCommanderArtworkPulse(borderImg, borderT, pulseTargets);
 
-            if (txt) txt.text = TetrabeastsLocalization.LocalizeText(data.displayName);
+            if (txt)
+            {
+                txt.text = TetrabeastsLocalization.LocalizeText(data.displayName);
+                txt.GetComponent<TMPLabelShadow>()?.Sync();
+            }
             if (img && data.portrait) img.sprite = data.portrait;
             if (borderImg) borderImg.sprite = CommanderBorderFrameStore.GetStaticBorderSprite(data);
 

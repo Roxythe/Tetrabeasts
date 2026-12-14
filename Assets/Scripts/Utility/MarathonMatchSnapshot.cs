@@ -21,6 +21,7 @@ public sealed class MarathonMatchSnapshot
     public string forcedPiece;
     public int forcedPieceCount;
     public float bossGravityBonus, bossGravityRemaining, doubleStatsRemaining, immunityRemaining;
+    public bool attackBoostOnly; // Absent/false in saves made with Grock's old HP boost.
     public float castleInvulnerabilityRemaining;
     public int slowGravitySource;
     public float slowGravityRemaining, slowGravityMultiplier, slowGravityRampMultiplier;

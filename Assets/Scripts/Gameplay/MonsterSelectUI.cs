@@ -73,6 +73,9 @@ public class MonsterSelectUI : MonoBehaviour
 
     void Awake()
     {
+        TMPLabelShadow.EnsurePreview(previewNameText);
+        TMPLabelShadow.EnsurePreview(previewDescriptionText);
+        TMPLabelShadow.EnsurePreview(previewStatsText);
         ConfigureListScrollInput();
         ResolveEliteSkinText();
         SetEliteSkinTextVisible(false);
@@ -830,15 +833,32 @@ public class MonsterSelectUI : MonoBehaviour
 
             UIButtonTargetVisual.Ensure(t.gameObject)?.Configure(null, true, monsterBtn.transform);
 
-            var icon = t.GetComponent<Image>();
+            var iconT = FindDeep(t, "Icon_Image");
+            var icon = iconT ? iconT.GetComponent<Image>() : null;
             if (!icon)
             {
-                var iconT = FindDeep(t, "Icon_Image");
-                icon = iconT ? iconT.GetComponent<Image>() : null;
+                // Support older prefab instances while retaining the button's
+                // background graphic behind the skin thumbnail.
+                icon = new GameObject("Icon_Image", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image)).GetComponent<Image>();
+                icon.transform.SetParent(t, false);
+                icon.transform.SetAsFirstSibling();
+                icon.rectTransform.anchorMin = Vector2.zero;
+                icon.rectTransform.anchorMax = Vector2.one;
+                icon.rectTransform.offsetMin = new Vector2(4, 4);
+                icon.rectTransform.offsetMax = new Vector2(-4, -4);
             }
-
-            if (icon)
-                icon.sprite = MonsterSkinStore.GetPortrait(md, idx);
+            icon.raycastTarget = false;
+            icon.preserveAspect = true;
+            icon.sprite = MonsterSkinStore.GetPortrait(md, idx);
+            icon.enabled = icon.sprite;
+            var background = t.GetComponent<Image>();
+            if (background) background.color = MonsterSkinStore.GetSkinButtonColor(md, idx);
+            if (background is SkinButtonDiamondImage diamond)
+            {
+                var accents = md.skinButtonAccentColors;
+                diamond.SetAccent(accents != null && idx < accents.Length && accents[idx].a > 0
+                    ? accents[idx] : Color.Lerp(background.color, Color.white, .6f));
+            }
 
             b.onClick.AddListener(() =>
             {
@@ -875,6 +895,8 @@ public class MonsterSelectUI : MonoBehaviour
             if (!b) continue;
 
             bool selected = (i == committed);
+            if (t.TryGetComponent<SkinButtonDiamondImage>(out var diamond))
+                diamond.SetTracing(selected && UnlockStore.IsUnlocked(md));
             var colors = b.colors;
             float a = selected ? 1f : 0.5f;
             var c = new Color(1f, 1f, 1f, a);

@@ -571,6 +571,10 @@ public partial class Board : MonoBehaviour
         Brt.pivot = new Vector2(0.5f, 0f);
         Brt.anchoredPosition = Vector2.zero;
 
+        // Avoid four hierarchy changes per tile on every cascade refresh.
+        int first = rt.childCount - 4;
+        if (L.transform.GetSiblingIndex() == first && R.transform.GetSiblingIndex() == first + 1 &&
+            T.transform.GetSiblingIndex() == first + 2 && B.transform.GetSiblingIndex() == first + 3) return;
         L.rectTransform.SetAsLastSibling();
         R.rectTransform.SetAsLastSibling();
         T.rectTransform.SetAsLastSibling();
@@ -1949,6 +1953,8 @@ public partial class Board : MonoBehaviour
 
     public void ClearAll()
     {
+        rowClearGeneration++;
+        if (_gc) _gc.SetRowClearComboResolutionActive(false);
         ClearAllBossLightning();
         specialPresentationGeneration++;
         IsSpecialAnimating = false;
@@ -2298,6 +2304,8 @@ public partial class Board : MonoBehaviour
         CleanOrphanedTiles();
     }
 
+    int rowClearGeneration;
+
     public void ClearFullLinesAnimated(
     Action<int, List<Vector2Int>, int, float, Dictionary<int, int>, Dictionary<int, MonsterData>> onComplete,
     float? overrideCascadeDelay = null,
@@ -2324,6 +2332,10 @@ public partial class Board : MonoBehaviour
         var fullRows = new List<int>();
         var waveOutlines = new Dictionary<int, RowAttackOutlineVFX>();
         var waveOrigins = clearOriginColumnsByRow;
+        int generation = rowClearGeneration;
+        int round = gc ? gc.RoundActionToken : 0;
+        bool Current() => generation == rowClearGeneration && (round == 0 || (gc && gc.IsRoundActionTokenCurrent(round)));
+        if (!Current()) yield break;
 
         if (gc)
             gc.SetRowClearComboResolutionActive(true);
@@ -2333,6 +2345,7 @@ public partial class Board : MonoBehaviour
         while (true)
         {
             fullRows.Clear();
+            if (!Current()) yield break;
             waveOutlines.Clear();
 
             for (int y = 0; y < height; y++)
@@ -2353,6 +2366,7 @@ public partial class Board : MonoBehaviour
                     tutorialTargets.AddRange(GetPlacedVisualsInRow(fullRows[i]));
 
                 yield return gc.ShowFirstFullRowTutorialIfNeeded(tutorialTargets);
+                if (!Current()) yield break;
             }
 
             // Animate and score every row that is full in this wave before removing any of them.
@@ -2449,6 +2463,7 @@ public partial class Board : MonoBehaviour
             // flash stays visible, but the cascade pause no longer adds extra time after it.
             if (preClearHoldSeconds > 0f)
                 yield return new WaitForSecondsRealtime(preClearHoldSeconds);
+            if (!Current()) yield break;
 
             // ===== Remove all row contents in this wave =====
             for (int i = 0; i < fullRows.Count; i++)
@@ -2485,11 +2500,9 @@ public partial class Board : MonoBehaviour
         finally
         {
             foreach (var outline in waveOutlines.Values) if (outline) outline.Release();
-            if (gc)
+            if (gc && generation == rowClearGeneration && round == gc.RoundActionToken)
                 gc.SetRowClearComboResolutionActive(false);
         }
-
-        CleanOrphanedTiles();
 
         onComplete?.Invoke(rowsCleared, removedCells, damageFromMonsters, specialChargeFromMonsters, rowDamage, rowDominantMonster);
     }
@@ -4326,6 +4339,7 @@ public partial class Board : MonoBehaviour
 
     public bool TrySpawnMagicPylonObstacle(Vector2Int cell)
     {
+        if (_gc && _gc.piece && _gc.piece.OccupiesActiveCell(cell)) return false;
         if (!InBounds(cell)) return false;
         if (!IsFree(cell)) return false;
         if (PreventEnvironmentOverlap && HasFloorEffect(cell)) return false;
@@ -4343,6 +4357,7 @@ public partial class Board : MonoBehaviour
     public bool TrySpawnMagicExplosiveObstacle(Vector2Int cell, float fuseSeconds, int rowClearBonusDamage,
                                                Sprite detonateVFXSprite, AudioClip detonateSFX)
     {
+        if (_gc && _gc.piece && _gc.piece.OccupiesActiveCell(cell)) return false;
         if (!InBounds(cell)) return false;
         if (!IsFree(cell)) return false;
         if (PreventEnvironmentOverlap && HasFloorEffect(cell)) return false;

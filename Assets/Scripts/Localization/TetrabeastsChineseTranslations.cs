@@ -798,6 +798,7 @@ public static class TetrabeastsChineseTranslations
         Add(text, "Heal all units on the board back to full health including those that have died.", "将棋盘上所有单位治疗至满生命，包括已死亡单位。");
         Add(text, "Grock SMASH!", "格洛克粉碎！");
         Add(text, "Let loose a war cry doubling all units on the boards health and attack damage for 10 seconds.", "发出战吼，使棋盘上所有单位的生命和攻击伤害翻倍，持续 10 秒。");
+        Add(text, "Let loose a war cry increasing all units on the boards attack damage by 50% for 10 seconds.", "发出战吼，使棋盘上所有单位的攻击伤害提高 50%，持续 10 秒。");
         Add(text, "Immutable Bulwark", "不动壁垒");
         Add(text, "All units become immune to damage for 12 seconds.", "所有单位免疫伤害，持续 12 秒。");
     }

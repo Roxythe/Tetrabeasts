@@ -17,6 +17,30 @@ public class RewardAndModifierPresentationTests
     static T Asset<T>(string path) where T : Object => AssetDatabase.LoadAssetAtPath<T>("Assets/" + path);
     static LevelModifierSO Mod(string name) => Asset<LevelModifierSO>("ScriptableObjects/LevelModifier/" + name + ".asset");
 
+    [TestCase("Buff", "Buff_RestoreReserveUnitsUp_4")]
+    [TestCase("Debuff", "Debuff_EnmProjDmgMult_0")]
+    public void RewardBoundBeforeAwakeHasOpaqueSelection(string kind, string asset)
+    {
+        var parent = new GameObject("Hidden rewards", typeof(RectTransform));
+        parent.SetActive(false);
+        try
+        {
+            var prefab = Asset<GameObject>($"Prefabs/Buttons/{kind}_RunModOption_Button.prefab");
+            var card = Object.Instantiate(prefab, parent.transform).GetComponent<RunModOptionButton>();
+            var original = card.backgroundImage.color;
+            card.Bind(Asset<RunModifier>($"ScriptableObjects/RunModifier/{kind}/{asset}.asset"), null);
+            Call(card, "Awake");
+            card.SetSelected(true);
+            var selected = card.backgroundImage.color;
+            Assert.AreEqual(1f, selected.a);
+            if (kind == "Debuff") Assert.Greater(selected.r, original.r);
+            else Assert.Greater(selected.b, selected.r);
+            card.SetSelected(false);
+            Assert.AreEqual(original, card.backgroundImage.color);
+        }
+        finally { Object.DestroyImmediate(parent); }
+    }
+
     [Test]
     public void PreviewUsesPlayerImpactAndIncludesThePendingBuff()
     {
@@ -176,6 +200,9 @@ public class RewardAndModifierPresentationTests
         selection.SetActiveModifierInfo(newest);
         var selectedView = selection.GetComponentInChildren<LevelModifierDetails>(true);
         Assert.AreEqual(newest.icon, selectedView.transform.Find("LevelModIcon_Image").GetComponent<Image>().sprite);
+        var frames = selectedView.transform.Find("LevelModIcon_Image").GetComponentsInChildren<ModifierIconFrame>(true);
+        Assert.AreEqual(1, frames.Length, "Changing the modifier must reuse the icon frame.");
+        Assert.IsFalse(frames[0].raycastTarget);
         Assert.AreEqual(newest, Call(selection,"ResolveInfoModifier",newest));
         Assert.IsTrue((bool)Call(controller, "HasAcceptedChaosKind", older));
         Assert.IsFalse((bool)Call(controller, "HasAcceptedChaosKind", newest));

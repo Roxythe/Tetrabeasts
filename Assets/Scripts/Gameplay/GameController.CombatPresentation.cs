@@ -4,7 +4,9 @@ using UnityEngine;
 
 public partial class GameController
 {
+    internal LightningStrikeOverlay[] lightningOverlays;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
+    internal int LastLightningFrame = -1;
     public int DiagnosticActiveProjectileCount => _snapshotProjectiles.Count;
     public int DiagnosticBoardVisualCount => gameBoard && gameBoard.gridRoot ? gameBoard.gridRoot.childCount : 0;
 #endif
@@ -16,6 +18,7 @@ public partial class GameController
         if (!gameBoard) yield break;
         // Load strike art/audio under the loading screen, not on the first impact.
         yield return LightningStrikeAssets.Preload();
+        yield return LightningStrikeOverlay.Prewarm(this);
         var root = projectileRoot ? projectileRoot : gameBoard ? gameBoard.gridRoot : null;
         if (!root) yield break;
         // A dedicated projectile root can rebuild without rebuilding the static HUD.

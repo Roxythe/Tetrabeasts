@@ -38,9 +38,21 @@ public sealed partial class BoulderController : MonoBehaviour
     readonly List<Pixel> pixels = new();
     readonly Queue<Pixel> sparePixels = new();
     const int DebrisCapacity = 96;
+    Texture2D pebbleAtlas;
+    Sprite[] pebbleSprites;
+    // Five chipped silhouettes, with a bright fracture face and darker underside.
+    static readonly string[][] Pebbles =
+    {
+        new[] { "..33.", ".3322", "32221", "1221.", ".11.." },
+        new[] { ".33..", ".322.", "33221", "12221", "..11." },
+        new[] { ".....", "..333", "33221", "1221.", ".11.." },
+        new[] { "..3..", ".332.", ".322.", "3221.", "121.." },
+        new[] { ".333.", "332..", "32221", ".2211", "...1." }
+    };
     RectTransform effectsRoot;
     AudioClip lastImpactClip;
-    float nextImpactTime;
+    float nextImpactTime, lastImpactTime, impactPressure, strongestImpact;
+    int impactCount;
     readonly Vector3[] screenCorners = new Vector3[4];
     GameController gc;
     Board board;
@@ -85,6 +97,8 @@ public sealed partial class BoulderController : MonoBehaviour
             }
         }
         // Substeps prevent fast rocks tunnelling through a tile or each other.
+        impactCount = 0;
+        strongestImpact = 0f;
         float remaining = Mathf.Min(deltaTime, 0.25f);
         while (remaining > 0f)
         {
@@ -92,6 +106,7 @@ public sealed partial class BoulderController : MonoBehaviour
             Simulate(dt);
             remaining -= dt;
         }
+        if (impactCount > 0) PlayImpact();
         foreach (var rock in rocks)
         {
             rock.image.rectTransform.anchoredPosition = ToLocal(rock.position);
@@ -185,10 +200,16 @@ public sealed partial class BoulderController : MonoBehaviour
             a.velocity -= n * approach; b.velocity += n * approach;
             Burst((a.position + b.position) * 0.5f, n);
             Burst((a.position + b.position) * 0.5f, -n);
-            PlayImpact();
+            QueueImpact(-approach);
         }
         for (int i = rocks.Count - 1; i >= 0; i--)
-            if (rocks[i].bounces <= 0 || IsBelowScreen(rocks[i])) { Destroy(rocks[i].image.gameObject); rocks.RemoveAt(i); }
+        {
+            var rock = rocks[i];
+            if (rock.bounces > 0 && !IsBelowScreen(rock)) continue;
+            if (rock.bounces <= 0) Crumble(rock);
+            Destroy(rock.image.gameObject);
+            rocks.RemoveAt(i);
+        }
     }
     bool IsBelowScreen(Rock rock)
     {
@@ -205,9 +226,34 @@ public sealed partial class BoulderController : MonoBehaviour
             if (RectTransformUtility.WorldToScreenPoint(camera, corner).y >= 0f) return false;
         return true;
     }
+    void QueueImpact(float speed)
+    {
+        if (speed < .9f) return;
+        strongestImpact = Mathf.Max(strongestImpact, speed);
+        impactCount++;
+    }
+
+    // Even contacts suppressed by the cooldown contribute to the current burst.
+    // No sounds are queued for later playback once the rocks stop moving.
+    (float gain, float duration) MixImpact(float now, int count, float speed)
+    {
+        impactPressure = Mathf.Max(0f, impactPressure - (now - lastImpactTime) * 2.5f);
+        lastImpactTime = now;
+        float density = Mathf.Clamp01((impactPressure + count - 1) / 3f);
+        impactPressure = Mathf.Min(4f, impactPressure + count);
+        if (now < nextImpactTime) return (0f, 0f);
+
+        nextImpactTime = now + Mathf.Lerp(.16f, .26f, density);
+        float strength = Mathf.Lerp(.45f, 1f, Mathf.InverseLerp(.9f, 7f, speed));
+        return (impactVolume * strength * Mathf.Lerp(1f, .65f, density),
+                Mathf.Lerp(.55f, .20f, density));
+    }
+
     void PlayImpact()
     {
-        if (!AudioManager.I || Time.unscaledTime < nextImpactTime) return;
+        if (!AudioManager.I) return;
+        var mix = MixImpact(Time.unscaledTime, impactCount, strongestImpact);
+        if (mix.gain <= 0f) return;
         // Reservoir selection avoids allocations and immediate repeats, including the original cue.
         AudioClip selected = null;
         int candidates = 0;
@@ -218,8 +264,7 @@ public sealed partial class BoulderController : MonoBehaviour
         if (!selected) selected = impactSfx ? impactSfx : lastImpactClip;
         if (!selected) return;
         lastImpactClip = selected;
-        nextImpactTime = Time.unscaledTime + .04f;
-        AudioManager.I.PlayFadingSFX(selected, impactVolume);
+        AudioManager.I.PlayFadingSFX(selected, mix.gain, mix.duration);
     }
     static bool Overlaps(Vector2 p, Vector2Int c, float radius)
     {
@@ -232,7 +277,7 @@ public sealed partial class BoulderController : MonoBehaviour
         if (speed < 0f) rock.velocity -= normal * speed * 1.8f;
         if (normal.y > 0.5f) rock.velocity.y = Mathf.Max(4f, rock.velocity.y);
         Burst(rock.position - normal * Radius, normal);
-        PlayImpact();
+        QueueImpact(rock.bounces <= 0 ? 7f : -speed);
     }
     Vector2 ToLocal(Vector2 p)
     {
@@ -267,17 +312,80 @@ public sealed partial class BoulderController : MonoBehaviour
     }
     void WarmDebrisPool()
     {
+        if (!pebbleAtlas) BuildPebbles();
         for (int i = 0; i < 8 && pixels.Count + sparePixels.Count < DebrisCapacity; i++)
             sparePixels.Enqueue(CreateDebris());
     }
+
+    void BuildPebbles()
+    {
+        // Share one point-filtered texture across the pool, with transparent gutters.
+        int size = Pebbles[0].Length, stride = size + 2;
+        pebbleAtlas = new Texture2D(stride * Pebbles.Length, stride, TextureFormat.RGBA32, false)
+            { name = "Boulder fragments", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+        var colors = new Color32[pebbleAtlas.width * pebbleAtlas.height];
+        for (int i = 0; i < Pebbles.Length; i++)
+        for (int y = 0; y < size; y++)
+        for (int x = 0; x < size; x++)
+        {
+            char face = Pebbles[i][y][x];
+            if (face == '.') continue;
+            byte shade = face == '3' ? (byte)247 : face == '2' ? (byte)163 : (byte)78;
+            colors[(size - y) * pebbleAtlas.width + i * stride + x + 1] = new Color32(shade, shade, shade, 255);
+        }
+        pebbleAtlas.SetPixels32(colors);
+        pebbleAtlas.Apply(false, true);
+        pebbleSprites = new Sprite[Pebbles.Length];
+        for (int i = 0; i < Pebbles.Length; i++)
+            pebbleSprites[i] = Sprite.Create(pebbleAtlas, new Rect(i * stride + 1, 1, size, size),
+                Vector2.one * .5f, 100f, 0, SpriteMeshType.FullRect);
+    }
+    Pixel TakeChip()
+    {
+        if (sparePixels.Count > 0) return sparePixels.Dequeue();
+        if (pixels.Count < DebrisCapacity) return CreateDebris();
+        var oldest = pixels[0];
+        pixels.RemoveAt(0);
+        return oldest;
+    }
+
+    void Crumble(Rock rock)
+    {
+        if (!pebbleAtlas) BuildPebbles();
+        // Scatter the chips without consuming gameplay random numbers.
+        float step = board.GetCellSize().x * (2f * Radius / 5f);
+        Vector2 center = ToLocal(rock.position);
+        for (int y = -2; y <= 2; y++)
+        for (int x = -2; x <= 2; x++)
+        {
+            if (x * x + y * y > 5) continue;
+            var chip = TakeChip();
+            float variation = Mathf.Repeat(x * .618f + y * .37f + rock.position.x, 1f);
+            float scatter = Mathf.Repeat(y * .73f - x * .32f + rock.position.y, 1f);
+            var offset = new Vector2(x + (scatter - .5f) * .65f, y + (variation - .5f) * .65f);
+            var rt = chip.image.rectTransform;
+            chip.image.sprite = pebbleSprites[(int)(scatter * pebbleSprites.Length) % pebbleSprites.Length];
+            chip.image.preserveAspect = false;
+            float size = Mathf.Max(4, Mathf.Round(step * (.75f + .8f * variation)));
+            rt.sizeDelta = new Vector2(size, Mathf.Round(size * (.7f + .45f * scatter)));
+            rt.anchoredPosition = center + offset * step;
+            rt.localRotation = Quaternion.Euler(0f, 0f, 360f * scatter);
+            chip.velocity = (offset * (3f + variation * 3f) + Vector2.up * 7f) * step;
+            if (Flipped) chip.velocity = -chip.velocity;
+            chip.shade = .60f + variation * .4f;
+            chip.image.color = new Color(chip.shade, chip.shade, chip.shade, 1f);
+            chip.spin = (variation - .5f) * 480f;
+            chip.life = .38f + variation * .33f;
+            chip.image.gameObject.SetActive(true);
+            pixels.Add(chip);
+        }
+    }
+
     void Burst(Vector2 p, Vector2 normal)
     {
         for (int i = 0; i < 8; i++)
         {
-            Pixel chip;
-            if (sparePixels.Count > 0) chip = sparePixels.Dequeue();
-            else if (pixels.Count < DebrisCapacity) chip = CreateDebris();
-            else { chip = pixels[0]; pixels.RemoveAt(0); }
+            Pixel chip = TakeChip();
             var image = chip.image;
             // Reuse the actual irregular rock art instead of a solid UI quad.
             image.sprite = boulderSprite;
@@ -305,13 +413,21 @@ public sealed partial class BoulderController : MonoBehaviour
         rocks.Clear(); pixels.Clear(); bossVolleyPending = false;
         countdown = Random.Range(5f, 10f);
         modifierElapsed = 0f;
-        nextImpactTime = 0f;
+        nextImpactTime = lastImpactTime = impactPressure = strongestImpact = 0f;
+        impactCount = 0;
     }
     void OnDisable() => Clear();
     void OnDestroy()
     {
-        if (!effectsRoot) return;
-        if (Application.isPlaying) Destroy(effectsRoot.gameObject);
-        else DestroyImmediate(effectsRoot.gameObject);
+        if (effectsRoot) Release(effectsRoot.gameObject);
+        if (pebbleSprites != null)
+            foreach (var sprite in pebbleSprites) if (sprite) Release(sprite);
+        if (pebbleAtlas) Release(pebbleAtlas);
+
+        static void Release(Object item)
+        {
+            if (Application.isPlaying) Destroy(item);
+            else DestroyImmediate(item);
+        }
     }
 }

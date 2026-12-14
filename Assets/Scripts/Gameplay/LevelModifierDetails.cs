@@ -18,5 +18,6 @@ public sealed class LevelModifierDetails : MonoBehaviour
         LevelModifierSelectionUI.SetDynamicText(titleShadow, nameText, true);
         LevelModifierSelectionUI.SetDynamicText(description, TetrabeastsLocalization.LocalizeText(modifier.description), true);
         icon.sprite = modifier.icon;
+        ModifierIconFrame.Attach(icon);
     }
 }

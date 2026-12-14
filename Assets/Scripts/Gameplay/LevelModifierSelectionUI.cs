@@ -590,7 +590,7 @@ public class LevelModifierSelectionUI : MonoBehaviour
 
     void OnSpinClicked()
     {
-        if (_isSpinning)
+        if (_isSpinning || UIInputCooldown.IsActive)
             return;
 
         if (leverArrowVisual)
@@ -602,12 +602,13 @@ public class LevelModifierSelectionUI : MonoBehaviour
 
     void OnContinueClicked()
     {
+        if (UIInputCooldown.IsActive) return;
         _continueClicked = true;
     }
 
     void OnRerollClicked()
     {
-        if (_isSpinning)
+        if (_isSpinning || UIInputCooldown.IsActive)
             return;
 
         ResetSlotMachineLights();
@@ -680,6 +681,7 @@ public class LevelModifierSelectionUI : MonoBehaviour
             }
 
             icon.sprite = spriteToUse;
+            ModifierIconFrame.Attach(icon);
             previousSprite = spriteToUse;
 
             var rt = icon.rectTransform;
@@ -765,6 +767,7 @@ public class LevelModifierSelectionUI : MonoBehaviour
 
     void OnModifierInfoClicked()
     {
+        if (UIInputCooldown.IsActive) return;
         LevelModifierSO modifier = ResolveInfoModifier(_currentChosenModifier);
         PopulateModifierInfoPanel(modifier);
 
@@ -852,7 +855,10 @@ public class LevelModifierSelectionUI : MonoBehaviour
             SetDynamicText(descriptions[i], description, forceMeshUpdate);
 
         if (updateIcon && modifierInfoIcon)
+        {
             modifierInfoIcon.sprite = modifier.icon;
+            ModifierIconFrame.Attach(modifierInfoIcon);
+        }
 
         if (forceMeshUpdate)
             Canvas.ForceUpdateCanvases();
@@ -973,7 +979,10 @@ public class LevelModifierSelectionUI : MonoBehaviour
         SetDynamicText(selectedModifierDescText, string.Empty, forceMeshUpdate: false);
 
         if (modifierInfoIcon)
+        {
             modifierInfoIcon.sprite = null;
+            ModifierIconFrame.Attach(modifierInfoIcon);
+        }
     }
 
     void SetModDisplayNameText(string value, bool forceMeshUpdate)

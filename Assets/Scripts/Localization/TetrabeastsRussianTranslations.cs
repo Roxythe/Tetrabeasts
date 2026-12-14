@@ -854,6 +854,7 @@ public static class TetrabeastsRussianTranslations
         Add(text, "Grock SMASH!", "Грок КРУШИТ!");
         Add(text, "Let loose a war cry doubling all units on the boards health and attack damage for 10 seconds.",
             "Издает боевой клич, удваивая здоровье и урон атаки всех бойцов на доске на 10 секунд.");
+        Add(text, "Let loose a war cry increasing all units on the boards attack damage by 50% for 10 seconds.", "Издаёт боевой клич, увеличивающий урон от атак всех бойцов на поле на 50% на 10 секунд.");
         Add(text, "Immutable Bulwark", "Нерушимый бастион");
         Add(text, "All units become immune to damage for 12 seconds.",
             "Все бойцы получают иммунитет к урону на 12 секунд.");

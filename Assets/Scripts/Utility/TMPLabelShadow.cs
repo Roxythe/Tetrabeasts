@@ -6,6 +6,22 @@ public sealed class TMPLabelShadow : MonoBehaviour
 {
     public TMP_Text shadow;
     TMP_Text source;
+
+    public static void EnsurePreview(TMP_Text label)
+    {
+        if (!label || label.GetComponent<TMPLabelShadow>()) return;
+        // Match wrapping, spacing and the font material of the authored label.
+        var copy = Instantiate(label, label.transform.parent, false);
+        copy.name = label.name + " Shadow";
+        copy.rectTransform.SetSiblingIndex(label.transform.GetSiblingIndex());
+        copy.rectTransform.anchoredPosition += new Vector2(2, -2);
+        copy.enableVertexGradient = false;
+        copy.gameObject.AddComponent<UnityEngine.UI.LayoutElement>().ignoreLayout = true;
+        var link = label.gameObject.AddComponent<TMPLabelShadow>();
+        link.shadow = copy;
+        link.Sync();
+    }
+
     void OnEnable() => Sync();
     void OnDisable() { if (shadow) shadow.gameObject.SetActive(false); }
     void LateUpdate() => Sync();

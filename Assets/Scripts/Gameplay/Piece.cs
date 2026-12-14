@@ -51,6 +51,7 @@ public partial class Piece : MonoBehaviour
     float fallTimer = 0f, lockTimer;
     Coroutine visualTransitionCoroutine;
     bool hardDropVisualLockPending;
+    bool hardDropWaitingForClear;
     bool completingVisualTransition;
     bool zipPadDropInProgress;
     bool lockStarted;
@@ -74,13 +75,14 @@ public partial class Piece : MonoBehaviour
     IEnumerator CoResolveDestructiveSpecial(Board board, GameController gc, Vector2Int center, List<Vector2Int> toRemove, List<Vector2Int> envAffected)
     {
         int levelBeforeSpecial = gc.CurrentLevel;
+        int round = gc.RoundActionToken;
         yield return board.PlaySpecialDestruction(data.special, center, toRemove, envAffected);
-        if (!board || !gc || gc.CurrentLevel != levelBeforeSpecial) yield break;
+        if (!board || !gc || !gc.IsRoundActionTokenCurrent(round) || gc.CurrentLevel != levelBeforeSpecial) yield break;
         board.ApplySpecialToEnvironment(envAffected, data.special);
         // Remove targets and make only the directly-above tiles fall sparsely
         board.RemoveCellsAndFall(toRemove, out var removedA, out int dmgA, out float chargeA, settleImmediately: false);
         yield return board.SettleAfterSpecial(toRemove);
-        if (!board || !gc || gc.CurrentLevel != levelBeforeSpecial) yield break;
+        if (!board || !gc || !gc.IsRoundActionTokenCurrent(round) || gc.CurrentLevel != levelBeforeSpecial) yield break;
 
         // Track stats for Death special unit removal
         if (data.special == SpecialType.Death && PlayerProgress.I != null && removedA != null && removedA.Count > 0)
@@ -108,6 +110,7 @@ public partial class Piece : MonoBehaviour
     void OnEnable()
     {
         lockStarted = false;
+        hardDropWaitingForClear = false;
         fallTimer = 0f; lockTimer = 0f;
         ReleaseActiveVisuals();
         cells.Clear();
@@ -179,6 +182,14 @@ public partial class Piece : MonoBehaviour
 
         if (hardDropVisualLockPending)
             return;
+
+        if (hardDropWaitingForClear)
+        {
+            if (gc && gc.EnvironmentClearActive) return;
+            hardDropWaitingForClear = false;
+            HardDrop();
+            return;
+        }
 
         if (gc != null && gc.IsTutorialPieceInputBlocked)
         {
@@ -272,7 +283,7 @@ public partial class Piece : MonoBehaviour
         if (hardDropPressed)
         {
             HardDrop(true);
-            if (hardDropVisualLockPending)
+            if (hardDropVisualLockPending || hardDropWaitingForClear)
                 return;
         }
 
@@ -837,6 +848,17 @@ public partial class Piece : MonoBehaviour
     void FinishHardDropVisualLock()
     {
         hardDropVisualLockPending = false;
+        LockAfterDrop();
+    }
+
+    void LockAfterDrop()
+    {
+        var gc = GetGameController();
+        if (gc && gc.EnvironmentClearActive)
+        {
+            hardDropWaitingForClear = true;
+            return;
+        }
         Lock();
     }
 
@@ -911,7 +933,7 @@ public partial class Piece : MonoBehaviour
             return;
 
         SyncVisuals();
-        Lock();
+        LockAfterDrop();
     }
 
     bool TryTriggerZipPadUnderActivePiece()
@@ -978,6 +1000,9 @@ public partial class Piece : MonoBehaviour
     void Lock()
     {
         if (lockStarted || !enabled || !board || !data || cells.Count == 0) return;
+        var gc = GetGameController();
+        // Keep steering and gravity live, but never start a second board resolution.
+        if (gc && gc.EnvironmentClearActive) { lockTimer = 0f; return; }
         lockStarted = true;
 
         if (visualTransitionCoroutine != null && !completingVisualTransition)
@@ -987,7 +1012,6 @@ public partial class Piece : MonoBehaviour
         hardDropVisualLockPending = false;
         zipPadDropInProgress = false;
 
-        var gc = GetGameController();
         bool toppedOut = false;
         bool isSpecial = data.special != SpecialType.None;
 
@@ -1159,7 +1183,7 @@ public partial class Piece : MonoBehaviour
             if (AudioManager.I && data.specialSFX) AudioManager.I.PlaySFX(data.specialSFX);
 
             enabled = false;
-            if (data.special == SpecialType.Bolt) LightningStrikeOverlay.Play(board, center.x);
+            if (data.special == SpecialType.Bolt) LightningStrikeOverlay.Play(gc, center.x);
             gc.StartCoroutine(CoResolveDestructiveSpecial(board, gc, center, toRemove, envAffected));
 
             return;
@@ -1673,7 +1697,8 @@ public partial class Piece : MonoBehaviour
 
     IEnumerator CoEarthquakeDelayedClear(Board boardRef, GameController gcRef, int levelBeforeEQ, int epicenterColumn)
     {
-        if (!boardRef) yield break;
+        if (!boardRef || !gcRef) yield break;
+        int round = gcRef.RoundActionToken;
         yield return boardRef.PlayEarthquakeRipple(epicenterColumn);
         if (!boardRef || !gcRef || gcRef.CurrentLevel != levelBeforeEQ) yield break;
 
@@ -1682,6 +1707,7 @@ public partial class Piece : MonoBehaviour
         if (boardRef.cascadeClearVisualDelay > 0f)
             yield return new WaitForSecondsRealtime(boardRef.cascadeClearVisualDelay);
 
+        if (!boardRef || !gcRef || !gcRef.IsRoundActionTokenCurrent(round) || gcRef.CurrentLevel != levelBeforeEQ) yield break;
         boardRef.ClearFullLinesAnimated((rowsEQ, removedEQ, dmgEQ, chargeEQ, rowDamageEQ, rowDomEQ) =>
         {
             if (PlayerProgress.I != null && rowsEQ > 0)

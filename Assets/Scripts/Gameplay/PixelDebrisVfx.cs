@@ -6,6 +6,17 @@ public sealed class PixelDebrisVfx : MaskableGraphic
 {
     struct Particle { public Vector2 position, velocity; public Color tint; public float size, age, lifetime, spin; public int shape; public bool bomb, disintegrate; }
     readonly List<Particle> particles = new List<Particle>();
+    static readonly Vector2[] sparkRim = CreateSparkRim();
+    static Vector2[] CreateSparkRim()
+    {
+        var rim = new Vector2[10];
+        for (int i = 0; i < rim.Length; i++)
+        {
+            float angle = i * Mathf.PI * 2f / rim.Length;
+            rim[i] = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+        }
+        return rim;
+    }
     public bool useUnscaledTime;
     public static PixelDebrisVfx Create(Canvas canvas)
     {
@@ -63,15 +74,14 @@ public sealed class PixelDebrisVfx : MaskableGraphic
             {
                 float radius = p.size * .5f * shrink;
                 Color glow = Color.Lerp(tint, new Color(.65f, .9f, 1f, tint.a), .35f);
-                for (int j = 0; j < 10; j++)
+                Color edge = tint; edge.a *= .25f;
+                int center = vh.currentVertCount;
+                vh.AddVert(p.position, glow, Vector2.zero);
+                foreach (var point in sparkRim)
+                    vh.AddVert(p.position + point * radius, edge, Vector2.zero);
+                for (int j = 0; j < sparkRim.Length; j++)
                 {
-                    float a = j * Mathf.PI * .2f, b = (j + 1) * Mathf.PI * .2f;
-                    int n = vh.currentVertCount;
-                    vh.AddVert(p.position, glow, Vector2.zero);
-                    Color edge = tint; edge.a *= .25f;
-                    vh.AddVert(p.position + new Vector2(Mathf.Cos(a),Mathf.Sin(a)) * radius, edge, Vector2.zero);
-                    vh.AddVert(p.position + new Vector2(Mathf.Cos(b),Mathf.Sin(b)) * radius, edge, Vector2.zero);
-                    vh.AddTriangle(n,n+1,n+2);
+                    vh.AddTriangle(center, center + 1 + j, center + 1 + (j + 1) % sparkRim.Length);
                 }
             }
             else if (!p.bomb)

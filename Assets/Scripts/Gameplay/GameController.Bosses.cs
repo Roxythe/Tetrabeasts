@@ -185,6 +185,10 @@ public partial class GameController
             if (!IsRoundActionTokenCurrent(roundToken))
                 yield break;
 
+            while (IsRoundActionTokenCurrent(roundToken) && (_rowClearComboResolutionActive || IsGameplaySuspended))
+                yield return null;
+            if (!IsRoundActionTokenCurrent(roundToken)) yield break;
+
             // Spawn all at once
             int spawnedThisBatch = 0;
             var spawnedColsByRow = new Dictionary<int, List<int>>();
@@ -247,6 +251,10 @@ public partial class GameController
 
             if (!IsRoundActionTokenCurrent(roundToken))
                 yield break;
+
+            while (IsRoundActionTokenCurrent(roundToken) && (_rowClearComboResolutionActive || IsGameplaySuspended))
+                yield return null;
+            if (!IsRoundActionTokenCurrent(roundToken)) yield break;
 
             // If spawn fails, pick a new cell, flash again, and retry
             if (gameBoard.TrySpawnMagicExplosiveObstacle(

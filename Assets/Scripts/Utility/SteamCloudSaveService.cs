@@ -140,20 +140,14 @@ public sealed class SteamCloudSaveService : MonoBehaviour
         {
             uploadQueued = false;
             yield return new WaitForSecondsRealtime(uploadDebounceSeconds);
-            yield return WaitForSafeQueuedUploadMoment();
+            while (deferQueuedUploadsDuringGameplay && ShouldDeferQueuedUpload())
+                yield return null;
+            // The snapshot includes changes queued while combat was in progress.
+            uploadQueued = false;
             TryUploadSnapshot();
         }
 
         uploadCoroutine = null;
-    }
-
-    IEnumerator WaitForSafeQueuedUploadMoment()
-    {
-        if (!deferQueuedUploadsDuringGameplay)
-            yield break;
-
-        while (ShouldDeferQueuedUpload())
-            yield return null;
     }
 
     bool ShouldDeferQueuedUpload()
@@ -164,7 +158,7 @@ public sealed class SteamCloudSaveService : MonoBehaviour
         if (!cachedGameController)
             cachedGameController = FindFirstObjectByType<GameController>(FindObjectsInactive.Exclude);
 
-        return cachedGameController && cachedGameController.IsRoundActive;
+        return cachedGameController && !cachedGameController.CanSyncCloudSave;
     }
 
     IEnumerator PrewarmAssetNameCaches()

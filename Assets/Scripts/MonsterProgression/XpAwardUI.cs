@@ -119,7 +119,6 @@ public class XpAwardUI : MonoBehaviour
     public float breakdownTickStartSeconds = 0.12f;
     public float breakdownTickEndSeconds = 0.01f;
     [Min(0.1f)] public float breakdownAccelPower = 1.6f;
-    public float breakdownTickJitterSeconds = 0.05f;
     [Range(0f, 1f)] public float breakdownTickSfxVolume = 0.35f;
 
     [Header("Breakdown Skip Cushion")]
@@ -810,8 +809,10 @@ public class XpAwardUI : MonoBehaviour
         if (breakdownStartDelaySeconds > 0f)
             yield return new WaitForSecondsRealtime(breakdownStartDelaySeconds);
 
-        float elapsed = 0f;
-
+        float start = Time.unscaledTime;
+        float duration = Mathf.Max(.01f, Mathf.Min(breakdownMaxSeconds,
+            finalTotal * (breakdownTickStartSeconds + breakdownTickEndSeconds) * .5f));
+        float nextSound = 0f;
         while (current < finalTotal)
         {
             if (_skipRequested)
@@ -821,30 +822,24 @@ public class XpAwardUI : MonoBehaviour
                 break;
             }
 
-            current += 1;
+            // Sample elapsed time so a single frame can award many points.
+            float elapsed = Time.unscaledTime - start;
+            float t = Mathf.Clamp01(elapsed / duration);
+            int target = t >= 1f ? finalTotal : Mathf.CeilToInt(finalTotal * Mathf.Pow(t, Mathf.Max(1f, breakdownAccelPower)));
+            if (target == current)
+            {
+                yield return null;
+                continue;
+            }
+            current = target;
             SetBreakdownTotal(current);
 
-            if (AudioManager.I && AudioManager.I.sfxXpTick)
+            if (elapsed >= nextSound && AudioManager.I && AudioManager.I.sfxXpTick)
+            {
                 AudioManager.I.PlayUISFX(AudioManager.I.sfxXpTick, vol: breakdownTickSfxVolume);
-
-            float jitter = breakdownTickJitterSeconds > 0f
-                ? UnityEngine.Random.Range(0f, breakdownTickJitterSeconds)
-                : 0f;
-
-            float progress = finalTotal > 0 ? (float)current / finalTotal : 1f;
-            float a = Mathf.Pow(progress, Mathf.Max(0.1f, breakdownAccelPower));
-            float shapedTick = Mathf.Lerp(breakdownTickStartSeconds, breakdownTickEndSeconds, a);
-
-            float remainingTime = Mathf.Max(0.01f, breakdownMaxSeconds - elapsed);
-            int remainingTicks = Mathf.Max(1, finalTotal - current);
-            float budgetTick = remainingTime / remainingTicks;
-
-            float cappedTick = Mathf.Min(shapedTick, budgetTick);
-
-            float wait = Mathf.Max(0.001f, cappedTick + jitter);
-            elapsed += wait;
-
-            yield return new WaitForSecondsRealtime(wait);
+                nextSound = elapsed + Mathf.Max(.04f, Mathf.Lerp(breakdownTickStartSeconds, breakdownTickEndSeconds, t));
+            }
+            if (current < finalTotal) yield return null;
         }
 
         _breakdownAnimating = false;

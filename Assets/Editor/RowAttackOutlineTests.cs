@@ -138,10 +138,16 @@ public class RowAttackOutlineTests
             yield return null;
             yield return null;
             for (int x = 0; x < 10; x++) Place(x, 0);
-            board.ClearFullLinesAnimated(null, 0f);
+            bool staleAttack = false;
+            board.ClearFullLinesAnimated((rows, cells, dmg, special, rowDamage, dominant) => staleAttack = true, 0f);
             Assert.IsNotEmpty(root.GetComponentsInChildren<RowAttackOutlineVFX>());
             board.ClearRoundTransientEffects();
             Assert.IsEmpty(root.GetComponentsInChildren<RowAttackOutlineVFX>(), "Level reset immediately hides unfinished outlines.");
+            board.ClearAll();
+            Place(0, 0);
+            yield return new WaitForSecondsRealtime(.6f);
+            Assert.IsFalse(staleAttack, "An unfinished clear cannot attack the next castle.");
+            Assert.IsTrue(placed.ContainsKey(Vector2Int.zero), "Old clears cannot remove new tiles.");
         }
         finally { Object.DestroyImmediate(root); Object.DestroyImmediate(monster); }
     }

@@ -51,6 +51,10 @@ public class MonsterData : ScriptableObject
     [Header("Skins")]
     public Sprite[] skinPortraits = new Sprite[7]; // [0]=default, highest populated index=elite completion skin
     public Sprite[] skinAltPortraits = new Sprite[7]; // Pairs with skinPortraits by skin index.
+    [Tooltip("Diamond skin-button background colors, in the same order as Skin Portraits.")]
+    public Color[] skinButtonColors = new Color[7];
+    [Tooltip("Outer diamond accents in skin portrait order.")]
+    public Color[] skinButtonAccentColors = new Color[7];
     public int[] skinCosts = new int[7];           // [0]=0, purchasable variants use prices; elite is not purchasable
 
     [Header("Stats")]

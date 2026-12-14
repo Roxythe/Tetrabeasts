@@ -13,6 +13,7 @@ public partial class Board
         public RectTransform rect;
         public CanvasGroup group;
         public float alpha;
+        public float delay;
         public Vector3 scale;
         public Color tint;
         public bool destroy, emitted;
@@ -58,7 +59,7 @@ public partial class Board
             if (!group) group = rect.gameObject.AddComponent<CanvasGroup>();
             var fill = rect.Find("HealthFill")?.GetComponent<Image>();
             var owned = rect.GetComponent<BoardOwned>();
-            var images = rect.GetComponentsInChildren<Image>(true);
+            var images = kind == SpecialType.Death ? rect.GetComponentsInChildren<Image>(true) : System.Array.Empty<Image>();
             var colors = new Color[images.Length]; for (int i = 0; i < images.Length; i++) colors[i] = images[i].color;
             targets.Add(new SpecialTarget { cell = cell, rect = rect, group = group, alpha = group.alpha, scale = rect.localScale,
                 tint = owned ? owned.tileColor : fill ? fill.color : fallback, destroy = destroyed, images = images, colors = colors });
@@ -89,8 +90,15 @@ public partial class Board
         // Debris continues fading independently; spawning need not wait for its full lifetime.
         float duration = kind == SpecialType.Bomb ? .23f : kind == SpecialType.Death ? .75f : .12f;
         float lastDelay = 0;
-        float Delay(SpecialTarget target) => columnSpark ? columnSpark.ProgressPastCell(CellToAnchoredPos(target.cell).y - GetCellSize().y * .5f) * sparkSeconds : 0;
-        foreach (var target in targets) lastDelay = Mathf.Max(lastDelay, Delay(target));
+        if (columnSpark)
+        {
+            float halfCell = GetCellSize().y * .5f;
+            foreach (var target in targets)
+            {
+                target.delay = columnSpark.ProgressPastCell(CellToAnchoredPos(target.cell).y - halfCell) * sparkSeconds;
+                lastDelay = Mathf.Max(lastDelay, target.delay);
+            }
+        }
         IsSpecialAnimating = true;
         bool completed = false;
         try
@@ -102,7 +110,7 @@ public partial class Board
                 foreach (var target in targets)
                 {
                     if (!target.rect) continue;
-                    float local = t - Delay(target);
+                    float local = t - target.delay;
                     if (local < 0) continue;
                     if (!target.destroy) continue;
                     float p = Mathf.Clamp01(local / duration);

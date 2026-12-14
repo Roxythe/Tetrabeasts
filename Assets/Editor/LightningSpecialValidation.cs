@@ -67,8 +67,11 @@ public static class LightningSpecialValidation
                 Check(((IList)Get(strike, "playback")).Count == 1 && strike.GetComponentsInChildren<Animator>().All(a => !a.enabled),
                     "Only one authored clip should play, without a separately looping Animator.");
                 float duration = (float)Get(strike, "duration");
+                var fade = strike.GetComponent<CanvasGroup>();
+                Check(fade && fade.alpha == 1f && duration <= .16f, "The strike should flash at full brightness and clear quickly.");
                 var firstSprite = strike.GetComponent<Image>().sprite;
                 Call(strike, "Advance", duration * .5f);
+                Check(fade.alpha > 0 && fade.alpha < 1, "The moving spark should become visible through the fading strike.");
                 Check(strike.GetComponent<Image>().sprite != firstSprite, "The selected strike must animate, not freeze on its first sprite.");
                 var middleSprite = strike.GetComponent<Image>().sprite;
                 for (int i = 0; i < 10; i++) Call(strike, "Advance", 0f);
@@ -78,8 +81,13 @@ public static class LightningSpecialValidation
                 Call(strike, "Advance", duration);
                 Check(!strike && other && pause.GetComponent<Canvas>().sortingOrder > other.GetComponent<Canvas>().sortingOrder,
                     "One completed strike must disappear without lowering the pause menu above another strike.");
+                Set(other, "reusable", true);
                 Call(other, "Advance", duration + .1f);
-                Check(!other, "The second strike must also clean up after one cycle.");
+                Check(!other.gameObject.activeSelf, "Prepared strikes should return to the pool.");
+                Call(other, "Begin", 2);
+                Check(other.gameObject.activeSelf && other.GetComponent<CanvasGroup>().alpha == 1 && other.GetComponent<Image>().sprite == firstSprite,
+                    "Reused strikes must restart at full brightness on their first frame.");
+                Object.DestroyImmediate(other.gameObject);
                 var cancelled = (LightningStrikeOverlay)create.Invoke(null, new object[] { board, canvas, prefab, 3, pause });
                 board.enabled = false; Call(cancelled, "Advance", 0f); board.enabled = true;
                 Check(!cancelled, "Leaving the board must clean up an unfinished strike.");

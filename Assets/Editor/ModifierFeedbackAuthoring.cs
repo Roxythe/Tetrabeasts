@@ -149,6 +149,9 @@ public static class ModifierFeedbackAuthoring
                 Set(board, "<" + animation + ">k__BackingField", false);
             }
             Set(gc, "_environmentRowClearResolving", true);
+            Set(board, "<IsColumnSettling>k__BackingField", true);
+            Check(!gc.IsGameplaySuspended, "Boss cascades must allow the active piece to move.");
+            Set(board, "<IsColumnSettling>k__BackingField", false);
             Set(rock, "position", new Vector2(.2f, 8)); Set(rock, "velocity", new Vector2(-3, 0));
             Call(boulders, "Tick", .016f);
             Check(((Vector2)rock.GetType().GetField("velocity", flags).GetValue(rock)).x > 0, "Boulders must bounce during row clears.");

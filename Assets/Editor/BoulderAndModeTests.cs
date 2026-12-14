@@ -19,6 +19,33 @@ public class BoulderAndModeTests
     readonly List<Object> temporary = new();
 
     [Test]
+    public void BoulderSoundsThinOutDuringBurstsAndRecoverAfterSilence()
+    {
+        var root = new GameObject("Boulder mix test");
+        root.SetActive(false);
+        try
+        {
+            var boulders = root.AddComponent<BoulderController>();
+            (float gain, float duration) Mix(float time, int count) =>
+                ((float, float))Call(boulders, "MixImpact", time, count, 8f);
+            Call(boulders, "QueueImpact", .4f);
+            Assert.AreEqual(0, Get(boulders, "impactCount"));
+            Call(boulders, "QueueImpact", 2f);
+            Call(boulders, "QueueImpact", 8f);
+            Assert.AreEqual(8f, Get(boulders, "strongestImpact"));
+            var single = Mix(0, 1);
+            Assert.AreEqual(1f, single.gain, .001f);
+            Assert.AreEqual(0f, Mix(.05f, 4).gain);
+            var burst = Mix(.2f, 3);
+            Assert.AreEqual(.65f, burst.gain, .001f);
+            Assert.Less(burst.duration, single.duration);
+            Assert.AreEqual(0f, Mix(.4f, 1).gain);
+            Assert.AreEqual(single, Mix(2.5f, 1));
+        }
+        finally { Object.DestroyImmediate(root); }
+    }
+
+    [Test]
     public void AssetsBossPoolsAndSavedModeReferencesAreValid()
     {
         var config = GameModeAssets.Load();
@@ -154,6 +181,12 @@ public class BoulderAndModeTests
         instance.hp = 100; instances[cell] = instance;
         Set(a, "position", new Vector2(4.5f, 6.43f)); Set(a, "velocity", Vector2.down * 6);
         Call(boulders, "Simulate", 0.01f); Assert.AreEqual(1, boulders.ActiveCount);
+        var atlas = (Texture2D)Get(boulders, "pebbleAtlas");
+        var fragments = effectsRoot.GetComponentsInChildren<Image>().Where(image => image.sprite && image.sprite.texture == atlas).ToArray();
+        Assert.AreEqual(21, fragments.Length, "The final impact must release chipped stone fragments.");
+        Assert.AreEqual(FilterMode.Point, atlas.filterMode);
+        Assert.AreEqual(5, fragments.Select(image => image.sprite).Distinct().Count());
+        Assert.IsTrue(fragments.All(image => image.color.r == image.color.g && image.color.g == image.color.b && !image.raycastTarget));
         // Crossing the board's bottom does not bounce or destroy a still-visible rock.
         canvasRoot.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
         Canvas.ForceUpdateCanvases();

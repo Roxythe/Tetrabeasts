@@ -18,8 +18,8 @@ MonoBehaviour:
   animatedBorderStaticFrame: {fileID: 1213768103809294247, guid: 485d8bc1c65245d4b8826a6917056ef5, type: 3}
   animatedBorderController: {fileID: 9100000, guid: 30265d33833cd4547a19c0c15f456597, type: 2}
   specialAbilityName: Grock SMASH!
-  specialDescription: Let loose a war cry doubling all units on the boards health
-    and attack damage for 10 seconds.
+  specialDescription: Let loose a war cry increasing all units on the boards attack
+    damage by 50% for 10 seconds.
   startsLocked: 1
   unlockCost: 100
   ability: 4
@@ -29,6 +29,9 @@ MonoBehaviour:
   specialAbilityAnimationPrefab: {fileID: 5029557586228376417, guid: e71f32f8bbc32cf42abff9ac55d81b58, type: 3}
   specialAbilityAnimationSFX: {fileID: 8300000, guid: cb528153c8275064bb517a88902c4454, type: 3}
   specialAbilityAnimationSFXVolume: 1
+  specialAbilityAnimationEndEarlySeconds: 0
+  specialAbilityAnimationPlaybackSpeed: 1
+  specialAbilityAnimationFinishOnLastFrame: 0
   reviveAllVFXSprite: {fileID: 0}
   sfxRestoreAll: {fileID: 0}
   immunityDuration: 5
@@ -38,5 +41,5 @@ MonoBehaviour:
   reducedGravityDuration: 10
   reducedGravityMultiplier: 0.333334
   doubleStatsDuration: 10
-  sfxDoubleStatsOn: {fileID: 8300000, guid: beb4f45c4e542ee4e9e7d28791ca3b43, type: 3}
+  sfxDoubleStatsOn: {fileID: 0}
   sfxDoubleStatsOff: {fileID: 8300000, guid: 6a179f98febd0384b8731a8f31634566, type: 3}

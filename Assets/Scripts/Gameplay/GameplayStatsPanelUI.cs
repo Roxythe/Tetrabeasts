@@ -46,6 +46,7 @@ public class GameplayStatsPanelUI : MonoBehaviour
 
     [Header("Prefab Bindings")]
     [SerializeField] RectTransform _statsContent;
+    StatsTableLines tableLines;
     [SerializeField] RectTransform _monsterContent;
     [SerializeField] GameObject _statsView;
     [SerializeField] GameObject _monsterView;
@@ -259,6 +260,9 @@ public class GameplayStatsPanelUI : MonoBehaviour
     {
         EnsureStatsContentLayout(_statsContent);
         ClearChildren(_statsContent);
+        tableLines = _statsContent.GetComponent<StatsTableLines>();
+        if (!tableLines) tableLines = _statsContent.gameObject.AddComponent<StatsTableLines>();
+        tableLines.ResetRows();
         _statsHasSection = false;
 
         if (!gameController)
@@ -412,12 +416,12 @@ public class GameplayStatsPanelUI : MonoBehaviour
             FormatMultiplier, FormatSignedPercentDelta, higherIsBetter: true,
             sources: SourcesFor(starDifficulty: gc.CurrentStarDifficulty > 0,
                 levelMod: gc.SpecialUsageLockedForStats));
-        AddComparedFloat(_statsContent, "Special Gauge Gain Per Second", gc.SpecialGaugeGainPerSecondForStats, 0f,
+        AddComparedFloat(_statsContent, "Special Gain", gc.SpecialGaugeGainPerSecondForStats, 0f,
             FormatPerSecond, FormatSignedPerSecond, higherIsBetter: true,
             sources: SourcesFor(starDifficulty: gc.CurrentStarDifficulty > 0 && gc.specialGaugeGainPerSecond > Epsilon,
                 levelMod: gc.SpecialUsageLockedForStats,
                 runModStats: new[] { RunModStat.SpecialGaugeGainPerSecond }));
-        AddComparedFloat(_statsContent, "Special Gauge Drain Per Second", gc.SpecialGaugeDrainPerSecondForStats, 0f,
+        AddComparedFloat(_statsContent, "Special Drain", gc.SpecialGaugeDrainPerSecondForStats, 0f,
             FormatPerSecond, FormatSignedPerSecond, higherIsBetter: false,
             sources: SourcesFor(runModStats: new[] { RunModStat.SpecialGaugeDrainPerSecond }));
         AddComparedBool(_statsContent, "Next Preview Disabled", gc.disableNextPreview, false, trueIsPositive: false,
@@ -913,7 +917,7 @@ public class GameplayStatsPanelUI : MonoBehaviour
                 allowOverflow: true);
             AddStatsGridCell(parent, $"{title}_HeaderValue", string.Empty, headerColor, gameplayStatsHeaderFontSize, FontStyles.Bold);
             AddStatsGridCell(parent, $"{title}_HeaderSource", string.Empty, headerColor, gameplayStatsHeaderFontSize, FontStyles.Bold);
-            AddStatsGridCell(parent, $"{title}_ColumnStat", TetrabeastsLocalization.LocalizeText("Stat"), unchangedColor, gameplayStatsFontSize, FontStyles.Bold);
+            tableLines.AddRow(AddStatsGridCell(parent, $"{title}_ColumnStat", TetrabeastsLocalization.LocalizeText("Stat"), unchangedColor, gameplayStatsFontSize, FontStyles.Bold), true);
             AddStatsGridCell(parent, $"{title}_Column_Value", TetrabeastsLocalization.LocalizeText("Current (Change)"), unchangedColor, gameplayStatsFontSize, FontStyles.Bold);
             AddStatsGridCell(parent, $"{title}_ColumnSource", TetrabeastsLocalization.LocalizeText("Sources"), unchangedColor, gameplayStatsFontSize, FontStyles.Bold);
             return;
@@ -994,7 +998,7 @@ public class GameplayStatsPanelUI : MonoBehaviour
 
         if (UsesStatsPairGrid(parent))
         {
-            AddStatsGridCell(parent, $"{label}_Label", localizedLabel, color, gameplayStatsFontSize, FontStyles.Normal);
+            tableLines.AddRow(AddStatsGridCell(parent, $"{label}_Label", localizedLabel, color, gameplayStatsFontSize, FontStyles.Normal), false);
             AddStatsGridCell(parent, $"{label}_Value", localizedValue, color, gameplayStatsFontSize, FontStyles.Normal);
             AddStatsGridCell(parent, $"{label}_Source", BuildSourceRichText(sources), unchangedColor,
                 gameplayStatsFontSize, FontStyles.Normal, shadowBody: BuildSourcePlainText(sources), allowOverflow: true);
@@ -1037,7 +1041,7 @@ public class GameplayStatsPanelUI : MonoBehaviour
         AddStatsGridCell(parent, "SectionSpacer_Source", string.Empty, unchangedColor, gameplayStatsFontSize, FontStyles.Normal);
     }
 
-    void AddStatsGridCell(RectTransform parent, string name, string body, Color color, float size, FontStyles style,
+    RectTransform AddStatsGridCell(RectTransform parent, string name, string body, Color color, float size, FontStyles style,
         bool allowOverflow = false, string shadowBody = null)
     {
         RectTransform cell = AddRect(name, parent);
@@ -1056,6 +1060,7 @@ public class GameplayStatsPanelUI : MonoBehaviour
 
         TMP_Text text = AddStatsCellText("Text", cell, body, color, size, style, overflow);
         Stretch(text.rectTransform, leftInset, 0f, 0f, 0f);
+        return cell;
     }
 
     TMP_Text AddStatsCellText(string name, RectTransform parent, string body, Color color, float size, FontStyles style,

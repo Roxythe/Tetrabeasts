@@ -21,6 +21,62 @@ public static class GameplayFeedbackValidation
     static void Check(bool condition, string message) { if (!condition) throw new Exception(message); }
     static void Capture(Canvas canvas, Scene scene, string path) => typeof(CastleCelebrationValidation).GetMethod("Capture", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, new object[] { canvas, scene, path });
 
+    [MenuItem("Tetrabeasts/Validate Grock Attack Boost")]
+    public static void ValidateGrockAttackBoost()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode) throw new Exception("Validate outside Play mode.");
+        var scene = EditorSceneManager.NewPreviewScene();
+        MonsterData monster = null;
+        try
+        {
+            var root = new GameObject("Grock isolated validation", typeof(RectTransform), typeof(Canvas));
+            root.SetActive(false);
+            SceneManager.MoveGameObjectToScene(root, scene);
+            var controller = root.AddComponent<GameController>();
+            var board = root.AddComponent<Board>();
+            controller.gameBoard = board;
+            var roster = (Dictionary<Vector2Int, Board.MonsterInstance>)Get(board, "monsters");
+            monster = ScriptableObject.CreateInstance<MonsterData>();
+            var cell = Vector2Int.zero;
+            roster[cell] = new Board.MonsterInstance { data = monster, hp = 60, maxHp = 100, attackPower = 10 };
+            // Run the coroutine directly so the check does not enter Play mode,
+            // touch saves, or wait through the ten-second effect.
+            foreach (bool restoring in new[] { false, true })
+            {
+                var effect = (IEnumerator)Call(controller, "PlayerDoubleStatsCo", 10f, restoring);
+                Check(effect.MoveNext(), "Attack boost must wait for its duration.");
+                Check(controller.PlayerMonsterAttackMult == 1.5f, "Grock must grant exactly +50% attack.");
+                var aura = root.GetComponentInChildren<GrockAura>(true);
+                Check(aura && !aura.raycastTarget && (bool)Get(aura, "activeBuff"), "The attack aura must pulse on activation and restore.");
+                Check(roster[cell].hp == 60 && roster[cell].maxHp == 100 && !board.TilesDamageImmune, "Attack boost must not change health or damage immunity.");
+                var damaged = roster[cell]; damaged.hp -= 10; roster[cell] = damaged;
+                Check(!effect.MoveNext() && controller.PlayerMonsterAttackMult == 1, "Attack boost must expire completely.");
+                Check(!(bool)Get(aura, "activeBuff"), "The aura must fade when the attack boost expires.");
+                Check(roster[cell].hp == 50 && roster[cell].maxHp == 100, "Expiry must preserve damage and maximum health.");
+                damaged.hp = 60; roster[cell] = damaged;
+            }
+            var legacy = new MarathonMatchSnapshot { doubleStatsRemaining = 5 };
+            var doubled = roster[cell]; doubled.hp = 120; doubled.maxHp = 200; roster[cell] = doubled;
+            Call(controller, "NormalizeLegacyGrockHealth", legacy);
+            Check(legacy.attackBoostOnly && roster[cell].hp == 60 && roster[cell].maxHp == 100, "Old saves must shed the old HP boost.");
+            Call(controller, "NormalizeLegacyGrockHealth", legacy);
+            Check(roster[cell].hp == 60 && roster[cell].maxHp == 100, "Save migration must not halve health twice.");
+            var grock = AssetDatabase.LoadAssetAtPath<PlayerCharacterData>("Assets/ScriptableObjects/Commanders/Grock.asset");
+            Check(grock && !grock.sfxDoubleStatsOn && grock.doubleStatsDuration == 10, "Grock must keep ten seconds and have no post-activation war cry.");
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Buttons/MonsterButton_Prefab.prefab");
+            var diamonds = prefab.GetComponentsInChildren<SkinButtonDiamondImage>(true);
+            Check(diamonds.Length == 7 && diamonds.All(d => !d.sprite && d.transform.Find("Icon_Image")), "All skin buttons must have diamond backgrounds and upright child icons.");
+            Directory.CreateDirectory("Logs");
+            File.WriteAllText("Logs/GrockAttackBoost-validation.txt", "PASS: +50% attack on activation/restoration; no HP, max HP or immunity changes; expiry preserves damage; old-save HP cleanup is idempotent; ten-second duration, war cry removed; seven diamond skin backgrounds.");
+            Debug.Log("Grock attack boost and skin diamond validation passed.");
+        }
+        finally
+        {
+            EditorSceneManager.ClosePreviewScene(scene);
+            if (monster) Object.DestroyImmediate(monster);
+        }
+    }
+
     [MenuItem("Tetrabeasts/Validate Gameplay Feedback")]
     public static void Run()
     {

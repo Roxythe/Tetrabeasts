@@ -85,9 +85,10 @@ public class RunModOptionButton : MonoBehaviour, IPointerEnterHandler, IPointerM
         }
         useSelectedOverrideColor = true;
         bool debuff = mod is RunModifier modifier && !modifier.isBuff;
+        // Hidden panels bind before Awake has captured the prefab's background alpha.
         selectedOverrideColor = debuff
-            ? new Color(.64f, .16f, .13f, _bgDefaultColor.a)
-            : new Color(.12f, .36f, .70f, _bgDefaultColor.a);
+            ? new Color(.85f, .16f, .13f, 1f)
+            : new Color(.10f, .43f, 1f, 1f);
         if (highlightOutline) highlightOutline.enabled = false;
     }
 

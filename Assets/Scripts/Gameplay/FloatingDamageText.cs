@@ -19,7 +19,8 @@ public class FloatingDamageText : MonoBehaviour
         MagicExplosive,
         Overgrowth,
         RearAmbush,
-        Heal
+        Heal,
+        Critical
     }
 
     [Header("Refs")]
@@ -56,6 +57,7 @@ public class FloatingDamageText : MonoBehaviour
 
     [Header("Colors")]
     [SerializeField] Color normalColor = Color.white;
+    [SerializeField] Color criticalColor = new(1f, .08f, .06f, 1f);
     [SerializeField] Color fireColor = new(1f, 0.45f, 0.05f, 1f);
     [SerializeField] Color poisonColor = new(0.72f, 0.25f, 1f, 1f);
     [SerializeField] Color lightningColor = new(0.25f, 0.9f, 1f, 1f);
@@ -530,6 +532,7 @@ public class FloatingDamageText : MonoBehaviour
             DamageKind.Overgrowth => overgrowthColor,
             DamageKind.RearAmbush => rearAmbushColor,
             DamageKind.Heal => healColor,
+            DamageKind.Critical => criticalColor,
             _ => normalColor
         };
     }

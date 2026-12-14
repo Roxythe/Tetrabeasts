@@ -46,6 +46,7 @@ public partial class GameController
             bossGravityBonus = _bossGravityBonusActive,
             bossGravityRemaining = _bossGravityCR != null ? Mathf.Max(0.0001f, _savedBossGravityEndsAt - Time.time) : 0f,
             doubleStatsRemaining = _playerDoubleStatsCR != null ? Mathf.Max(0.0001f, _savedDoubleStatsEndsAt - Time.time) : 0f,
+            attackBoostOnly = true,
             immunityRemaining = immunityActive ? Mathf.Max(0.0001f, _savedImmunityEndsAt - Time.time) : 0f,
             castleInvulnerabilityRemaining = enemyCastleUI ? enemyCastleUI.InvulnerabilityRemaining : 0f,
             slowGravitySource = (int)_activeTimedSlowGravitySource, slowGravityRemaining = _activeTimedSlowGravityRemainingSeconds,
@@ -144,6 +145,14 @@ public partial class GameController
         _restoringMarathon = false;
     }
 
+    void NormalizeLegacyGrockHealth(MarathonMatchSnapshot state)
+    {
+        if (state.attackBoostOnly || state.doubleStatsRemaining <= 0f) return;
+        // Old snapshots contain the HP boost; remove it once before resuming.
+        if (gameBoard) gameBoard.MultiplyAllMonsterHpAndMax(.5f);
+        state.attackBoostOnly = true;
+    }
+
     void RestoreMarathonEffects(MarathonMatchSnapshot state)
     {
         if (enemyCastleUI && state.castleInvulnerabilityRemaining > 0f)
@@ -154,7 +163,10 @@ public partial class GameController
             _bossGravityCR = StartCoroutine(BossGravityRoutine(state.bossGravityBonus, state.bossGravityRemaining));
         }
         if (state.doubleStatsRemaining > 0f)
+        {
+            NormalizeLegacyGrockHealth(state);
             _playerDoubleStatsCR = StartCoroutine(PlayerDoubleStatsCo(state.doubleStatsRemaining, restoring: true));
+        }
         if (state.immunityRemaining > 0f)
             StartCoroutine(GlobalImmunityCo(state.immunityRemaining, restoring: true));
         if (state.slowGravityRemaining > 0f)

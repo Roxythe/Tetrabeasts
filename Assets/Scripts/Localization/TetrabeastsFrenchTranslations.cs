@@ -740,6 +740,7 @@ public static class TetrabeastsFrenchTranslations
         Add(text, "Heal all units on the board back to full health including those that have died.", "Rend tous leurs PV aux unités sur le plateau, y compris celles qui sont mortes.");
         Add(text, "Grock SMASH!", "Grock ÉCRASE !");
         Add(text, "Let loose a war cry doubling all units on the boards health and attack damage for 10 seconds.", "Pousse un cri de guerre qui double les PV et les dégâts d'attaque de toutes les unités du plateau pendant 10 secondes.");
+        Add(text, "Let loose a war cry increasing all units on the boards attack damage by 50% for 10 seconds.", "Pousse un cri de guerre qui augmente de 50% les dégâts d’attaque de toutes les unités du plateau pendant 10 secondes.");
         Add(text, "Immutable Bulwark", "Rempart immuable");
         Add(text, "All units become immune to damage for 12 seconds.", "Toutes les unités deviennent immunisées aux dégâts pendant 12 secondes.");
         Add(text, "Boss Abilities", "Capacités de boss");

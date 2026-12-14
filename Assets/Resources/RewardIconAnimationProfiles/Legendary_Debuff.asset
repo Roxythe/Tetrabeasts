@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: Legendary_Debuff
   m_EditorClassIdentifier: Assembly-CSharp::RewardIconAnimationProfile
   intensity: 2.6
-  particleCount: 12
-  cyclesPerSecond: 1.25
+  particleCount: 15
+  cyclesPerSecond: 0.98
   particleSize: 1.15
-  travelDistance: 50
+  travelDistance: 27.1
   circuitCyclesPerSecond: 0.3
   circuitPixelSize: 3
   circuitTrailLength: 180

@@ -477,9 +477,8 @@ public partial class GameController
                         StopCoroutine(_playerDoubleStatsCR);
                         _playerDoubleStatsCR = null;
 
-                        // Force revert before re-applying
+                        // Refresh the attack boost without changing unit health.
                         _playerDoubleStatsAttackMult = 1f;
-                        if (gameBoard) gameBoard.MultiplyAllMonsterHpAndMax(0.5f);
                     }
 
                     _playerDoubleStatsCR = StartCoroutine(PlayerDoubleStatsCo(dur));
@@ -508,6 +507,7 @@ public partial class GameController
 
     IEnumerator ShakeNQuakeSpecialCo()
     {
+        int round = RoundActionToken;
         if (!gameBoard)
             yield break;
 
@@ -532,7 +532,7 @@ public partial class GameController
 
             yield return gameBoard.PlayEarthquakeRipple(gameBoard.width / 2);
 
-            if (!gameBoard)
+            if (!IsRoundActionTokenCurrent(round))
                 yield break;
 
             bool clearComplete = false;
@@ -546,7 +546,7 @@ public partial class GameController
                 clearComplete = true;
             }, overrideCascadeDelay: 0f);
 
-            while (!clearComplete)
+            while (!clearComplete && IsRoundActionTokenCurrent(round))
                 yield return null;
         }
         finally
@@ -558,6 +558,7 @@ public partial class GameController
 
     IEnumerator BombsAwaySpecialCo()
     {
+        int round = RoundActionToken;
         if (!gameBoard)
             yield break;
 
@@ -602,7 +603,7 @@ public partial class GameController
             const float warningToggleSeconds = 0.10f;
             float warningToggleTimer = 0f;
             bool warningVisible = true;
-            while (anyMoving)
+            while (anyMoving && IsRoundActionTokenCurrent(round))
             {
                 anyMoving = false;
                 float step = speed * Time.unscaledDeltaTime;
@@ -639,6 +640,7 @@ public partial class GameController
                 if (warningVisuals[i])
                     gameBoard.ReleaseTransientTileUI(warningVisuals[i]);
 
+            if (!IsRoundActionTokenCurrent(round)) yield break;
             if (AudioManager.I && bombData && bombData.specialSFX)
                 AudioManager.I.PlaySFX(bombData.specialSFX);
 
@@ -798,6 +800,7 @@ public partial class GameController
 
     IEnumerator ResolveBombsAwayDetonationsCo(TetrominoData bombData, List<Vector2Int> landingCells, List<Vector2Int> environmentTargets)
     {
+        int round = RoundActionToken;
         if (!gameBoard)
             yield break;
 
@@ -865,6 +868,7 @@ public partial class GameController
         }
         finally { foreach (var presentation in presentations) (presentation as System.IDisposable)?.Dispose(); }
 
+        if (!IsRoundActionTokenCurrent(round)) yield break;
         gameBoard.ApplySpecialToEnvironment(affectedEnvironment, SpecialType.Bomb);
 
         if (bombData)
@@ -877,6 +881,7 @@ public partial class GameController
                 gameBoard.ForceClearEnvironmentTarget(environmentTargets[i]);
 
         yield return gameBoard.SettleAfterSpecial(affectedEnvironment);
+        if (!IsRoundActionTokenCurrent(round)) yield break;
 
         bool clearComplete = false;
         gameBoard.ClearFullLinesAnimated((rowsAfter, removedB, dmgB, chargeB, rowDamageB, rowDomB) =>
@@ -886,7 +891,7 @@ public partial class GameController
             clearComplete = true;
         });
 
-        while (!clearComplete)
+        while (!clearComplete && IsRoundActionTokenCurrent(round))
             yield return null;
     }
 
@@ -936,22 +941,26 @@ public partial class GameController
         RefreshGravityTextColor();
     }
 
+    GrockAura grockAura;
+
     System.Collections.IEnumerator PlayerDoubleStatsCo(float seconds, bool restoring = false)
     {
         _savedDoubleStatsEndsAt = Time.time + seconds;
-        if (selectedCharacter && selectedCharacter.sfxDoubleStatsOn && AudioManager.I)
+        if (!restoring && selectedCharacter && selectedCharacter.sfxDoubleStatsOn && AudioManager.I)
             AudioManager.I.PlaySFX(selectedCharacter.sfxDoubleStatsOn);
-        
-        if (gameBoard && !restoring)
-            gameBoard.MultiplyAllMonsterHpAndMax(2f); // Double HP/MaxHP for all monsters currently on the board
 
-        _playerDoubleStatsAttackMult = 2f; // Double attack output
+        _playerDoubleStatsAttackMult = 1.5f; // +50% outgoing attack only.
+        if (!grockAura && gameBoard)
+        {
+            var canvas = gameBoard.GetComponentInParent<Canvas>(true);
+            if (canvas) grockAura = GrockAura.Create(canvas.rootCanvas);
+        }
+        if (grockAura) grockAura.Pulse();
 
         yield return new WaitForSeconds(seconds);
 
-        // Revert the HP changes by halving all current HP/MaxHP values
-        if (gameBoard) gameBoard.MultiplyAllMonsterHpAndMax(0.5f);
         _playerDoubleStatsAttackMult = 1f;
+        if (grockAura) grockAura.FadeOut();
 
         if (selectedCharacter && selectedCharacter.sfxDoubleStatsOff && AudioManager.I)
             AudioManager.I.PlaySFX(selectedCharacter.sfxDoubleStatsOff);

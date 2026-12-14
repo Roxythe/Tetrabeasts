@@ -177,6 +177,14 @@ public static class MonsterSkinStore
         return alt ? alt : GetPortrait(md, idx);
     }
 
+    public static Color GetSkinButtonColor(MonsterData md, int idx)
+    {
+        if (md && md.skinButtonColors != null && idx >= 0 && idx < md.skinButtonColors.Length
+            && md.skinButtonColors[idx].a > 0f)
+            return md.skinButtonColors[idx];
+        return new Color(.35f, .42f, .52f, 1f);
+    }
+
     public static Sprite GetAttackSprite(MonsterData md)
     {
         if (!md) return null;

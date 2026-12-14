@@ -752,7 +752,11 @@ public partial class GameController : MonoBehaviour
     public float CurrentMisfortune => misfortune + _starDifficultyModifiers.misfortuneAdd;
     // Board resolution blocks piece input/spawning, but must not freeze moving hazards.
     public bool IsRoundMotionSuspended => IsInitializing || marathonRewardActive || marathonTransitionActive || gameOver || levelWon || winQueued || isPaused || LoadingScreen.IsVisible || ConfirmationPopupUI.IsAnyShowing || tutorialSuspended || _roundTransitionActive || _specialAbilityCinematicActive || _levelStartBlocked || (levelModifierController && levelModifierController.IsSelectionRunning);
-    public bool IsGameplaySuspended => IsRoundMotionSuspended || _environmentRowClearResolving || (gameBoard && (gameBoard.IsEarthquakeAnimating || gameBoard.IsColumnSettling || gameBoard.IsSpecialAnimating));
+    public bool EnvironmentClearActive => _environmentRowClearResolving;
+    // Animation and tutorial pauses are still part of live combat.
+    internal bool CanSyncCloudSave => !IsInitializing &&
+        (gameOver || levelWon || marathonRewardActive || (isPaused && !_specialAbilityCinematicActive));
+    public bool IsGameplaySuspended => IsRoundMotionSuspended || (gameBoard && (gameBoard.IsEarthquakeAnimating || (gameBoard.IsColumnSettling && !EnvironmentClearActive) || gameBoard.IsSpecialAnimating));
     public bool IsRoundActive => !IsGameplaySuspended && !gameOver && !levelWon && !winQueued;
     public bool IsTutorialPieceInputBlocked => tutorialPieceInputBlocked;
     public bool IsTutorialHardDropInputGraceActive => Time.unscaledTime < _tutorialHardDropInputBlockedUntilRealtime;
@@ -1668,7 +1672,7 @@ public partial class GameController : MonoBehaviour
 
         DisablePauseMenuNavigation();
 
-        if (TetrabeastsControls.WasPressed(TetrabeastsControlAction.Special))
+        if (!EnvironmentClearActive && TetrabeastsControls.WasPressed(TetrabeastsControlAction.Special))
             ActivateSpecial();
 
         if (IsRoundActive && !IsTutorialPromptActive)
@@ -1700,7 +1704,7 @@ public partial class GameController : MonoBehaviour
         }
 
         // Boss abilities loop
-        if (IsRoundActive && gameBoard && _castleData != null && IsCastleBossForCurrentMode(_castleData))
+        if (IsRoundActive && !EnvironmentClearActive && gameBoard && _castleData != null && IsCastleBossForCurrentMode(_castleData))
         {
             if (!_specialSiphonActive)
             {
@@ -3398,6 +3402,7 @@ public partial class GameController : MonoBehaviour
                           Dictionary<int, MonsterData> rowDominantMonster, Dictionary<int,
                               List<int>> colsByRow)
     {
+        if (gameOver || levelWon || winQueued) return;
         if (rowsCleared > 0 && AudioManager.I) // Only play if at least one row was cleared
             AudioManager.I.PlayRandomLineClear();
 
@@ -3543,7 +3548,7 @@ public partial class GameController : MonoBehaviour
         if (!gameBoard || clearOriginColumnsByRow == null || clearOriginColumnsByRow.Count == 0)
             return false;
 
-        if (_environmentRowClearResolving || gameOver || levelWon || winQueued)
+        if (_environmentRowClearResolving || _rowClearComboResolutionActive || gameOver || levelWon || winQueued)
             return false;
 
         bool hasClearableFullRow = false;
@@ -3741,16 +3746,26 @@ public partial class GameController : MonoBehaviour
         }
     }
 
-    bool IsRoundActionTokenCurrent(int token)
+    internal int RoundActionToken => _roundLifecycleToken;
+
+    internal bool IsRoundActionTokenCurrent(int token)
     {
         return token == _roundLifecycleToken && !gameOver && !levelWon && !winQueued && gameBoard;
     }
 
     void CleanupRoundTransientGameplayObjects(bool preserveImpactVfx = false)
     {
+        if (!IsMarathon)
+        {
+            if (_playerDoubleStatsCR != null) StopCoroutine(_playerDoubleStatsCR);
+            _playerDoubleStatsCR = null;
+            _playerDoubleStatsAttackMult = 1f;
+            if (grockAura) grockAura.FadeOut();
+        }
         levelModifierController?.EndNewModifierEffects();
         boulders?.Clear();
         InvalidateRoundTransientActions();
+        _rowClearComboResolutionActive = false;
         ClearProjectileRootTransients(preserveImpactVfx);
         gameBoard?.ClearRoundTransientEffects();
 
@@ -6731,6 +6746,8 @@ public partial class GameController : MonoBehaviour
         if (!floatingDamageText)
             return;
 
+        var kind = PlayerMonsterAttackMult > 1f
+            ? FloatingDamageText.DamageKind.Critical : FloatingDamageText.DamageKind.Normal;
         if (impactRoot)
         {
             floatingDamageText.ShowAtLocalPosition(
@@ -6738,7 +6755,7 @@ public partial class GameController : MonoBehaviour
                 impactAnchoredPosition,
                 Vector2.zero,
                 amount,
-                FloatingDamageText.DamageKind.Normal,
+                kind,
                 killingBlow);
             return;
         }
@@ -6750,7 +6767,7 @@ public partial class GameController : MonoBehaviour
             target = enemyCastleUI.castleImage.rectTransform;
 
         if (target)
-            floatingDamageText.Show(target, amount, FloatingDamageText.DamageKind.Normal, killingBlow);
+            floatingDamageText.Show(target, amount, kind, killingBlow);
     }
 
     FloatingDamageText.DamageKind FloatingDamageKindForSource(Board.DamageSource src)

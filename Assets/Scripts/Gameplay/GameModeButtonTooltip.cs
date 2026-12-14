@@ -7,8 +7,21 @@ public sealed class GameModeButtonTooltip : MonoBehaviour, IPointerEnterHandler,
 {
     public GameModeSelectionUI menu;
     [TextArea] public string description;
-    public void OnPointerEnter(PointerEventData data) => menu.ShowTooltip(GetComponent<Button>(), description);
-    public void OnPointerExit(PointerEventData data) => menu.HideTooltip(GetComponent<Button>());
+    [SerializeField] Texture2D hoverTexture;
+    public void OnPointerEnter(PointerEventData data)
+    {
+        menu.ShowBackground(this, hoverTexture);
+        menu.ShowTooltip(GetComponent<Button>(), description);
+    }
+    public void OnPointerExit(PointerEventData data)
+    {
+        menu.HideBackground(this);
+        menu.HideTooltip(GetComponent<Button>());
+    }
+    void OnDisable()
+    {
+        if (menu) menu.HideBackground(this);
+    }
     public void OnSelect(BaseEventData data) => menu.ShowTooltip(GetComponent<Button>(), description);
     public void OnDeselect(BaseEventData data) => menu.HideTooltip(GetComponent<Button>());
 }
