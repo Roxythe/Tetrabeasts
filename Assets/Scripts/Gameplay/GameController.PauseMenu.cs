@@ -423,10 +423,11 @@ public partial class GameController
 
     void QuitGameNow()
     {
+        TetrabeastsControls.BeginShutdown();
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;
 #else
-    Application.Quit();
+        Application.Quit();
 #endif
     }
 

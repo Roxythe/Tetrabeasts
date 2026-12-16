@@ -11,13 +11,10 @@ public sealed class LightningStrikeOverlay : MonoBehaviour
     {
         public Image target;
         public Sprite[] frames;
-        public float framesPerSecond;
     }
 
     readonly List<Playback> playback = new List<Playback>();
-    const float FlashSeconds = .035f;
-    const float FadeEndSeconds = .16f;
-    float elapsed, duration;
+    float elapsed;
     Board owner;
     CanvasGroup opacity;
     bool reusable;
@@ -25,9 +22,8 @@ public sealed class LightningStrikeOverlay : MonoBehaviour
     internal static IEnumerator Prewarm(GameController game)
     {
         var board = game.gameBoard;
-        var canvas = board ? board.GetComponentInParent<Canvas>() : null;
         var assets = LightningStrikeAssets.Load();
-        if (!canvas || !assets || assets.lightningStrikes == null) yield break;
+        if (!board || !board.underlayRoot || !assets || assets.lightningStrikes == null) yield break;
         game.lightningOverlays = new LightningStrikeOverlay[assets.lightningStrikes.Length];
         for (int i = 0; i < assets.lightningStrikes.Length; i++)
         {
@@ -35,7 +31,7 @@ public sealed class LightningStrikeOverlay : MonoBehaviour
             if (!prefab) continue;
             try
             {
-                var strike = Create(board, canvas.rootCanvas, prefab, 0, game.pausePanel);
+                var strike = Create(board, prefab, 0);
                 strike.reusable = true;
                 strike.gameObject.SetActive(false);
                 game.lightningOverlays[i] = strike;
@@ -57,7 +53,7 @@ public sealed class LightningStrikeOverlay : MonoBehaviour
         try
         {
             var assets = LightningStrikeAssets.Load();
-            if (!board || !board.gridRoot || !assets || assets.lightningStrikes == null || assets.lightningStrikes.Length == 0) return;
+            if (!board || !board.gridRoot || !board.underlayRoot || !assets || assets.lightningStrikes == null || assets.lightningStrikes.Length == 0) return;
             int index = UnityEngine.Random.Range(0, assets.lightningStrikes.Length);
             var prefab = assets.lightningStrikes[index];
             if (!prefab) return;
@@ -68,9 +64,7 @@ public sealed class LightningStrikeOverlay : MonoBehaviour
             else
             {
                 // Allow an overlapping strike without resetting the previous animation.
-                var parent = board.GetComponentInParent<Canvas>();
-                if (!parent) return;
-                Create(board, parent.rootCanvas, prefab, column, game.pausePanel);
+                Create(board, prefab, column);
             }
             if (AudioManager.I && assets.lightningSounds != null && assets.lightningSounds.Length > 0)
                 AudioManager.I.PlaySFX(assets.lightningSounds[UnityEngine.Random.Range(0, assets.lightningSounds.Length)]);
@@ -81,20 +75,13 @@ public sealed class LightningStrikeOverlay : MonoBehaviour
         }
     }
 
-    static LightningStrikeOverlay Create(Board board, Canvas canvas, GameObject prefab, int column, GameObject pausePanel)
+    static LightningStrikeOverlay Create(Board board, GameObject prefab, int column)
     {
-        var instance = Instantiate(prefab, canvas.transform, false);
+        // The flash sits below the pieces. The travelling spark stays on the board overlay.
+        var instance = Instantiate(prefab, board.underlayRoot, false);
         instance.name = "Lightning special strike";
         try
         {
-            // Unity's missing-component objects need its bool check, not the CLR ?? operator.
-            var layer = instance.GetComponent<Canvas>();
-            if (!layer) layer = instance.AddComponent<Canvas>();
-            layer.overrideSorting = true;
-            layer.sortingLayerID = canvas.sortingLayerID;
-            layer.sortingOrder = short.MaxValue - 1;
-            EnsurePauseLayer(pausePanel, canvas);
-
             foreach (var graphic in instance.GetComponentsInChildren<Graphic>(true)) graphic.raycastTarget = false;
 
             var lifetime = instance.AddComponent<LightningStrikeOverlay>();
@@ -105,11 +92,9 @@ public sealed class LightningStrikeOverlay : MonoBehaviour
             {
                 if (!animator.runtimeAnimatorController) { animator.enabled = false; continue; }
                 animator.Rebind(); animator.Update(0);
-                var state = animator.GetCurrentAnimatorStateInfo(0);
                 var clips = animator.GetCurrentAnimatorClipInfo(0);
                 if (clips.Length == 0) { animator.enabled = false; continue; }
                 var clip = clips[0].clip;
-                float rate = Mathf.Max(.01f, Mathf.Abs(animator.speed * state.speed * state.speedMultiplier));
                 animator.enabled = false;
                 // All three strikes animate only Image.sprite. Cache the authored frames
                 // once so the animation system does no binding or sampling during combat.
@@ -121,10 +106,8 @@ public sealed class LightningStrikeOverlay : MonoBehaviour
                     clip.SampleAnimation(animator.gameObject, (i + .5f) / clip.frameRate);
                     frames[i] = image.sprite;
                 }
-                lifetime.playback.Add(new Playback { target = image, frames = frames, framesPerSecond = rate * clip.frameRate });
-                lifetime.duration = Mathf.Max(lifetime.duration, clip.length / rate);
+                lifetime.playback.Add(new Playback { target = image, frames = frames });
             }
-            lifetime.duration = Mathf.Clamp(lifetime.duration, .1f, FadeEndSeconds);
             lifetime.Begin(column);
             return lifetime;
         }
@@ -135,27 +118,15 @@ public sealed class LightningStrikeOverlay : MonoBehaviour
         }
     }
 
-    static void EnsurePauseLayer(GameObject panel, Canvas canvas)
-    {
-        if (!panel) return;
-        var layer = panel.GetComponent<Canvas>();
-        if (!layer) layer = panel.AddComponent<Canvas>();
-        layer.overrideSorting = true;
-        layer.sortingLayerID = canvas.sortingLayerID;
-        layer.sortingOrder = short.MaxValue;
-        if (!panel.GetComponent<GraphicRaycaster>()) panel.AddComponent<GraphicRaycaster>();
-        // Keep this for the scene's lifetime: ending one strike must not demote
-        // an open pause menu while another strike is still active.
-    }
-
     void Begin(int column)
     {
         elapsed = 0f;
         opacity.alpha = 1f;
         foreach (var item in playback) item.target.sprite = item.frames[0];
-        Vector3 world = transform.position;
-        world.x = owner.gridRoot.TransformPoint(owner.CellToAnchoredPos(new Vector2Int(column, 0))).x;
-        transform.position = world;
+        var cell = owner.gridRoot.TransformPoint(owner.CellToAnchoredPos(new Vector2Int(column, 0)));
+        var local = transform.localPosition;
+        local.x = transform.parent.InverseTransformPoint(cell).x;
+        transform.localPosition = local;
         gameObject.SetActive(true);
     }
 
@@ -165,7 +136,7 @@ public sealed class LightningStrikeOverlay : MonoBehaviour
     {
         if (!owner) { Remove(gameObject); return; }
         elapsed += Mathf.Max(0, delta);
-        if (!owner.isActiveAndEnabled || elapsed >= duration)
+        if (!owner.isActiveAndEnabled || elapsed >= Board.DeathAndBoltSeconds)
         {
             if (reusable) gameObject.SetActive(false);
             else Remove(gameObject);
@@ -173,10 +144,11 @@ public sealed class LightningStrikeOverlay : MonoBehaviour
         }
         if (delta <= 0f) return;
         // Leave the initial flash intact, then reveal the descending column spark.
-        opacity.alpha = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(FlashSeconds, duration, elapsed));
+        opacity.alpha = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(Board.BoltFlashSeconds, Board.DeathAndBoltSeconds, elapsed));
+        float progress = elapsed / Board.DeathAndBoltSeconds;
         foreach (var item in playback)
             if (item.target)
-                item.target.sprite = item.frames[Mathf.Min((int)(elapsed * item.framesPerSecond), item.frames.Length - 1)];
+                item.target.sprite = item.frames[Mathf.Min((int)(progress * item.frames.Length), item.frames.Length - 1)];
     }
 
     static void Remove(GameObject instance)

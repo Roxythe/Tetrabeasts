@@ -899,6 +899,7 @@ public class GameplayStatsPanelUI : MonoBehaviour
         scroll.verticalScrollbar = scrollbar;
         scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHideAndExpandViewport;
         scroll.verticalScrollbarSpacing = -3f;
+        if (Application.isPlaying) MenuScrollbar.Apply(scroll);
 
         return scroll;
     }
@@ -1364,6 +1365,7 @@ public class GameplayStatsPanelUI : MonoBehaviour
 
         scroll.content = content;
         scroll.horizontal = false;
+        if (Application.isPlaying) MenuScrollbar.Apply(scroll);
         scroll.vertical = true;
         scroll.movementType = ScrollRect.MovementType.Clamped;
         if (scroll.scrollSensitivity <= 10f)

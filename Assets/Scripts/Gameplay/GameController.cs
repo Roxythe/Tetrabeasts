@@ -1825,10 +1825,7 @@ public partial class GameController : MonoBehaviour
         if (!(device is Gamepad))
             return;
 
-        if (change != InputDeviceChange.Disconnected && change != InputDeviceChange.Removed &&
-            TetrabeastsControls.TrySetActiveInputProfileFromDevice(device))
-            RefreshGameplayControlTexts();
-
+        // TetrabeastsControls tracks input. A gamepad reset isn't a button press.
         if (change == InputDeviceChange.Disconnected || change == InputDeviceChange.Removed)
             PauseForControllerDisconnect();
     }

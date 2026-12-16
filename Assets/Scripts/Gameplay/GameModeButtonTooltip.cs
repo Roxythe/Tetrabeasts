@@ -8,13 +8,31 @@ public sealed class GameModeButtonTooltip : MonoBehaviour, IPointerEnterHandler,
     public GameModeSelectionUI menu;
     [TextArea] public string description;
     [SerializeField] Texture2D hoverTexture;
+    const float IdleAlpha = .45f;
+    Graphic background;
+
+    void OnEnable()
+    {
+        background = GetComponent<Button>().targetGraphic;
+        SetBackgroundAlpha(IdleAlpha);
+    }
+
+    void SetBackgroundAlpha(float alpha)
+    {
+        var tint = background.color;
+        tint.a = alpha;
+        background.color = tint;
+    }
+
     public void OnPointerEnter(PointerEventData data)
     {
+        SetBackgroundAlpha(1f);
         menu.ShowBackground(this, hoverTexture);
         menu.ShowTooltip(GetComponent<Button>(), description);
     }
     public void OnPointerExit(PointerEventData data)
     {
+        SetBackgroundAlpha(IdleAlpha);
         menu.HideBackground(this);
         menu.HideTooltip(GetComponent<Button>());
     }

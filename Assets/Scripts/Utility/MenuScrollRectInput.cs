@@ -46,6 +46,7 @@ public class MenuScrollRectInput : MonoBehaviour
     {
         targetScrollRect = scrollRect ? scrollRect : GetComponent<ScrollRect>();
         focusRoot = root;
+        if (Application.isPlaying && targetScrollRect) MenuScrollbar.Apply(targetScrollRect);
     }
 
     public void SetAutoCenterSelectedItem(bool enabled)

@@ -209,8 +209,8 @@ public static class GameModeFollowupAuthoring
         dropdownRoot.transform.SetParent(root.transform, false);
         var rect = (RectTransform)dropdownRoot.transform;
         rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 1f);
-        rect.sizeDelta = new Vector2(local ? 210 : 180, 42);
-        rect.anchoredPosition = new Vector2(local ? 430 : 115, local ? -100 : -39);
+        rect.sizeDelta = new Vector2(180, local ? 46 : 42);
+        rect.anchoredPosition = new Vector2(local ? 0 : 115, local ? -181 : -39);
         var dropdown = dropdownRoot.GetComponent<TMP_Dropdown>();
         dropdown.options = new System.Collections.Generic.List<TMP_Dropdown.OptionData> {
             new("Standard"), new("Chaos"), new("Marathon") };

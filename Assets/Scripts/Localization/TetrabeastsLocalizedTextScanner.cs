@@ -144,6 +144,11 @@ public sealed class TetrabeastsLocalizedTextScanner : MonoBehaviour
         if (!text)
             return;
 
+        // ShowMode localizes these labels on hover. Binding the prefab's sample
+        // text would restore "Chaos" when the tooltip and its shadow are enabled.
+        if (text.GetComponentInParent<GameModeTooltip>(true))
+            return;
+
         if (text.GetComponent<TetrabeastsLocalizedText>() || text.GetComponent<TetrabeastsLocalizedRawText>())
             return;
 

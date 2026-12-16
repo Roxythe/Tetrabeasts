@@ -9,6 +9,12 @@ public sealed class LevelModifierDetails : MonoBehaviour
     [SerializeField] TMP_Text titleShadow;
     [SerializeField] TMP_Text description;
     [SerializeField] Image icon;
+    [SerializeField] Texture2D iconBackdrop;
+    [SerializeField] Texture2D sceneBackdrops;
+    [SerializeField] Texture2D rationsPantry;
+
+    public void StyleIcon(Image target, LevelModifierKind kind) =>
+        ModifierIconFrame.Attach(target, kind, iconBackdrop, sceneBackdrops, rationsPantry);
 
     public void ShowModifier(LevelModifierSO modifier)
     {
@@ -18,6 +24,6 @@ public sealed class LevelModifierDetails : MonoBehaviour
         LevelModifierSelectionUI.SetDynamicText(titleShadow, nameText, true);
         LevelModifierSelectionUI.SetDynamicText(description, TetrabeastsLocalization.LocalizeText(modifier.description), true);
         icon.sprite = modifier.icon;
-        ModifierIconFrame.Attach(icon);
+        StyleIcon(icon, modifier.kind);
     }
 }

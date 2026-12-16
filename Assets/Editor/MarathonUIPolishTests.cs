@@ -84,6 +84,13 @@ public class MarathonUIPolishTests
         rewards.gameObject.SetActive(false);
 
         var menu = Object.Instantiate(config.modeMenuPrefab, canvas.transform);
+        TetrabeastsLocalizedTextScanner.ScanNow();
+        void CheckModeTitle(Button button)
+        {
+            var expected = button.GetComponentInChildren<TMPro.TMP_Text>().text;
+            Assert.AreEqual(expected, menu.tooltipTitle.text);
+            Assert.AreEqual(expected, menu.tooltipTitle.GetComponent<TMPLabelShadow>().shadow.text);
+        }
         var overlay = menu.transform.Find("Panel/Mode Hover Background").GetComponent<RawImage>();
         Assert.AreEqual(0, overlay.transform.GetSiblingIndex());
         Assert.AreEqual(215, ((Color32)overlay.color).a);
@@ -95,12 +102,14 @@ public class MarathonUIPolishTests
         void Enter(Button button) => ExecuteEvents.Execute(button.gameObject, pointer, ExecuteEvents.pointerEnterHandler);
         void Exit(Button button) => ExecuteEvents.Execute(button.gameObject, pointer, ExecuteEvents.pointerExitHandler);
         Enter(menu.standardButton);
+        CheckModeTitle(menu.standardButton);
         Advance(.075f);
         Assert.AreEqual("StandardMode", overlay.texture.name);
         Assert.AreEqual(.5f, overlay.canvasRenderer.GetAlpha(), .01f);
         Advance(.1f);
         Exit(menu.standardButton);
         Enter(menu.chaosButton);
+        CheckModeTitle(menu.chaosButton);
         Advance(.075f);
         var chaos = overlay.transform.parent.GetChild(1).GetComponent<RawImage>();
         Assert.AreEqual("ChaosMode", chaos.texture.name);
@@ -108,7 +117,17 @@ public class MarathonUIPolishTests
         float back = overlay.color.a * overlay.canvasRenderer.GetAlpha();
         Assert.AreEqual(215f / 255f, front + back * (1f - front), .01f);
         Exit(menu.chaosButton);
+        // Reproduce a stretched tooltip inheriting the full prefab width as an extra delta.
+        menu.tooltip.anchorMin = Vector2.zero;
+        menu.tooltip.anchorMax = Vector2.right;
+        menu.tooltip.sizeDelta = new Vector2(664, 200);
         Enter(menu.marathonButton);
+        CheckModeTitle(menu.marathonButton);
+        Assert.AreEqual(664f, menu.tooltip.rect.width, .01f);
+        var body = menu.tooltipDescription;
+        Assert.AreEqual(628f, body.rectTransform.rect.width, .01f);
+        Assert.GreaterOrEqual(body.rectTransform.rect.height,
+            body.GetPreferredValues(body.text, body.rectTransform.rect.width, Mathf.Infinity).y);
         Advance(.05f);
         var marathon = overlay.transform.parent.GetChild(2).GetComponent<RawImage>();
         Assert.AreEqual("MarathonMode", marathon.texture.name);
@@ -131,8 +150,13 @@ public class MarathonUIPolishTests
         Assert.IsTrue(menu.tooltip.gameObject.activeSelf);
         Assert.IsTrue(menu.tooltipLockNote.gameObject.activeSelf);
         Assert.AreEqual("Reach the final level in Standard to unlock this game mode.", menu.tooltipLockNote.text);
-        var rect = (RectTransform)menu.chaosButton.transform;
-        Assert.Greater(menu.tooltip.position.x, rect.TransformPoint(new Vector3(rect.rect.xMax, 0)).x);
+        var panel = (RectTransform)menu.tooltip.parent;
+        Assert.AreEqual(panel.rect.width - 36f, menu.tooltip.rect.width, .01f);
+        var button = (RectTransform)menu.chaosButton.transform;
+        float buttonTop = button.anchoredPosition.y + button.rect.yMax;
+        Assert.AreEqual(16f, menu.tooltip.anchoredPosition.y + menu.tooltip.rect.yMin - buttonTop, .01f);
+        Assert.AreEqual(.65f, menu.tooltip.GetComponent<Image>().color.a, .01f);
+        Assert.IsNotNull(menu.tooltip.GetComponent<TooltipBorder>());
         ExecuteEvents.Execute(menu.chaosButton.gameObject, pointer, ExecuteEvents.pointerClickHandler);
         Assert.IsTrue(menu.gameObject.activeSelf, "Locked mode must not close or select.");
         ExecuteEvents.Execute(menu.chaosButton.gameObject, pointer, ExecuteEvents.pointerExitHandler);
@@ -152,6 +176,49 @@ public class MarathonUIPolishTests
         Assert.AreEqual(CursorLockMode.None, Cursor.lockState, "Deferred gameplay cursor callbacks cannot lock an open reward panel.");
         rewardFlag.SetValue(gc, false);
         Assert.IsFalse((bool)Call(gc, "ShouldUseUICursorModeForCurrentState"));
+    }
+
+    [TestCase("Assets/Prefabs/Panels/HighScore_Panel.prefab")]
+    [TestCase("Assets/Resources/Prefabs/Panels/SteamLeaderboard_Panel.prefab")]
+    public void LeaderboardModeTemplatesKeepCheckmarksClearOfLabels(string path)
+    {
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        var menu = Object.Instantiate(prefab.GetComponentInChildren<TMPro.TMP_Dropdown>(true));
+        temporary.Add(menu.gameObject);
+        bool mainMenu = prefab.GetComponent<SteamLeaderboardUI>() != null;
+        LeaderboardDropdownArt.Apply(menu, mainMenu);
+        if (mainMenu) Assert.AreEqual(Color.white, menu.captionText.color);
+        Assert.IsNotNull(menu.captionText.GetComponent<TMPLabelShadow>());
+        var item = menu.template.GetComponentInChildren<Toggle>(true);
+        var check = item.graphic.rectTransform;
+        Assert.Less(check.anchoredPosition.x + check.rect.xMax, menu.itemText.rectTransform.offsetMin.x);
+        Assert.AreEqual(3, menu.options.Count);
+        Assert.GreaterOrEqual(menu.template.rect.height, ((RectTransform)item.transform).rect.height * menu.options.Count);
+        using var mesh = new VertexHelper();
+        item.gameObject.SetActive(true);
+        menu.template.gameObject.SetActive(true);
+        item.graphic.GetComponent<LeaderboardDropdownArt>().ModifyMesh(mesh);
+        Assert.Greater(mesh.currentVertCount, 4);
+
+        // Simulate TMP's active rows between clicking an option and closing the list.
+        menu.template.gameObject.SetActive(false);
+        menu.SetValueWithoutNotify(0);
+        var rows = new Toggle[menu.options.Count];
+        for (int i = 0; i < rows.Length; i++)
+        {
+            rows[i] = Object.Instantiate(item, menu.transform);
+            rows[i].SetIsOnWithoutNotify(i == 0);
+        }
+        int changes = 0;
+        menu.onValueChanged.AddListener(_ => changes++);
+        foreach (int next in new[] { 2, 1, 0 })
+        {
+            rows[next].isOn = true;
+            menu.value = next;
+            for (int i = 0; i < rows.Length; i++)
+                Assert.AreEqual(i == next, rows[i].isOn, "Only the new selection should be checked during fade-out.");
+        }
+        Assert.AreEqual(3, changes);
     }
 
     [Test]

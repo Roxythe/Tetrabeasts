@@ -44,9 +44,6 @@ public static class LightningSpecialValidation
             SceneManager.MoveGameObjectToScene(canvas.gameObject, scene);
             ((RectTransform)canvas.transform).sizeDelta = new Vector2(1920, 1080);
             var board = CreateBoard(canvas);
-            var pause = new GameObject("Pause menu", typeof(RectTransform));
-            pause.transform.SetParent(canvas.transform, false);
-            pause.SetActive(false);
             var create = typeof(LightningStrikeOverlay).GetMethod("Create", BindingFlags.Static | BindingFlags.NonPublic);
             var assets = LightningStrikeAssets.Load();
             Check(assets && assets.lightningStrikes.Length == 3, "All three authored strikes must be available.");
@@ -54,21 +51,22 @@ public static class LightningSpecialValidation
             {
                 Check(!prefab.GetComponent<Canvas>(), "Fixture must exercise a prefab without a Canvas, as in the reported error.");
                 var authored = (RectTransform)prefab.transform;
-                var strike = (LightningStrikeOverlay)create.Invoke(null, new object[] { board, canvas, prefab, 3, pause });
+                var strike = (LightningStrikeOverlay)create.Invoke(null, new object[] { board, prefab, 3 });
                 var rect = (RectTransform)strike.transform;
-                Check(strike.GetComponent<Canvas>() && strike.GetComponent<Canvas>().overrideSorting, "Strike needs a valid override Canvas.");
+                Check(rect.parent == board.underlayRoot && !strike.GetComponent<Canvas>() &&
+                    board.underlayRoot.GetSiblingIndex() < board.gridRoot.GetSiblingIndex() &&
+                    board.gridRoot.GetSiblingIndex() < board.overlayRoot.GetSiblingIndex(),
+                    "Strike must render below the grid and the travelling spark above it.");
                 Check(Mathf.Abs(rect.position.x - board.gridRoot.TransformPoint(board.CellToAnchoredPos(new Vector2Int(3, 0))).x) < .01f,
                     "Strike must align to the activated column.");
                 Check(rect.sizeDelta == authored.sizeDelta && rect.localScale == authored.localScale && Mathf.Abs(rect.anchoredPosition.y - authored.anchoredPosition.y) < .01f,
                     "Authored size, scale and vertical placement must be preserved.");
-                Check(pause.GetComponent<Canvas>().sortingOrder > strike.GetComponent<Canvas>().sortingOrder && pause.GetComponent<GraphicRaycaster>(),
-                    "Pause menu must render above the strike and remain interactive.");
                 Check(strike.GetComponentsInChildren<Graphic>(true).All(g => !g.raycastTarget), "Strike must not consume UI input.");
                 Check(((IList)Get(strike, "playback")).Count == 1 && strike.GetComponentsInChildren<Animator>().All(a => !a.enabled),
                     "Only one authored clip should play, without a separately looping Animator.");
-                float duration = (float)Get(strike, "duration");
+                const float duration = .75f;
                 var fade = strike.GetComponent<CanvasGroup>();
-                Check(fade && fade.alpha == 1f && duration <= .16f, "The strike should flash at full brightness and clear quickly.");
+                Check(fade && fade.alpha == 1f, "The strike should flash at full brightness.");
                 var firstSprite = strike.GetComponent<Image>().sprite;
                 Call(strike, "Advance", duration * .5f);
                 Check(fade.alpha > 0 && fade.alpha < 1, "The moving spark should become visible through the fading strike.");
@@ -77,10 +75,10 @@ public static class LightningSpecialValidation
                 for (int i = 0; i < 10; i++) Call(strike, "Advance", 0f);
                 Check(strike && strike.GetComponent<Image>().sprite == middleSprite && Mathf.Approximately((float)Get(strike, "elapsed"), duration * .5f),
                     "Pausing must freeze playback and lifetime together.");
-                var other = (LightningStrikeOverlay)create.Invoke(null, new object[] { board, canvas, prefab, 4, pause });
+                var other = (LightningStrikeOverlay)create.Invoke(null, new object[] { board, prefab, 4 });
                 Call(strike, "Advance", duration);
-                Check(!strike && other && pause.GetComponent<Canvas>().sortingOrder > other.GetComponent<Canvas>().sortingOrder,
-                    "One completed strike must disappear without lowering the pause menu above another strike.");
+                Check(!strike && other && other.transform.parent == board.underlayRoot,
+                    "Completing one strike must leave overlapping strikes behind the grid.");
                 Set(other, "reusable", true);
                 Call(other, "Advance", duration + .1f);
                 Check(!other.gameObject.activeSelf, "Prepared strikes should return to the pool.");
@@ -88,7 +86,7 @@ public static class LightningSpecialValidation
                 Check(other.gameObject.activeSelf && other.GetComponent<CanvasGroup>().alpha == 1 && other.GetComponent<Image>().sprite == firstSprite,
                     "Reused strikes must restart at full brightness on their first frame.");
                 Object.DestroyImmediate(other.gameObject);
-                var cancelled = (LightningStrikeOverlay)create.Invoke(null, new object[] { board, canvas, prefab, 3, pause });
+                var cancelled = (LightningStrikeOverlay)create.Invoke(null, new object[] { board, prefab, 3 });
                 board.enabled = false; Call(cancelled, "Advance", 0f); board.enabled = true;
                 Check(!cancelled, "Leaving the board must clean up an unfinished strike.");
             }
@@ -120,11 +118,15 @@ public static class LightningSpecialValidation
                 var affected = new List<Vector2Int>(targets) { trap };
                 cascade = (IEnumerator)Call(board, "AnimateSpecialDestruction", SpecialType.Bolt, new Vector2Int(3, 10), targets, affected, new Func<float>(() => .05f));
                 for (int i = 0; i < 3; i++) Check(cascade.MoveNext(), "Lightning must animate before resolution.");
+                Check(placed[targets[0]].GetComponent<CanvasGroup>().alpha == 1, "The initial flash must precede destruction.");
+                for (int i = 0; i < 3; i++) Check(cascade.MoveNext(), "The current must travel down the column.");
                 Check(board.GetComponentInChildren<LightningColumnSpark>() && board.IsSpecialAnimating,
                     "Both new and restored boards must show the travelling column border.");
                 Check(placed[targets[0]].GetComponent<CanvasGroup>().alpha == 0 && placed[targets[2]].GetComponent<CanvasGroup>().alpha == 1,
                     "Top targets must disintegrate before bottom targets.");
-                for (int i = 0; cascade.MoveNext(); i++) Check(i < 16, "The faster column cascade must finish in under one second.");
+                int steps = 6;
+                while (cascade.MoveNext()) Check(++steps <= 16, "The cascade must finish with the strike.");
+                Check(steps >= 15, "Lightning should last as long as Death.");
                 ((IDisposable)cascade).Dispose(); cascade = null;
                 // Runtime trap cleanup uses deferred Destroy; preview objects are editor-owned.
                 var spike = board.transform.Find("UnderlayRoot/Spike_3_0");
@@ -138,7 +140,7 @@ public static class LightningSpecialValidation
             }
 
             Directory.CreateDirectory("Logs");
-            File.WriteAllText("Logs/LightningSpecial-validation.txt", "PASS: all 3 real prefabs; missing Canvas; authored placement; frame playback; pause/resume; single-cycle cleanup; overlapping strikes below pause; owner cleanup; new/restored board border cascade, tile/trap removal and adjacent-column preservation.\n");
+            File.WriteAllText("Logs/LightningSpecial-validation.txt", "PASS: all 3 real prefabs; grid layering; authored placement; frame playback; pause/resume; single-cycle cleanup; overlapping strikes; owner cleanup; new/restored board border cascade, tile/trap removal and adjacent-column preservation.\n");
             Debug.Log("Lightning special validation passed.");
         }
         finally

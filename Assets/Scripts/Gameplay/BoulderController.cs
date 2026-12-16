@@ -11,6 +11,7 @@ public sealed partial class BoulderController : MonoBehaviour
     [Range(0f, 1f)] public float impactVolume = 1f;
     public const int Capacity = 4;
     const int BossVolleySize = 3;
+    const int MaxDamagingBounces = 7;
     public const float FlatHitDamage = 8f;
     public const float MinHitFraction = .15f;
     public const float MaxHitFraction = .20f;
@@ -142,7 +143,7 @@ public sealed partial class BoulderController : MonoBehaviour
     {
         if (rocks.Count >= Capacity) return;
         var rock = new Rock { position = new Vector2(x, board.height + Radius),
-            velocity = new Vector2(Random.Range(-2f, 2f), -1f), bounces = Random.Range(4, 8) };
+            velocity = new Vector2(Random.Range(-2f, 2f), -1f), bounces = MaxDamagingBounces - Random.Range(0, 3) };
         rock.image = CreateImage("Boulder", board.GetCellSize() * (Radius * 2f));
         rock.image.sprite = boulderSprite;
         rock.image.preserveAspect = true;
@@ -245,7 +246,7 @@ public sealed partial class BoulderController : MonoBehaviour
 
         nextImpactTime = now + Mathf.Lerp(.16f, .26f, density);
         float strength = Mathf.Lerp(.45f, 1f, Mathf.InverseLerp(.9f, 7f, speed));
-        return (impactVolume * strength * Mathf.Lerp(1f, .65f, density),
+        return (impactVolume * strength * Mathf.Lerp(1.1f, .65f, density),
                 Mathf.Lerp(.55f, .20f, density));
     }
 

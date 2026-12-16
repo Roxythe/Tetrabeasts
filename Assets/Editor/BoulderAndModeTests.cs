@@ -34,7 +34,7 @@ public class BoulderAndModeTests
             Call(boulders, "QueueImpact", 8f);
             Assert.AreEqual(8f, Get(boulders, "strongestImpact"));
             var single = Mix(0, 1);
-            Assert.AreEqual(1f, single.gain, .001f);
+            Assert.AreEqual(1.1f, single.gain, .001f);
             Assert.AreEqual(0f, Mix(.05f, 4).gain);
             var burst = Mix(.2f, 3);
             Assert.AreEqual(.65f, burst.gain, .001f);
@@ -158,7 +158,7 @@ public class BoulderAndModeTests
         boulders.Clear();
         for (int i = 0; i < 5; i++) Call(boulders, "Spawn", 1f + i * 1.5f);
         Assert.AreEqual(4, boulders.ActiveCount);
-        foreach (var spawned in rocks) Assert.That((int)Get(spawned, "bounces"), Is.InRange(4, 7));
+        foreach (var spawned in rocks) Assert.That((int)Get(spawned, "bounces"), Is.InRange(5, 7));
         var modifier = ScriptableObject.CreateInstance<LevelModifierSO>(); temporary.Add(modifier); modifier.kind = LevelModifierKind.BouldersAway;
         Set(modifiers, "<ActiveModifier>k__BackingField", modifier);
         Set(boulders, "countdown", 2f); Call(boulders, "Update"); Assert.AreEqual(2f, Get(boulders, "countdown"));

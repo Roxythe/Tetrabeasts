@@ -14025,6 +14025,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1013725498}
+  - component: {fileID: 1013725499}
   m_Layer: 5
   m_Name: Medival_BoardBorder
   m_TagString: Untagged
@@ -14053,6 +14054,18 @@ RectTransform:
   m_AnchoredPosition: {x: -2.109497, y: -15.5199585}
   m_SizeDelta: {x: 1468.0024, y: 852.64}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1013725499
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1013725497}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76b53085e4a2420c8ed0e14821b6d1ae, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::BoardBorderReplay
 --- !u!1 &1014451839
 GameObject:
   m_ObjectHideFlags: 0

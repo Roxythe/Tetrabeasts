@@ -17,6 +17,103 @@ public class RewardAndModifierPresentationTests
     static T Asset<T>(string path) where T : Object => AssetDatabase.LoadAssetAtPath<T>("Assets/" + path);
     static LevelModifierSO Mod(string name) => Asset<LevelModifierSO>("ScriptableObjects/LevelModifier/" + name + ".asset");
 
+    [TestCase("Achievement_Panel", 1)]
+    [TestCase("Codex_Panel", 3)]
+    [TestCase("Volume_Panel", 1)]
+    public void MenuScrollbarsHaveOnePairOfArrowsPerList(string panel, int count)
+    {
+        var root = Object.Instantiate(Asset<GameObject>($"Prefabs/Panels/{panel}.prefab"));
+        try
+        {
+            foreach (var view in root.GetComponentsInChildren<ScrollRect>(true))
+            {
+                MenuScrollbar.Apply(view);
+                MenuScrollbar.Apply(view);
+                if (!view.verticalScrollbar || view.GetComponentInParent<TMP_Dropdown>(true)) continue;
+                var bar = view.verticalScrollbar;
+                Assert.AreEqual(2, bar.GetComponentsInChildren<MenuScrollArrow>(true).Length);
+                Assert.AreNotSame(bar.transform, bar.handleRect.parent);
+                Assert.AreEqual(FilterMode.Point, bar.GetComponent<Image>().sprite.texture.filterMode);
+                Assert.AreEqual(Image.Type.Sliced, bar.handleRect.GetComponent<Image>().type);
+            }
+            Assert.AreEqual(2 * count, root.GetComponentsInChildren<MenuScrollArrow>(true).Length);
+        }
+        finally { Object.DestroyImmediate(root); }
+    }
+
+    [TestCase("LevelModifier_Panel")]
+    [TestCase("RunModsUI_Panel")]
+    public void ModifierArtUsesOneSquareFrameAndBackdrop(string panel)
+    {
+        var root = Object.Instantiate(Asset<GameObject>($"Prefabs/Panels/{panel}.prefab"));
+        try
+        {
+            var view = root.GetComponentInChildren<LevelModifierDetails>(true);
+            var icon = view.transform.Find("LevelModIcon_Image").GetComponent<Image>();
+            var cells = new HashSet<(Texture, Rect)>();
+            var scenes = Asset<Texture2D>("Sprites/LevelModifier/ModifierSceneBackdrops.png");
+            var original = Asset<Texture2D>("Sprites/LevelModifier/ModifierBackdrops.png");
+            var pantry = Asset<Texture2D>("Sprites/LevelModifier/RationsPantry.png");
+            var order = new[] {
+                LevelModifierKind.ComboGated, LevelModifierKind.SoulLink, LevelModifierKind.PiercingShot,
+                LevelModifierKind.AutoShift, LevelModifierKind.VolcanicEruption, LevelModifierKind.StormyWeather
+            };
+            foreach (string guid in AssetDatabase.FindAssets("t:LevelModifierSO", new[] { "Assets/ScriptableObjects/LevelModifier" }))
+            {
+                var modifier = AssetDatabase.LoadAssetAtPath<LevelModifierSO>(AssetDatabase.GUIDToAssetPath(guid));
+                icon.sprite = modifier.icon;
+                view.StyleIcon(icon, modifier.kind);
+                var frame = icon.GetComponentInChildren<ModifierIconFrame>(true);
+                var bg = (RectTransform)icon.transform.parent.GetChild(icon.transform.GetSiblingIndex() - 1);
+                var backdrop = bg.GetComponent<RawImage>();
+                Assert.IsTrue(frame.enabled && backdrop.enabled && backdrop.texture);
+                Assert.AreEqual(FilterMode.Point, backdrop.texture.filterMode);
+                int slot = System.Array.IndexOf(order, modifier.kind);
+                var expected = modifier.kind == LevelModifierKind.LowRations ? pantry : slot >= 0 ? scenes : original;
+                Assert.AreSame(expected, backdrop.texture, modifier.name);
+                if (modifier.kind == LevelModifierKind.LowRations)
+                    Assert.AreEqual(new Rect(0, 0, 1, 1), backdrop.uvRect);
+                if (slot >= 0)
+                {
+                    Assert.AreEqual((slot % 3 + .5f) / 3f, backdrop.uvRect.center.x, .001f, modifier.name);
+                    Assert.AreEqual(1f - (slot / 3 + .5f) / 2f, backdrop.uvRect.center.y, .001f, modifier.name);
+                }
+                Assert.IsTrue(cells.Add((backdrop.texture, backdrop.uvRect)), modifier.name);
+                Assert.IsTrue(backdrop.uvRect.xMin >= 0 && backdrop.uvRect.yMin >= 0 &&
+                    backdrop.uvRect.xMax <= 1 && backdrop.uvRect.yMax <= 1, modifier.name);
+                Assert.IsTrue(icon.preserveAspect);
+                Assert.AreEqual(new Vector2(450, 450), frame.rectTransform.rect.size);
+                Assert.AreEqual(frame.rectTransform.rect.size, bg.rect.size);
+                Assert.AreEqual(1, icon.GetComponentsInChildren<ModifierIconFrame>(true).Length);
+            }
+            Assert.AreEqual(30, cells.Count);
+        }
+        finally { Object.DestroyImmediate(root); }
+    }
+
+    [Test]
+    public void ShutdownIgnoresControllerProfileChanges()
+    {
+        const BindingFlags flags = BindingFlags.Static | BindingFlags.NonPublic;
+        var controls = typeof(TetrabeastsControls);
+        var shutdown = controls.GetField("shuttingDown", flags);
+        var profile = controls.GetField("lastInputProfile", flags);
+        var previous = profile.GetValue(null);
+        var wasQuitting = shutdown.GetValue(null);
+        try
+        {
+            profile.SetValue(null, TetrabeastsControlProfile.KeyboardMouse);
+            controls.GetMethod("BeginShutdown", flags).Invoke(null, null);
+            controls.GetMethod("SetLastInputProfile", flags).Invoke(null, new object[] { TetrabeastsControlProfile.XboxController });
+            Assert.AreEqual(TetrabeastsControlProfile.KeyboardMouse, TetrabeastsControls.GetPlatformDefaultProfile());
+        }
+        finally
+        {
+            shutdown.SetValue(null, wasQuitting);
+            profile.SetValue(null, previous);
+        }
+    }
+
     [TestCase("Buff", "Buff_RestoreReserveUnitsUp_4")]
     [TestCase("Debuff", "Debuff_EnmProjDmgMult_0")]
     public void RewardBoundBeforeAwakeHasOpaqueSelection(string kind, string asset)
@@ -202,6 +299,7 @@ public class RewardAndModifierPresentationTests
         Assert.AreEqual(newest.icon, selectedView.transform.Find("LevelModIcon_Image").GetComponent<Image>().sprite);
         var frames = selectedView.transform.Find("LevelModIcon_Image").GetComponentsInChildren<ModifierIconFrame>(true);
         Assert.AreEqual(1, frames.Length, "Changing the modifier must reuse the icon frame.");
+        Assert.IsNotNull(frames[0].GetComponent<CanvasRenderer>());
         Assert.IsFalse(frames[0].raycastTarget);
         Assert.AreEqual(newest, Call(selection,"ResolveInfoModifier",newest));
         Assert.IsTrue((bool)Call(controller, "HasAcceptedChaosKind", older));

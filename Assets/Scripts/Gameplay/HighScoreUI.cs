@@ -36,6 +36,7 @@ public class HighScoreUI : MonoBehaviour
     void Awake()
     {
         if (!panel) panel = gameObject;
+        LeaderboardDropdownArt.Apply(modeDropdown);
         if (submitButton) submitButton.onClick.AddListener(Submit);
         if (modeDropdown) modeDropdown.onValueChanged.AddListener(value =>
         {

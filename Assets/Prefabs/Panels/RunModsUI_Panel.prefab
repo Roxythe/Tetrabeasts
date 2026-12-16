@@ -1396,6 +1396,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26d579266873449b87094e299216aa41, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LevelModifierDetails
+  iconBackdrop: {fileID: 2800000, guid: 5afe79c9b6a14ad6bd0372cfe0697333, type: 3}
+  sceneBackdrops: {fileID: 2800000, guid: 490ea5cd73fd4c19a6cda11d7771e0e1, type: 3}
+  rationsPantry: {fileID: 2800000, guid: 19ad26ba4d98454ab51b9e752ec9ed16, type: 3}
   title: {fileID: 8148851145173193143}
   titleShadow: {fileID: 7505668766104288465}
   description: {fileID: 8806310444003285603}

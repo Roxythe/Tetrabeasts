@@ -84,10 +84,12 @@ public static class GameModeUIPolish
         if (ui.lockDescription) ui.lockDescription.gameObject.SetActive(false);
         var panel = ui.standardButton.transform.parent;
         Remove(panel, "Mode Tooltip");
-        ui.tooltip = Rect("Mode Tooltip", panel, Vector2.zero, new Vector2(310, 340));
-        ui.tooltip.pivot = new Vector2(0, 0.5f);
-        var background = ui.tooltip.gameObject.AddComponent<Image>(); background.color = new Color(0.04f, 0.04f, 0.065f, 0.98f); background.raycastTarget = false;
-        var border = ui.tooltip.gameObject.AddComponent<Outline>(); border.effectColor = new Color(0.55f, 0.44f, 0.25f); border.effectDistance = new Vector2(2, -2);
+        ui.tooltip = Rect("Mode Tooltip", panel, Vector2.zero, new Vector2(664, 340));
+        ui.tooltip.anchorMin = ui.tooltip.anchorMax = new Vector2(.5f, 0f);
+        ui.tooltip.pivot = new Vector2(.5f, 0f);
+        ui.tooltip.anchoredPosition = new Vector2(0, 105);
+        var background = ui.tooltip.gameObject.AddComponent<Image>(); background.color = new Color(0.04f, 0.04f, 0.065f, 0.65f); background.raycastTarget = false;
+        ui.tooltip.gameObject.AddComponent<TooltipBorder>();
         ui.tooltipTitle = Label(ui.tooltip, "Mode Name", "Chaos", new Vector2(0, 137), new Vector2(276, 44), 31);
         ui.tooltipTitle.color = Green;
         ui.tooltipDescription = Label(ui.tooltip, "Description", descriptions[1], new Vector2(0, 12), new Vector2(274, 190), 25);

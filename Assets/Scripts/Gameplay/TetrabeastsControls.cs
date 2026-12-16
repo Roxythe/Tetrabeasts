@@ -119,6 +119,7 @@ public static class TetrabeastsControls
     static readonly HashSet<string> MissingLegacyAxes = new();
 #endif
     static bool hasLastInputProfile;
+    static bool shuttingDown;
     static TetrabeastsControlProfile lastInputProfile = TetrabeastsControlProfile.KeyboardMouse;
 #if ENABLE_INPUT_SYSTEM
     static bool inputSystemDeviceHooked;
@@ -129,6 +130,15 @@ public static class TetrabeastsControls
     public static event Action<TetrabeastsControlProfile> ProfileChanged;
     public static event Action<TetrabeastsControlProfile> BindingsChanged;
     public static event Action<TetrabeastsControlProfile> PlatformDefaultProfileChanged;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetShutdownState() => shuttingDown = false;
+
+    internal static void BeginShutdown()
+    {
+        // Device reset and disconnect events can arrive before the last rendered frame.
+        shuttingDown = true;
+    }
 
 #if ENABLE_INPUT_SYSTEM
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -196,20 +206,12 @@ public static class TetrabeastsControls
 
     public static void RefreshActiveInputProfile()
     {
+        if (shuttingDown) return;
         if (TryDetectActiveInputProfile(out var profile))
             SetLastInputProfile(profile);
     }
 
 #if ENABLE_INPUT_SYSTEM
-    public static bool TrySetActiveInputProfileFromDevice(InputDevice device)
-    {
-        if (!(device is Gamepad gamepad) || !IsUsableGamepad(gamepad))
-            return false;
-
-        SetLastInputGamepadAndProfile(gamepad);
-        return true;
-    }
-
     public static bool TryGetActiveGamepad(out Gamepad gamepad)
     {
         if (TryGetUsedGamepadThisFrame(out var usedGamepad))
@@ -544,6 +546,7 @@ public static class TetrabeastsControls
 
     public static TetrabeastsControlProfile GetPlatformDefaultProfile()
     {
+        if (shuttingDown) return lastInputProfile;
         RefreshActiveInputProfile();
 
         if (SteamInputService.TryGetDetectedControlProfile(out var steamProfile) &&
@@ -612,6 +615,7 @@ public static class TetrabeastsControls
 
     static void SetLastInputProfile(TetrabeastsControlProfile profile)
     {
+        if (shuttingDown) return;
         if (profile == TetrabeastsControlProfile.PlatformDefault)
             profile = GetHardwarePlatformDefaultProfile();
 
@@ -644,7 +648,7 @@ public static class TetrabeastsControls
 
     static void HandleInputSystemDeviceChange(InputDevice device, InputDeviceChange change)
     {
-        if (!(device is Gamepad gamepad))
+        if (shuttingDown || !(device is Gamepad gamepad))
             return;
 
         switch (change)

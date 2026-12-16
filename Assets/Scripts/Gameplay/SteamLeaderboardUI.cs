@@ -61,6 +61,7 @@ public class SteamLeaderboardUI : MonoBehaviour
     {
         ResolveMissingReferences();
         HookButtons();
+        LeaderboardDropdownArt.Apply(modeDropdown, mainMenu: true);
         if (modeDropdown) modeDropdown.onValueChanged.AddListener(SelectMode);
         SetActiveTab(_activeTab);
         RefreshStaticLabels();

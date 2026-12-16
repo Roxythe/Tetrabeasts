@@ -681,7 +681,6 @@ public class LevelModifierSelectionUI : MonoBehaviour
             }
 
             icon.sprite = spriteToUse;
-            ModifierIconFrame.Attach(icon);
             previousSprite = spriteToUse;
 
             var rt = icon.rectTransform;
@@ -692,6 +691,11 @@ public class LevelModifierSelectionUI : MonoBehaviour
             rt.localRotation = Quaternion.identity;
             rt.sizeDelta = iconSize;
             rt.anchoredPosition = new Vector2(0f, startY - i * iconSpacing);
+            if (detailsView && spriteToUse)
+            {
+                reelKinds.TryGetValue(spriteToUse, out var kind);
+                detailsView.StyleIcon(icon, kind);
+            }
 
             column.icons.Add(icon);
         }
@@ -701,18 +705,26 @@ public class LevelModifierSelectionUI : MonoBehaviour
         column.targetY = startY;
     }
 
+    // The reels shuffle sprites independently of the modifier list, including on rerolls.
+    readonly Dictionary<Sprite, LevelModifierKind> reelKinds = new();
+
     List<Sprite> BuildSpritePool(IReadOnlyList<LevelModifierSO> pool, LevelModifierSO chosen)
     {
+        reelKinds.Clear();
         var sprites = new List<Sprite>();
         if (pool != null)
         {
             for (int i = 0; i < pool.Count; i++)
             {
                 if (pool[i] && pool[i].icon)
+                {
+                    reelKinds[pool[i].icon] = pool[i].kind;
                     sprites.Add(pool[i].icon);
+                }
             }
         }
 
+        if (chosen.icon) reelKinds[chosen.icon] = chosen.kind;
         if (sprites.Count == 0 && chosen.icon)
             sprites.Add(chosen.icon);
 
@@ -857,7 +869,6 @@ public class LevelModifierSelectionUI : MonoBehaviour
         if (updateIcon && modifierInfoIcon)
         {
             modifierInfoIcon.sprite = modifier.icon;
-            ModifierIconFrame.Attach(modifierInfoIcon);
         }
 
         if (forceMeshUpdate)
@@ -981,7 +992,7 @@ public class LevelModifierSelectionUI : MonoBehaviour
         if (modifierInfoIcon)
         {
             modifierInfoIcon.sprite = null;
-            ModifierIconFrame.Attach(modifierInfoIcon);
+            if (detailsView) detailsView.StyleIcon(modifierInfoIcon, LevelModifierKind.None);
         }
     }
 

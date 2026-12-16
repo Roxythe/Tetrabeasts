@@ -115,7 +115,11 @@ public class TitleMenuUI : MonoBehaviour
 
 
     public bool IsInitializing { get; private set; }
-    void Awake() { IsInitializing = true; }
+    void Awake()
+    {
+        IsInitializing = true;
+        if (modeSelection) modeSelection.gameObject.SetActive(false);
+    }
 
     System.Collections.IEnumerator Start()
     {
@@ -246,16 +250,16 @@ public class TitleMenuUI : MonoBehaviour
     }
 
     // --- Button hooks ---
-    GameModeSelectionUI modeSelection;
+    [SerializeField] GameModeSelectionUI modeSelection;
     public void OnStartGame()
     {
         if (IsMenuClickOnCooldown()) return;
 
         var assets = GameModeAssets.Load();
-        if (!assets || !assets.modeMenuPrefab) { Debug.LogError("Game mode menu prefab is missing."); return; }
+        if (!assets) { Debug.LogError("Game mode assets are missing."); return; }
         if (!modeSelection)
             EnsureModeSelectionInstance();
-        if (!modeSelection) return;
+        if (!modeSelection) { Debug.LogError("Game mode menu is missing."); return; }
         modeSelection.Show(assets.standardLevelCount, mode =>
         {
             GameModeStore.Current = mode;

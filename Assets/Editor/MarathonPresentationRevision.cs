@@ -28,7 +28,7 @@ public static class MarathonPresentationRevision
         try
         {
             var view = tooltip.GetComponent<GameModeTooltip>();
-            view.fixedWidth = 350; view.ShowMode(RunGameMode.Standard, "Standard", false);
+            view.ShowMode(RunGameMode.Standard, "Standard", false);
             PrefabUtility.SaveAsPrefabAsset(tooltip, path);
         }
         finally { PrefabUtility.UnloadPrefabContents(tooltip); }
@@ -60,10 +60,10 @@ public static class MarathonPresentationRevision
             {
                 tip.ShowMode(mode,mode.ToString(),false);
                 var rect = (RectTransform)tip.transform; rect.anchoredPosition = Vector2.zero;
-                Check(rect.rect.width == 350, "All tooltips must have the same locked width.");
+                Check(rect.rect.width == 664, "Fitting text must preserve the authored tooltip width.");
                 if (mode == RunGameMode.Standard) standardHeight = rect.rect.height;
                 if (mode == RunGameMode.Marathon) Check(rect.rect.height > standardHeight, "Longer mode text must grow the panel vertically.");
-                Check(Mathf.Abs(-tip.description.rectTransform.anchoredPosition.y + tip.description.rectTransform.rect.height + tip.padding - rect.rect.height) < .1f, "Bottom text padding must equal top padding.");
+                Check(Mathf.Abs(-tip.description.rectTransform.anchoredPosition.y + tip.description.rectTransform.rect.height - tip.title.rectTransform.anchoredPosition.y - rect.rect.height) < .1f, "Bottom text padding must equal top padding.");
                 Capture("ModeTooltip-"+mode);
             }
             Object.DestroyImmediate(tip.gameObject);

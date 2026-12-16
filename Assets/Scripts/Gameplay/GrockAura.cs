@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
+[RequireComponent(typeof(CanvasRenderer))]
 public sealed class GrockAura : MaskableGraphic
 {
     float strength, phase;
@@ -9,6 +10,7 @@ public sealed class GrockAura : MaskableGraphic
     public static GrockAura Create(Canvas canvas)
     {
         var aura = new GameObject("Grock attack aura", typeof(RectTransform), typeof(GrockAura)).GetComponent<GrockAura>();
+        aura.gameObject.layer = canvas.gameObject.layer;
         aura.raycastTarget = false;
         var rt = aura.rectTransform;
         rt.SetParent(canvas.transform, false);

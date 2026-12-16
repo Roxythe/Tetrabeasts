@@ -9,7 +9,6 @@ public sealed class GameModeTooltip : MonoBehaviour
     public TMP_Text description;
     public TMP_Text lockNote;
     public GameModeDescriptions descriptions;
-    [Min(200f)] public float fixedWidth = 350f;
     [Min(0f)] public float padding = 18f;
     [Min(0f)] public float textGap = 12f;
     [TextArea] public string lockedMessage = "Reach the final level in Standard to unlock this game mode.";
@@ -30,24 +29,25 @@ public sealed class GameModeTooltip : MonoBehaviour
     public void FitText()
     {
         var panel = (RectTransform)transform;
-        panel.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, fixedWidth);
-        float y = padding;
+        float textWidth = Mathf.Max(1f, panel.rect.width - padding * 2);
+        float verticalPadding = padding + 6f;
+        float y = verticalPadding;
         void Place(TMP_Text text)
         {
             if (!text) return;
             if (text.enableAutoSizing) text.fontSize = text.fontSizeMax;
             text.enableAutoSizing = false;
-            float height = text.GetPreferredValues(text.text, fixedWidth - padding * 2, Mathf.Infinity).y;
+            float height = Mathf.Ceil(text.GetPreferredValues(text.text, textWidth, Mathf.Infinity).y);
             var rect = text.rectTransform;
             rect.anchorMin = rect.anchorMax = new Vector2(.5f, 1);
             rect.pivot = new Vector2(.5f, 1);
-            rect.sizeDelta = new Vector2(fixedWidth - padding * 2, height);
+            rect.sizeDelta = new Vector2(textWidth, height);
             rect.anchoredPosition = new Vector2(0, -y);
             y += height + textGap;
         }
         Place(title); Place(description);
         if (lockNote && lockNote.gameObject.activeSelf) Place(lockNote);
-        panel.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, y - textGap + padding);
+        panel.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, y - textGap + verticalPadding);
         var shadow = title ? title.GetComponent<TMPLabelShadow>() : null;
         if (shadow && shadow.shadow)
         {

@@ -5,6 +5,10 @@ using UnityEngine.UI;
 
 public partial class Board
 {
+    internal const float DeathAndBoltSeconds = .75f;
+    internal const float BoltFlashSeconds = .1f;
+    const float BoltFadeSeconds = .12f;
+    const float BoltTravelSeconds = DeathAndBoltSeconds - BoltFlashSeconds - BoltFadeSeconds;
     public bool IsSpecialAnimating { get; private set; }
     int specialPresentationGeneration;
     sealed class SpecialTarget
@@ -76,37 +80,34 @@ public partial class Board
             }
         if (targets.Count == 0 && kind != SpecialType.Bolt) yield break;
         LightningColumnSpark columnSpark = null;
-        float sparkSeconds = 0;
         if (kind == SpecialType.Bolt && epicenter.y > 0)
         {
             // The special occupies the impact cell; only the cells below it are struck.
             var contact = new Vector2Int(Mathf.Clamp(epicenter.x, 0, width - 1), Mathf.Clamp(epicenter.y - 1, 0, height - 1));
             Vector2 bottom = CellToAnchoredPos(new Vector2Int(contact.x, 0)) - Vector2.up * GetCellSize().y * .5f;
             columnSpark = LightningColumnSpark.Create(overlayRoot ? overlayRoot : gridRoot, CellToAnchoredPos(contact) + Vector2.up * GetCellSize().y * .5f, bottom, GetCellSize());
-            sparkSeconds = Mathf.Clamp((contact.y + 2) * .035f, .16f, .6f);
         }
         var debris = PixelDebrisVfx.Create(canvas);
         float size = GetCellSize().x * Mathf.Abs(gridRoot.lossyScale.x) / Mathf.Max(.0001f, Mathf.Abs(canvas.transform.lossyScale.x));
         // Debris continues fading independently; spawning need not wait for its full lifetime.
-        float duration = kind == SpecialType.Bomb ? .23f : kind == SpecialType.Death ? .75f : .12f;
-        float lastDelay = 0;
+        float duration = kind == SpecialType.Bomb ? .23f : DeathAndBoltSeconds;
         if (columnSpark)
         {
             float halfCell = GetCellSize().y * .5f;
             foreach (var target in targets)
             {
-                target.delay = columnSpark.ProgressPastCell(CellToAnchoredPos(target.cell).y - halfCell) * sparkSeconds;
-                lastDelay = Mathf.Max(lastDelay, target.delay);
+                target.delay = BoltFlashSeconds + columnSpark.ProgressPastCell(CellToAnchoredPos(target.cell).y - halfCell) * BoltTravelSeconds;
             }
         }
         IsSpecialAnimating = true;
         bool completed = false;
         try
         {
-            for (float t = 0; t < Mathf.Max(duration + lastDelay, sparkSeconds + .18f); t += deltaTime())
+            for (float t = 0; t < duration; t += deltaTime())
             {
                 if (generation != specialPresentationGeneration) yield break;
-                if (columnSpark) columnSpark.SetProgress(t / sparkSeconds, 1f - Mathf.Clamp01((t - sparkSeconds) / .18f));
+                if (columnSpark)
+                    columnSpark.SetProgress((t - BoltFlashSeconds) / BoltTravelSeconds, Mathf.Clamp01((duration - t) / BoltFadeSeconds));
                 foreach (var target in targets)
                 {
                     if (!target.rect) continue;

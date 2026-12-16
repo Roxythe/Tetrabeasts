@@ -8,6 +8,7 @@ using UnityEngine.EventSystems;
 public sealed class GameModeSelectionUI : MonoBehaviour
 {
     public Button standardButton, chaosButton, marathonButton, closeButton;
+    [SerializeField] TMP_Text modeTitle;
     [SerializeField] RawImage hoverBackground;
     [SerializeField, Min(.01f)] float hoverFadeSeconds = .15f;
     sealed class BackgroundLayer
@@ -24,13 +25,11 @@ public sealed class GameModeSelectionUI : MonoBehaviour
     public TMP_Text tooltipTitle, tooltipDescription, tooltipLockNote;
     public GameModeDescriptions descriptions;
     public GameModeTooltip tooltipView;
-    public float tooltipGap = 18f;
     Button tooltipOwner;
     Action<RunGameMode> selected;
     void Awake()
     {
-        // This panel is instantiated after the scene's localization scan. Bind its
-        // authored labels now so the title and mode buttons also follow language changes.
+        // Bind any labels that the scene's localization scan hasn't handled yet.
         foreach (var label in GetComponentsInChildren<TMP_Text>(true))
             if ((!tooltip || !label.transform.IsChildOf(tooltip)) &&
                 label != tooltipTitle && label != tooltipDescription && label != tooltipLockNote &&
@@ -38,6 +37,7 @@ public sealed class GameModeSelectionUI : MonoBehaviour
                 !label.GetComponent<TetrabeastsLocalizedText>() &&
                 TetrabeastsLocalization.HasRuntimeTranslation(label.text))
                 label.gameObject.AddComponent<TetrabeastsLocalizedRawText>().Configure(label, label.text);
+        TMPLabelShadow.EnsurePreview(modeTitle);
         standardButton.onClick.AddListener(() => Pick(RunGameMode.Standard));
         chaosButton.onClick.AddListener(() => Pick(RunGameMode.Chaos));
         marathonButton.onClick.AddListener(() => Pick(RunGameMode.Marathon));
@@ -67,6 +67,9 @@ public sealed class GameModeSelectionUI : MonoBehaviour
     {
         if (!tooltip) return;
         tooltipOwner = button;
+        // Resolve the actual panel width before TMP measures the wrapped description.
+        var panel = (RectTransform)tooltip.parent;
+        tooltip.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, Mathf.Max(1f, panel.rect.width - 36f));
         if (tooltipView)
             tooltipView.ShowMode(button == marathonButton ? RunGameMode.Marathon : button == chaosButton ? RunGameMode.Chaos : RunGameMode.Standard,
                 button.GetComponentInChildren<TMP_Text>().text, !button.interactable);
@@ -77,9 +80,6 @@ public sealed class GameModeSelectionUI : MonoBehaviour
             tooltipLockNote.text = TetrabeastsLocalization.LocalizeText("Reach the final level in Standard to unlock this game mode.");
             tooltipLockNote.gameObject.SetActive(!button.interactable);
         }
-        var rect = (RectTransform)button.transform;
-        // Place relative to the button, independent of canvas scale and menu transitions.
-        tooltip.position = rect.TransformPoint(new Vector3(rect.rect.xMax + tooltipGap, rect.rect.center.y));
         tooltip.gameObject.SetActive(true);
         tooltipTitle.GetComponent<TMPLabelShadow>()?.Sync();
         tooltip.SetAsLastSibling();

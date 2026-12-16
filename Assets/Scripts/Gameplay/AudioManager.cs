@@ -92,7 +92,6 @@ public partial class AudioManager : MonoBehaviour
     readonly AudioSource[] fadingSfxSources = new AudioSource[FadingSfxVoiceCount];
     readonly float[] fadingSfxStarted = new float[FadingSfxVoiceCount];
     readonly float[] fadingSfxDuration = new float[FadingSfxVoiceCount];
-    readonly float[] fadingSfxGain = new float[FadingSfxVoiceCount];
     AudioSource uiSfxSrc;
     AudioSource uiLoopSfxSrc;
     AudioSource specialAbilityOneShotSrc;
@@ -827,13 +826,12 @@ public partial class AudioManager : MonoBehaviour
         {
             var source = fadingSfxSources[i];
             if (!source || source.isPlaying) continue;
-            source.clip = clip;
             source.pitch = 1f + Random.Range(-.025f, .025f);
-            fadingSfxGain[i] = Mathf.Clamp01(volume);
             fadingSfxDuration[i] = Mathf.Max(.01f, Mathf.Min(duration, clip.length / source.pitch));
             fadingSfxStarted[i] = Time.unscaledTime;
-            source.volume = masterVolume * sfxVolume * fadingSfxGain[i];
-            source.Play();
+            source.volume = masterVolume * sfxVolume;
+            // One-shot gain can exceed unity while the source handles settings and fades.
+            source.PlayOneShot(clip, Mathf.Clamp(volume, 0f, 1.1f));
             return;
         }
         // Dense collisions share a capped mix instead of creating more voices or
@@ -849,8 +847,8 @@ public partial class AudioManager : MonoBehaviour
             float t = (Time.unscaledTime - fadingSfxStarted[i]) / fadingSfxDuration[i];
             // Preserve the initial crack, then smoothly remove the longer rubble tail.
             float envelope = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.08f, 1f, t));
-            source.volume = masterVolume * sfxVolume * fadingSfxGain[i] * envelope;
-            if (t >= 1f) { source.Stop(); source.clip = null; }
+            source.volume = masterVolume * sfxVolume * envelope;
+            if (t >= 1f) source.Stop();
         }
     }
 
