@@ -3080,7 +3080,7 @@ MonoBehaviour:
   - {fileID: 6866927184777695161}
   - {fileID: 6654460522437283874}
   previewBuffColor: {r: 0.15641688, g: 0.4393744, b: 0.8962264, a: 1}
-  previewDebuffColor: {r: 0.8679245, g: 0, b: 0, a: 1}
+  previewDebuffColor: {r: 1, g: 0.34, b: 0.32, a: 1}
   compareAllToggle: {fileID: 6364235836762355195}
   content: {fileID: 193251171686918918}
   contentSize: {x: 1120, y: 900}

@@ -64,7 +64,7 @@ public static class LightningSpecialValidation
                 Check(strike.GetComponentsInChildren<Graphic>(true).All(g => !g.raycastTarget), "Strike must not consume UI input.");
                 Check(((IList)Get(strike, "playback")).Count == 1 && strike.GetComponentsInChildren<Animator>().All(a => !a.enabled),
                     "Only one authored clip should play, without a separately looping Animator.");
-                const float duration = .75f;
+                const float duration = 1.02f;
                 var fade = strike.GetComponent<CanvasGroup>();
                 Check(fade && fade.alpha == 1f, "The strike should flash at full brightness.");
                 var firstSprite = strike.GetComponent<Image>().sprite;
@@ -125,8 +125,8 @@ public static class LightningSpecialValidation
                 Check(placed[targets[0]].GetComponent<CanvasGroup>().alpha == 0 && placed[targets[2]].GetComponent<CanvasGroup>().alpha == 1,
                     "Top targets must disintegrate before bottom targets.");
                 int steps = 6;
-                while (cascade.MoveNext()) Check(++steps <= 16, "The cascade must finish with the strike.");
-                Check(steps >= 15, "Lightning should last as long as Death.");
+                while (cascade.MoveNext()) Check(++steps <= 21, "The cascade must finish with the strike.");
+                Check(steps == 21, "The flash, travelling spark and fade should take 1.02 seconds.");
                 ((IDisposable)cascade).Dispose(); cascade = null;
                 // Runtime trap cleanup uses deferred Destroy; preview objects are editor-owned.
                 var spike = board.transform.Find("UnderlayRoot/Spike_3_0");

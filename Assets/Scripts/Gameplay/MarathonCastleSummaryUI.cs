@@ -14,12 +14,16 @@ public sealed class MarathonCastleSummaryUI : MonoBehaviour
     readonly List<TMP_Text> labels = new List<TMP_Text>();
     readonly List<TMP_Text> levelUps = new List<TMP_Text>();
     readonly List<int> celebratedLevels = new List<int>();
+    readonly List<Image> portraits = new List<Image>();
     IReadOnlyList<RewardLine> shownLines;
     float presentationElapsed, rollSeconds;
     bool presenting;
+    bool paused;
+    float alphaBeforePause;
     public sealed class RewardLine
     {
         public string text, unitName;
+        public Sprite portrait;
         public Color roleColor;
         public float beforeXp, afterXp;
         public bool IsXp => !string.IsNullOrEmpty(unitName);
@@ -62,10 +66,12 @@ public sealed class MarathonCastleSummaryUI : MonoBehaviour
 
     public IEnumerator Show(int completedLevel, IReadOnlyList<RewardLine> lines)
     {
+        paused = false;
         foreach (Transform child in panel) Destroy(child.gameObject);
         rows.Clear();
         labels.Clear(); levelUps.Clear();
         celebratedLevels.Clear();
+        portraits.Clear();
         shownLines = lines; presentationElapsed = 0; rollSeconds = 3.2f;
         group.alpha = 1;
         gameObject.SetActive(true);
@@ -82,6 +88,7 @@ public sealed class MarathonCastleSummaryUI : MonoBehaviour
             row.alpha = 0;
             rows.Add(row);
             labels.Add(text);
+            portraits.Add(null);
             TMP_Text badge = null;
             if (lines[i].IsXp)
             {
@@ -104,6 +111,23 @@ public sealed class MarathonCastleSummaryUI : MonoBehaviour
             if (!lines[i].IsXp) continue;
             // Fit once using the widest expected counter; changing digits must not resize the text.
             var label = labels[i];
+            if (lines[i].portrait)
+            {
+                var portrait = new GameObject("Unit portrait", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+                portrait.transform.SetParent(rows[i].transform, false);
+                portrait.sprite = lines[i].portrait;
+                portrait.preserveAspect = true;
+                portrait.raycastTarget = false;
+                var rt = portrait.rectTransform;
+                float size = Mathf.Min(78f, ((RectTransform)rows[i].transform).rect.height * .84f);
+                rt.anchorMin = rt.anchorMax = new Vector2(0, .5f);
+                rt.sizeDelta = Vector2.one * size;
+                rt.anchoredPosition = Vector2.right * (size * .5f);
+                var shadow = label.GetComponent<TMPLabelShadow>().shadow;
+                label.rectTransform.offsetMin += Vector2.right * (size + 16);
+                shadow.rectTransform.offsetMin += Vector2.right * (size + 16);
+                portraits[i] = portrait;
+            }
             label.text = lines[i].Format((lines[i].Level(lines[i].afterXp) - 1) * 100f + 99.9f, true);
             label.ForceMeshUpdate();
             float fittedSize = label.fontSize;
@@ -111,13 +135,24 @@ public sealed class MarathonCastleSummaryUI : MonoBehaviour
         }
         presenting = true;
         AdvancePresentation(0);
-        while (presentationElapsed < .4f + rollSeconds + 1.8f) yield return null;
+        while (paused || presentationElapsed < .4f + rollSeconds + 1.8f) yield return null;
+    }
+
+    public void SetPaused(bool value)
+    {
+        if (!gameObject.activeSelf || paused == value) return;
+        paused = value;
+        if (paused) alphaBeforePause = group.alpha;
+        group.alpha = paused ? 0 : alphaBeforePause;
+        foreach (var effect in GetComponentsInChildren<SquadLevelUpFireworks>())
+            effect.SetPaused(value);
     }
 
     void Update() { if (presenting) AdvancePresentation(Time.unscaledDeltaTime); }
     void OnDisable() { presenting = false; }
     void AdvancePresentation(float delta)
     {
+        if (paused) return;
         presentationElapsed += delta;
         float progress = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((presentationElapsed - .4f) / rollSeconds));
         for (int i = 0; i < rows.Count; i++)
@@ -128,6 +163,11 @@ public sealed class MarathonCastleSummaryUI : MonoBehaviour
             {
                 float total = Mathf.Lerp(line.beforeXp, line.afterXp, progress);
                 bool leveled = line.Level(total) > line.Level(line.beforeXp);
+                if (leveled && celebratedLevels[i] == line.Level(line.beforeXp) && portraits[i])
+                {
+                    var fireworks = SquadLevelUpFireworks.Create(portraits[i]);
+                    if (fireworks) fireworks.Begin();
+                }
                 while (celebratedLevels[i] < line.Level(total))
                 {
                     celebratedLevels[i]++;
@@ -191,10 +231,12 @@ public sealed class MarathonCastleSummaryUI : MonoBehaviour
 
     public IEnumerator FadeOut(float duration)
     {
-        for (float t = 0; t < duration; t += Time.unscaledDeltaTime)
+        for (float t = 0; t < duration;)
         {
+            if (paused) { yield return null; continue; }
             group.alpha = 1f - Mathf.SmoothStep(0, 1, t / duration);
             yield return null;
+            if (!paused) t += Time.unscaledDeltaTime;
         }
         group.alpha = 0;
         gameObject.SetActive(false);

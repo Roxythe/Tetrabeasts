@@ -10,14 +10,27 @@ public sealed class MarathonCurtainTransition : MonoBehaviour
     AnimationClip opening;
     AudioSource pulley;
     bool pulleyStarted;
-    public bool AnimationPaused { get; set; }
+    bool animationPaused;
+    public bool AnimationPaused
+    {
+        get => animationPaused;
+        set
+        {
+            animationPaused = value;
+            // The curtain sorts above the pause menu. Keep its sampled frame for resume.
+            var group = GetComponent<CanvasGroup>();
+            group.alpha = value ? 0 : 1;
+            group.blocksRaycasts = !value;
+            if (value && pulley) pulley.Pause();
+        }
+    }
     public bool IsMoving { get; private set; }
     public bool IsClosed { get; private set; }
     public bool VisualsReady { get; private set; }
 
     public static MarathonCurtainTransition Create(Canvas parent, GameObject prefab, AnimationClip clip)
     {
-        var root = new GameObject("Marathon level curtain", typeof(RectTransform), typeof(Canvas), typeof(GraphicRaycaster));
+        var root = new GameObject("Marathon level curtain", typeof(RectTransform), typeof(Canvas), typeof(CanvasGroup), typeof(GraphicRaycaster));
         root.transform.SetParent(parent.transform, false);
         var rect = (RectTransform)root.transform;
         rect.anchorMin = Vector2.zero; rect.anchorMax = Vector2.one;
@@ -78,7 +91,6 @@ public sealed class MarathonCurtainTransition : MonoBehaviour
             {
                 if (AnimationPaused)
                 {
-                    if (pulley) pulley.Pause();
                     yield return null;
                     continue;
                 }
@@ -91,7 +103,7 @@ public sealed class MarathonCurtainTransition : MonoBehaviour
                 float t = Mathf.Clamp01(elapsed / opening.length);
                 opening.SampleAnimation(artwork, Mathf.Lerp(reverse ? end : 0f, reverse ? 0f : end, t));
                 yield return null;
-                elapsed += Time.unscaledDeltaTime;
+                if (!AnimationPaused) elapsed += Time.unscaledDeltaTime;
             }
             opening.SampleAnimation(artwork, reverse ? 0f : end);
         }

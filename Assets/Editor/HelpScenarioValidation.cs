@@ -64,6 +64,7 @@ public static class HelpScenarioValidation
             {
                 var stack=new Stack<IEnumerator>(); stack.Push(view.BeginPreview(topic.demonstration,font,.05f));
                 int frames=0;
+                int contactFrames=0;
                 var seenSprites=new HashSet<Sprite>();
                 bool sawEmptySiphon=false,sawInterruptedSiphon=false;
                 while(stack.Count>0)
@@ -77,12 +78,24 @@ public static class HelpScenarioValidation
                     foreach(var animator in view.GetComponentsInChildren<Animator>())if(animator.enabled)animator.Update(.05f);
                     Check(view.GetComponentsInChildren<CanvasGroup>().Where(g=>g.name=="800 x 600 demonstration").All(g=>g.alpha==1),"The help scene must stay opaque.");
                     if(frames==1) ValidateFormation(view,topic.demonstration);
+                    if(topic.demonstration==HelpDemoKind.LightningBolt)
+                    {
+                        var bolt=view.GetComponentsInChildren<Image>().FirstOrDefault(i=>i.name=="MonsterPortrait" && i.sprite==art.bolt.specialSprite);
+                        if(bolt && bolt.transform.parent is RectTransform tile && tile.GetComponent<CanvasGroup>().alpha>0)
+                        {
+                            Vector2 below=tile.anchoredPosition-Vector2.up*tile.rect.height;
+                            if(view.GetComponentsInChildren<RectTransform>().Any(r=>r.name=="Example tile" && r.anchoredPosition==below))
+                                contactFrames++;
+                        }
+                    }
                     foreach(var picture in view.GetComponentsInChildren<Image>())if(picture.sprite)seenSprites.Add(picture.sprite);
                     var action=view.GetComponentsInChildren<TMP_Text>().FirstOrDefault(t=>t.name=="Action");
                     if(action){string message=action.text.Replace('\n',' ');sawEmptySiphon|=message.Contains("Gauge empty");sawInterruptedSiphon|=message.Contains("siphon interrupted");}
                     if(frames==35 || frames==50 || frames==65 || frames==95 || frames==135 || frames==185) Capture(camera,texture,$"Logs/HelpScenarios/{topic.demonstration}-{frames}.png");
                 }
                 Check(frames>0,"Empty scenario: "+topic.name);
+                if(topic.demonstration==HelpDemoKind.LightningBolt)
+                    Check(contactFrames>=6,"Lightning must visibly land directly above the top unit before striking.");
                 Check(view.GetComponentsInChildren<Graphic>(true).All(g=>!g.raycastTarget),"Help art must not intercept menu controls.");
                 if(topic.demonstration==HelpDemoKind.Stone)Check(seenSprites.Contains(art.stoneDamaged)&&seenSprites.Contains(art.stoneCritical),"Stone did not show both damage states.");
                 if(topic.demonstration==HelpDemoKind.Spike)Check(seenSprites.Contains(art.spikeLow)&&seenSprites.Contains(art.spikeHigh),"Spike trap did not alternate frames.");
@@ -170,6 +183,7 @@ public static class HelpScenarioValidation
             var selected=instance.GetComponentsInChildren<HelpTopicButtonUI>(true).First(b=>b.Topic==noImage);
             var other=instance.GetComponentsInChildren<HelpTopicButtonUI>(true).First(b=>b.Topic==withImage);
             Check(selected.button.colors.normalColor!=other.button.colors.normalColor,"Selected topic lacks a persistent color.");
+            Check(selected.button.colors.normalColor==(Color)new Color32(169,107,255,255),"Selected topic should match the Codex button.");
             Check(instance.GetComponentsInChildren<Button>(true).All(b=>b.GetComponent<UIButtonSFX>() && b.GetComponent<UIButtonSFX>().hoverClip && b.GetComponent<UIButtonSFX>().clickClip),"A help button is missing hover/click audio.");
             menu.ShowTopic(withImage);Canvas.ForceUpdateCanvases();
             Check(Mathf.Approximately(background.rect.width,wide),"Image description background did not restore its width.");

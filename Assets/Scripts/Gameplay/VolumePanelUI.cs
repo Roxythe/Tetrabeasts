@@ -28,6 +28,7 @@ public partial class VolumePanelUI : MonoBehaviour
     public Toggle combatLogToggle;
     public GameObject combatLogRoot;
     public Toggle skipIntroToggle;
+    public Toggle skipCommanderIntroToggle;
     public GameController gameplayController;
 
     [Header("Controls")]
@@ -114,6 +115,7 @@ public partial class VolumePanelUI : MonoBehaviour
         if (languageDropdown) languageDropdown.onValueChanged.AddListener(SetLanguage);
         if (combatLogToggle) combatLogToggle.onValueChanged.AddListener(SetCombatLogVisible);
         if (skipIntroToggle) skipIntroToggle.onValueChanged.AddListener(SetSkipIntroEnabled);
+        if (skipCommanderIntroToggle) skipCommanderIntroToggle.onValueChanged.AddListener(SettingsStore.SaveSkipCommanderIntro);
         HookControlsPanelCallbacks();
     }
 
@@ -156,6 +158,8 @@ public partial class VolumePanelUI : MonoBehaviour
 
         if (skipIntroToggle)
             skipIntroToggle.SetIsOnWithoutNotify(SettingsStore.LoadSkipIntroEnabled());
+        if (skipCommanderIntroToggle)
+            skipCommanderIntroToggle.SetIsOnWithoutNotify(SettingsStore.LoadSkipCommanderIntro());
 
         TetrabeastsControls.ProfileChanged += HandleControlsProfileChanged;
         TetrabeastsControls.BindingsChanged += HandleControlsBindingsChanged;

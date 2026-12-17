@@ -136,7 +136,7 @@ public sealed class LightningStrikeOverlay : MonoBehaviour
     {
         if (!owner) { Remove(gameObject); return; }
         elapsed += Mathf.Max(0, delta);
-        if (!owner.isActiveAndEnabled || elapsed >= Board.DeathAndBoltSeconds)
+        if (!owner.isActiveAndEnabled || elapsed >= Board.BoltSeconds)
         {
             if (reusable) gameObject.SetActive(false);
             else Remove(gameObject);
@@ -144,8 +144,8 @@ public sealed class LightningStrikeOverlay : MonoBehaviour
         }
         if (delta <= 0f) return;
         // Leave the initial flash intact, then reveal the descending column spark.
-        opacity.alpha = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(Board.BoltFlashSeconds, Board.DeathAndBoltSeconds, elapsed));
-        float progress = elapsed / Board.DeathAndBoltSeconds;
+        opacity.alpha = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(Board.BoltFlashSeconds, Board.BoltSeconds, elapsed));
+        float progress = elapsed / Board.BoltSeconds;
         foreach (var item in playback)
             if (item.target)
                 item.target.sprite = item.frames[Mathf.Min((int)(progress * item.frames.Length), item.frames.Length - 1)];

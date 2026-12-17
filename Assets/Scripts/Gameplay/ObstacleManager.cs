@@ -22,12 +22,12 @@ public class ObstacleManager : MonoBehaviour
     [Header("Spawn Bias (Bottom Rows)")]
     [Tooltip("Only spawn obstacles/traps in rows 0 to maxSpawnRowInclusive. Set to 2 to allow rows 0,1,2 only.")]
     [Range(0, 19)]
-    public int maxSpawnRowInclusive = 2;
+    public int maxSpawnRowInclusive = 4;
 
-    [Tooltip("Relative weights for rows 0,1,2 (only used when maxSpawnRowInclusive >= 2).")]
-    public float row0Weight = 0.65f; // highest chance (bottom row)
-    public float row1Weight = 0.25f;
-    public float row2Weight = 0.10f; // lowest chance (3rd row)
+    [Tooltip("Relative weights for the bottom row, second row, and each higher eligible row.")]
+    public float row0Weight = 0.36f; // highest chance (bottom row)
+    public float row1Weight = 0.22f;
+    public float row2Weight = 0.14f; // third row and above
 
     [Header("Stone Obstacles")]
     public int stoneBaseCount = 3;
@@ -55,7 +55,7 @@ public class ObstacleManager : MonoBehaviour
     public int teleportPerLevel = 0;
     public int zipPadBaseCount = 0;
     public int zipPadPerLevel = 0;
-    [Min(0)] public int specialFloorExcludedTopRows = 4;
+    [Min(0)] public int specialFloorExcludedTopRows = 2;
     [Min(0)] public int specialFloorExcludedBottomRows = 2;
 
     GameController _gc;

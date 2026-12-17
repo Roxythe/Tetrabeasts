@@ -5,10 +5,11 @@ using UnityEngine.UI;
 
 public partial class Board
 {
-    internal const float DeathAndBoltSeconds = .75f;
+    const float DeathSeconds = .75f;
     internal const float BoltFlashSeconds = .1f;
     const float BoltFadeSeconds = .12f;
-    const float BoltTravelSeconds = DeathAndBoltSeconds - BoltFlashSeconds - BoltFadeSeconds;
+    const float BoltTravelSeconds = .8f;
+    internal const float BoltSeconds = BoltFlashSeconds + BoltTravelSeconds + BoltFadeSeconds;
     public bool IsSpecialAnimating { get; private set; }
     int specialPresentationGeneration;
     sealed class SpecialTarget
@@ -90,7 +91,7 @@ public partial class Board
         var debris = PixelDebrisVfx.Create(canvas);
         float size = GetCellSize().x * Mathf.Abs(gridRoot.lossyScale.x) / Mathf.Max(.0001f, Mathf.Abs(canvas.transform.lossyScale.x));
         // Debris continues fading independently; spawning need not wait for its full lifetime.
-        float duration = kind == SpecialType.Bomb ? .23f : DeathAndBoltSeconds;
+        float duration = kind == SpecialType.Bomb ? .23f : kind == SpecialType.Bolt ? BoltSeconds : DeathSeconds;
         if (columnSpark)
         {
             float halfCell = GetCellSize().y * .5f;

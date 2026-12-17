@@ -91,7 +91,7 @@ public static class CastleCelebrationValidation
                 row.portraitImage.transform.SetParent(row.transform, false);
                 row.BeginLevelUpSequence();
                 var effect = (SquadLevelUpFireworks)Field(row, "_fireworks");
-                Check((bool)effect == (targetMode != RunGameMode.Marathon), "Portrait fireworks should start only in Standard/Chaos.");
+                Check(effect && effect.gameObject.activeSelf, $"Missing level-up fireworks in {targetMode}.");
                 if (effect)
                 {
                     effects.Add(effect);
@@ -128,6 +128,7 @@ public static class CastleCelebrationValidation
             foreach (string name in new[] { "Test squad member", "Max-level squad member" })
             {
                 var monster = ScriptableObject.CreateInstance<MonsterData>(); monster.monsterName = name; fixtures.Add(monster);
+                monster.portrait = config.boulderSprite;
             }
             SelectedMonstersStore.Active = fixtures;
             RunMonsterProgress.RestoreSnapshot(new Dictionary<string, RunMonsterProgress.RunState>
@@ -148,11 +149,21 @@ public static class CastleCelebrationValidation
             var show = summary.Show(1, lines); show.MoveNext();
             Check(summary.GetComponent<Canvas>().sortingOrder > curtain.GetComponent<Canvas>().sortingOrder, "Summary must draw above the curtain.");
             var rows = (List<CanvasGroup>)Field(summary, "rows");
+            Check(rows[1].transform.Find("Unit portrait").GetComponent<Image>().sprite == fixtures[0].portrait &&
+                !rows[0].transform.Find("Unit portrait"), "Only squad awards should include portraits.");
             Check(rows.Count == lines.Count && rows.All(r => r.alpha == 0), "Reward lines must begin hidden for their shared fade.");
             Call(summary, "AdvancePresentation", 1.5f);
+            summary.SetPaused(true);
+            Call(summary, "AdvancePresentation", 20f);
+            Check((float)Field(summary, "presentationElapsed") == 1.5f && show.MoveNext(),
+                "An interrupted castle summary must hold its XP counters until resume.");
+            summary.SetPaused(false);
+            Check(summary.GetComponent<CanvasGroup>().alpha == 1, "Resume must restore the summary.");
             Check(rows.All(r => r.alpha == 1), "Every squad line must appear together.");
             Call(summary, "AdvancePresentation", 6f);
             var badges = (List<TMP_Text>)Field(summary, "levelUps");
+            Check(rows[1].GetComponentInChildren<SquadLevelUpFireworks>(true) &&
+                !rows[2].GetComponentInChildren<SquadLevelUpFireworks>(true), "Only leveled units should get fireworks.");
             Check(badges[1].transform.parent.gameObject.activeSelf && !badges[2].transform.parent.gameObject.activeSelf, "Only units that gained levels should celebrate.");
             Color badgeColor = badges[1].color;
             Call(summary, "AdvancePresentation", .15f);
@@ -207,7 +218,7 @@ public static class CastleCelebrationValidation
             }
             Capture(canvas, scene, "Logs/MarathonRewardPreview-style.png");
             Directory.CreateDirectory("Logs");
-            File.WriteAllText("Logs/CastleCelebration-validation.txt", "PASS: audio assets, independent cosmetic seeds, paused curtain hold, Standard/Chaos portrait layering and looping cues, cleanup, actual castle awards/caps, sequential summary and sorting.\n");
+            File.WriteAllText("Logs/CastleCelebration-validation.txt", "PASS: audio assets, independent cosmetic seeds, paused curtain hold, all-mode portrait layering and looping cues, cleanup, actual castle awards/caps, sequential summary and sorting.\n");
         }
         finally
         {

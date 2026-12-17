@@ -30,6 +30,11 @@ public partial class GameController
 
         PlayerCharacterData character = selectedCharacter;
         TrackSpecialActivation(character);
+        if (SettingsStore.LoadSkipCommanderIntro())
+        {
+            ApplySpecialGameplayEffect(character);
+            return;
+        }
         PlaySpecialAbilityActivationSFX(character);
 
         _specialAbilityCinematicActive = true;
@@ -141,7 +146,7 @@ public partial class GameController
 
     void PrewarmSpecialAbilityPopup()
     {
-        if (!specialAbilityPopupPrefab || !selectedCharacter)
+        if (!specialAbilityPopupPrefab || !selectedCharacter || SettingsStore.LoadSkipCommanderIntro())
             return;
 
         if (_prewarmedSpecialAbilityPopup && _prewarmedSpecialAbilityCharacter == selectedCharacter)
@@ -955,7 +960,7 @@ public partial class GameController
             var canvas = gameBoard.GetComponentInParent<Canvas>(true);
             if (canvas) grockAura = GrockAura.Create(canvas.rootCanvas);
         }
-        if (grockAura) grockAura.Pulse();
+        if (grockAura) grockAura.Pulse(seconds);
 
         yield return new WaitForSeconds(seconds);
 

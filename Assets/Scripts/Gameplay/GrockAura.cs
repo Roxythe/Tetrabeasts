@@ -4,7 +4,7 @@ using UnityEngine.UI;
 [RequireComponent(typeof(CanvasRenderer))]
 public sealed class GrockAura : MaskableGraphic
 {
-    float strength, phase;
+    float strength, startedAt, endsAt;
     bool activeBuff;
 
     public static GrockAura Create(Canvas canvas)
@@ -20,8 +20,10 @@ public sealed class GrockAura : MaskableGraphic
         return aura;
     }
 
-    public void Pulse()
+    public void Pulse(float remainingSeconds)
     {
+        startedAt = Time.time;
+        endsAt = startedAt + remainingSeconds;
         activeBuff = true;
         gameObject.SetActive(true);
         transform.SetAsLastSibling();
@@ -32,9 +34,17 @@ public sealed class GrockAura : MaskableGraphic
 
     void Update()
     {
-        phase += Time.deltaTime * Mathf.PI;
-        float target = activeBuff ? .47f + .16f * Mathf.Sin(phase) : 0f;
-        strength = Mathf.MoveTowards(strength, target, activeBuff ? 2f * Time.deltaTime : 1.4f * Time.unscaledDeltaTime);
+        if (activeBuff)
+        {
+            float elapsed = Time.time - startedAt;
+            float remaining = Mathf.Max(0, endsAt - Time.time);
+            float pulse = .50f + .25f * Mathf.Sin(elapsed * Mathf.PI * 1.25f);
+            // Three deeper fades in the final 2.4 seconds, ending at zero.
+            float warning = .40f * (1f - Mathf.Cos(remaining * 2f * Mathf.PI / .8f));
+            float blend = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(2.8f, 2.4f, remaining));
+            strength = Mathf.Lerp(pulse, warning, blend) * Mathf.SmoothStep(0, 1, elapsed / .22f);
+        }
+        else strength = Mathf.MoveTowards(strength, 0, 1.4f * Time.unscaledDeltaTime);
         canvasRenderer.SetAlpha(strength);
         if (!activeBuff && strength <= 0f) gameObject.SetActive(false);
     }
@@ -48,7 +58,7 @@ public sealed class GrockAura : MaskableGraphic
         {
             float t = ring / 6f;
             float d = width * t;
-            Color tint = new Color(1f, .015f, .01f, (1f - t) * (1f - t));
+            Color tint = new Color(.06f, .44f, 1f, (1f - t) * (1f - t));
             mesh.AddVert(new Vector2(r.xMin + d, r.yMin + d), tint, Vector2.zero);
             mesh.AddVert(new Vector2(r.xMin + d, r.yMax - d), tint, Vector2.zero);
             mesh.AddVert(new Vector2(r.xMax - d, r.yMax - d), tint, Vector2.zero);

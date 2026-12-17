@@ -398,6 +398,7 @@ public sealed class SteamCloudSaveService : MonoBehaviour
             "CURRENCY_TOTAL",
             "Settings_CombatLogEnabled",
             "Settings_SkipIntro",
+            SettingsStore.KeySkipCommanderIntro,
             SettingsStore.KeySongPopup,
             SettingsStore.KeyMarathonCompareRewards,
             "Settings_ControlProfile",

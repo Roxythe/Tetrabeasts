@@ -47,8 +47,8 @@ public partial class GameController
             case RunModStat.MonsterDamageMult: return Numbers("Monster attack power", monsterDamageMult, "×");
             case RunModStat.MonsterSpecialGainMult: return Numbers("Monster special gain", monsterSpecialGainMult, "×");
             case RunModStat.MonsterMaxHpMult: return Numbers("Monster health", monsterMaxHpMult, "×");
-            case RunModStat.LuckAdd: return Numbers("Luck", luck, "", n => n + ShopBuffEffects.LuckBonus);
-            case RunModStat.MisfortuneAdd: return Numbers("Misfortune", misfortune, "", n => n + _starDifficultyModifiers.misfortuneAdd);
+            case RunModStat.LuckAdd: return Numbers("Luck", luck, "", n => n + ShopBuffEffects.LuckBonus + CommanderRarityBonus);
+            case RunModStat.MisfortuneAdd: return Numbers("Misfortune", misfortune, "", n => n + _starDifficultyModifiers.misfortuneAdd + CommanderRarityBonus);
             case RunModStat.HealPowerMult: return Numbers("Healing power", healPowerMult, "×");
             case RunModStat.HealRangeAdd: return Numbers("Bonus healing range", healRangeAdd, " cells", integers: true);
             case RunModStat.DisableNextPreview: return Flag("Next piece preview", disableNextPreview);

@@ -100,18 +100,16 @@ public static class MarathonRewardPresentationValidation
             {
                 var card = reward.cards[i].transform;
                 var good = card.Find("Buff Rarity Backing").GetComponent<Image>();
-                var bad = card.Find("Debuff Rarity Backing").GetComponent<Image>();
-                Check(good.color.a == 1 && bad.color.a == 1 && good.rectTransform.anchorMin.y == bad.rectTransform.anchorMax.y,
-                    "Rarity backings must meet without transparent gaps.");
-                Check(good.color != bad.color, "Mixed rarities need distinct section backings.");
-                Check(good.color == reward.colors.GetRarity(MarathonRewardUI.Rarity(pairs[i].buff)) &&
-                    bad.color == reward.colors.GetRarity(MarathonRewardUI.Rarity(pairs[i].debuff)), "Backings must use full-brightness rarity colors.");
+                var bad = card.Find("Debuff Rarity Backing");
+                Check((!bad || !bad.gameObject.activeSelf) && good.color == reward.colors.GetRarity(MarathonRewardUI.Rarity(pairs[i].buff)),
+                    "Rarity should only color the frame and dividers.");
                 var header = (RectTransform)card.Find("Rarity Backing");
                 var top = reward.buffBackgrounds[i].rectTransform;
                 var bottom = reward.debuffBackgrounds[i].rectTransform;
                 float headerGap = header.anchoredPosition.y + header.rect.yMin - top.anchoredPosition.y - top.rect.yMax;
                 float middleGap = top.anchoredPosition.y + top.rect.yMin - bottom.anchoredPosition.y - bottom.rect.yMax;
                 Check(headerGap > 0 && Mathf.Abs(headerGap - middleGap) < .1f, "Header and inter-section gaps must match.");
+                Check(Mathf.Abs(good.rectTransform.rect.height - headerGap) < .1f, "The header strip must not fill the card.");
                 foreach (var icon in new[] { reward.buffIcons[i], reward.debuffIcons[i] })
                 {
                     var backing = icon.transform.parent.GetComponentInChildren<RewardIconBackdrop>(true);
@@ -134,7 +132,12 @@ public static class MarathonRewardPresentationValidation
             Check(SettingsStore.LoadMarathonCompareRewards(), "Comparison setting must persist.");
             Check(reward.previewPanels.All(p => p.gameObject.activeSelf), "All previews must be visible for comparison.");
             Call(reward, "Select", 1);
-            Check(Mathf.Approximately(reward.cards[0].GetComponent<CanvasGroup>().alpha, 215f / 255f), "Inactive cards must fade uniformly to 215/255 alpha.");
+            Check(Mathf.Approximately(reward.cards[0].GetComponent<CanvasGroup>().alpha, .82f) &&
+                reward.buffBackgrounds[0].canvasRenderer.GetAlpha() < reward.buffIcons[0].canvasRenderer.GetAlpha() &&
+                reward.cards[0].rarityBorder.canvasRenderer.GetAlpha() < reward.debuffBackgrounds[0].canvasRenderer.GetAlpha(),
+                "Inactive card artwork and frames should be more translucent than the icons.");
+            Check(reward.previewLabels[0].text.Contains("<material=\"MARATHONRED"), "Missing outlined debuff value.");
+            Check(reward.buffBackgrounds[1].canvasRenderer.GetAlpha() == 1, "Selected backgrounds should be opaque.");
             Check(reward.cards[1].GetComponent<CanvasGroup>().alpha == 1, "Selected card must be opaque.");
             foreach (var effect in reward.cards[0].GetComponentsInChildren<RewardIconBackdrop>())
                 Check(!(bool)typeof(RewardIconBackdrop).GetField("highlighted", Private).GetValue(effect), "Idle icons must not animate.");

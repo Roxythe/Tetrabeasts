@@ -644,7 +644,7 @@ public partial class GameController : MonoBehaviour
         _postFinalSurvivalActive
             ? 1f + (PostFinalSurvivalElapsedThirtySecondIntervals * Mathf.Max(0f, postFinalSurvivalBossAbilityDamageIncreasePer30Seconds))
             : 1f;
-    float EffectiveLuck => luck + ShopBuffEffects.LuckBonus; // Luck Up: +10 per level 
+    float EffectiveLuck => luck + ShopBuffEffects.LuckBonus + CommanderRarityBonus;
     float CurrentGravityMinFallInterval
     {
         get
@@ -749,7 +749,7 @@ public partial class GameController : MonoBehaviour
     public int CurrentReserveUnits => unitLives;
     public int MaxReserveUnits => EffectiveMaxUnitLives;
     public int CurrentStarDifficulty => _starDifficulty;
-    public float CurrentMisfortune => misfortune + _starDifficultyModifiers.misfortuneAdd;
+    public float CurrentMisfortune => misfortune + _starDifficultyModifiers.misfortuneAdd + CommanderRarityBonus;
     // Board resolution blocks piece input/spawning, but must not freeze moving hazards.
     public bool IsRoundMotionSuspended => IsInitializing || marathonRewardActive || marathonTransitionActive || gameOver || levelWon || winQueued || isPaused || LoadingScreen.IsVisible || ConfirmationPopupUI.IsAnyShowing || tutorialSuspended || _roundTransitionActive || _specialAbilityCinematicActive || _levelStartBlocked || (levelModifierController && levelModifierController.IsSelectionRunning);
     public bool EnvironmentClearActive => _environmentRowClearResolving;
@@ -1566,7 +1566,7 @@ public partial class GameController : MonoBehaviour
         if (IsInitializing) return;
         TryApplyFocusPause();
         TickGameMode();
-        if (marathonRewardActive || marathonTransitionActive)
+        if (marathonRewardActive)
         {
             EnterUICursorMode();
             return;
@@ -1588,7 +1588,7 @@ public partial class GameController : MonoBehaviour
         if (_specialAbilityCinematicActive)
             return;
 
-        if (HandleGameplayControlsToggleInput())
+        if (!marathonTransitionActive && HandleGameplayControlsToggleInput())
             return;
 
         if (TetrabeastsControls.WasPressed(TetrabeastsControlAction.Pause))
@@ -1667,7 +1667,7 @@ public partial class GameController : MonoBehaviour
             return;
         }
 
-        if (ConfirmationPopupUI.IsAnyShowing)
+        if (marathonTransitionActive || ConfirmationPopupUI.IsAnyShowing)
             return;
 
         DisablePauseMenuNavigation();
@@ -8271,7 +8271,10 @@ public partial class GameController : MonoBehaviour
 
     void PauseForLostFocus()
     {
-        if (!isActiveAndEnabled || !IsRoundActive || Time.timeScale <= 0f || !piece || !piece.isActiveAndEnabled || !piece.HasActiveCells || IsPauseMenuInputLocked()) return;
+        if (!isActiveAndEnabled || isPaused || gameOver) return;
+        // The curtain owns a zero time scale and can run without a falling piece.
+        if (!marathonTransitionActive && (!IsRoundActive || Time.timeScale <= 0f ||
+            !piece || !piece.isActiveAndEnabled || !piece.HasActiveCells || IsPauseMenuInputLocked())) return;
         _focusPausePending = true;
         TryApplyFocusPause();
     }
@@ -8280,9 +8283,10 @@ public partial class GameController : MonoBehaviour
     void TryApplyFocusPause()
     {
         if (!_focusPausePending) return;
-        if (!IsRoundActive || Time.timeScale <= 0f || IsPauseMenuInputLocked()) { _focusPausePending = false; return; }
-        PauseGame();
-        if (isPaused) _focusPausePending = false;
+        if (marathonTransitionActive && !isPaused && !gameOver && IsPauseMenuInputLocked()) return;
+        if (marathonTransitionActive || (IsRoundActive && Time.timeScale > 0f && !IsPauseMenuInputLocked()))
+            PauseGame();
+        _focusPausePending = false;
     }
 
     IEnumerator ReapplyCursorForFocusNextFrame()

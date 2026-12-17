@@ -138,14 +138,15 @@ public partial class GameController
 
     public void PauseGame()
     {
-        if (gameOver || levelWon || _levelStartBlocked) return;
+        if (gameOver || (!marathonTransitionActive && (levelWon || _levelStartBlocked))) return;
         if (isPaused || IsPauseMenuInputLocked()) return;
 
         isPaused = true;
         Time.timeScale = 0f;
         AudioListener.pause = true;  // Pause SFX/music globally
+        if (marathonTransitionActive) SetMarathonPresentationPaused(true);
 
-        if (AudioManager.I) AudioManager.I.PlayPauseMusic(); // Play pause menu music if assigned
+        if (AudioManager.I) AudioManager.I.PlayPauseMusic(forcePauseMain: _focusPausePending);
         if (pausePanel) UIPanelTransition.Show(pausePanel);
         RefreshPauseMenuNavigation();
 
@@ -293,8 +294,9 @@ public partial class GameController
         if (AudioManager.I) AudioManager.I.StopPauseMusic();
 
         isPaused = false;
-        Time.timeScale = 1f;
+        Time.timeScale = marathonTransitionActive ? 0f : 1f;
         AudioListener.pause = false;
+        if (marathonTransitionActive) SetMarathonPresentationPaused(false);
 
         if (AudioManager.I) // Handle music mode changes that were made while paused
             AudioManager.I.ApplyPendingMusicModeAfterUnpause(); 

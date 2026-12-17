@@ -239,6 +239,14 @@ public static class GameplayFeedbackValidation
             Call(game, "TryApplyFocusPause"); Check(!(bool)Get(game, "_focusPausePending"), "A reward panel must discard delayed focus pauses.");
             Set(game, "marathonRewardActive", false); Time.timeScale = 0; Set(game, "_focusPausePending", true);
             Call(game, "TryApplyFocusPause"); Check(!(bool)Get(game, "_focusPausePending"), "Other already-paused screens must discard focus pauses too.");
+            Set(game, "marathonTransitionActive", true);
+            inactive.SetActive(true);
+            Call(game, "PauseForLostFocus");
+            Check(game.IsPaused && AudioListener.pause, "The castle curtain must accept focus pause without an active piece.");
+            game.ResumeGame();
+            Check(!game.IsPaused && Time.timeScale == 0, "Resuming a curtain must keep the board frozen.");
+            Set(game, "marathonTransitionActive", false);
+            inactive.SetActive(false);
             game.piece = inactive.AddComponent<Piece>();
             ((IList)Get(game.piece, "cells")).Add(Vector2Int.zero);
             Time.timeScale = 1; inactive.SetActive(true);

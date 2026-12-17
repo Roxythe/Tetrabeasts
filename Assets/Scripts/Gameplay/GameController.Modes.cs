@@ -10,7 +10,18 @@ public partial class GameController
     MarathonRewardUI marathonRewards;
     float marathonDamage;
     int marathonRewardLevel;
+    // Derive both stats from saved level-ups. Each group of four earns one more per level.
+    public static float CommanderRarityBonusFor(int levelUps)
+    {
+        if (levelUps <= 0) return 0f;
+        int groups = levelUps / 4;
+        int remainder = levelUps % 4;
+        // Sum the completed groups (4 x 3, 4 x 4, ...) and the current partial group.
+        return 3f * levelUps + 2f * groups * (groups - 1) + remainder * groups;
+    }
+    float CommanderRarityBonus => IsMarathon ? CommanderRarityBonusFor(marathonRewardLevel) : 0f;
     bool marathonTransitionActive;
+    Coroutine marathonTransitionRoutine;
     MarathonCurtainTransition marathonCurtain;
     MarathonCastleSummaryUI marathonCastleSummary;
     CommanderLevelUpUI commanderLevelUp;
@@ -103,7 +114,7 @@ public partial class GameController
         if (IsRoundActive && !marathonRewardActive && marathonDamage >= MarathonRequiredDamage)
             StartCoroutine(MarathonLevelUp());
         else if (IsRoundActive && enemyCastleUI && enemyCastleUI.currentHP <= 0)
-            StartCoroutine(MarathonCastleTransition());
+            marathonTransitionRoutine = StartCoroutine(MarathonCastleTransition());
     }
     void RefreshMarathonGauge()
     {
@@ -140,8 +151,7 @@ public partial class GameController
     }
     IEnumerator MarathonLevelUp()
     {
-        var options = MarathonRewardUI.RollPairs(buffPool, debuffPool);
-        if (!marathonRewards || options.Length != 3)
+        if (!marathonRewards)
         {
             Debug.LogError("Marathon requires its reward prefab and at least three compatible reward pairs.");
             yield break;
@@ -153,6 +163,15 @@ public partial class GameController
         // Carryover can earn several levels; offer a separate confirmed choice for each.
         while (marathonDamage >= MarathonRequiredDamage && !gameOver)
         {
+            // Include the level about to be awarded, plus the previous confirmed choices.
+            float gain = CommanderRarityBonusFor(marathonRewardLevel + 1) - CommanderRarityBonus;
+            var options = MarathonRewardUI.RollPairs(buffPool, debuffPool,
+                EffectiveLuck + gain, CurrentMisfortune + gain);
+            if (options.Length != 3)
+            {
+                Debug.LogError("Marathon requires at least three compatible reward pairs.");
+                break;
+            }
             // Keep the earned bar full until its flash and announcement have played.
             if (!commanderLevelUp)
             {
@@ -167,7 +186,6 @@ public partial class GameController
             marathonDamage -= MarathonRequiredDamage;
             marathonRewardLevel++;
             bool confirmed = false;
-            options = MarathonRewardUI.RollPairs(buffPool, debuffPool);
             marathonRewards.Show(marathonRewardLevel + 1, options, (buff, debuff) =>
             {
                 ApplyChosenRunMods(buff, debuff);
@@ -194,6 +212,12 @@ public partial class GameController
         if (!gameOver) EnterGameplayCursorMode();
     }
 
+    void SetMarathonPresentationPaused(bool paused)
+    {
+        if (marathonCurtain) marathonCurtain.AnimationPaused = paused;
+        if (marathonCastleSummary) marathonCastleSummary.SetPaused(paused);
+    }
+
     IEnumerator MarathonCastleTransition()
     {
         if (marathonTransitionActive) yield break;
@@ -212,6 +236,7 @@ public partial class GameController
         try
         {
             yield return marathonCurtain.Close();
+            while (isPaused) yield return null;
             if (gameOver) yield break;
             TrackCurrentRoundWinStats();
             int completedLevel = currentLevel + 1;
@@ -225,16 +250,19 @@ public partial class GameController
             if (levelModifierController) yield return levelModifierController.WaitForMarathonPresentation();
             // Commit layout and deferred object destruction while the curtain is fully closed.
             yield return null;
+            while (isPaused) yield return null;
             Canvas.ForceUpdateCanvases();
             if (gameOver) yield break;
             if (!marathonCastleSummary)
                 marathonCastleSummary = MarathonCastleSummaryUI.Create(canvas,
                     marathonRewards && marathonRewards.title ? marathonRewards.title.font : TMPro.TMP_Settings.defaultFontAsset);
             yield return marathonCastleSummary.Show(completedLevel, summaryLines);
+            while (isPaused) yield return null;
             if (gameOver) yield break;
             marathonCurtain.SignalVisualsReady();
-            StartCoroutine(marathonCastleSummary.FadeOut(Mathf.Min(1f, modeAssets.marathonCurtainOpening.length)));
+            marathonCastleSummary.StartCoroutine(marathonCastleSummary.FadeOut(Mathf.Min(1f, modeAssets.marathonCurtainOpening.length)));
             yield return marathonCurtain.Open();
+            while (isPaused) yield return null;
             CacheAndWriteTempRunCheckpoint();
         }
         finally
@@ -242,6 +270,7 @@ public partial class GameController
             if (marathonCurtain) marathonCurtain.gameObject.SetActive(false);
             if (marathonCastleSummary) marathonCastleSummary.gameObject.SetActive(false);
             marathonTransitionActive = false;
+            marathonTransitionRoutine = null;
             Time.timeScale = marathonResumeTimeScale;
             if (!gameOver) EnterGameplayCursorMode();
         }
@@ -260,14 +289,16 @@ public partial class GameController
         {
             new MarathonCastleSummaryUI.RewardLine { text = TetrabeastsLocalization.LocalizeFormat("<color=#FFD34D>Gold</color>: +{0:N0}    Total: {1:N0}", goldGained, CurrencyStore.Total) }
         };
+        var roster = GetActiveMonsterRoster();
         foreach (var award in xp.perMonsterAwardXp)
         {
             float before = RunMonsterProgress.GetRunTotalXp(award.Key);
             RunMonsterProgress.AddRunXp(award.Key, award.Value);
             float total = RunMonsterProgress.GetRunTotalXp(award.Key);
-            var unit = GetActiveMonsterRoster().Find(m => m && m.monsterName == award.Key);
+            var unit = roster.Find(m => m && m.monsterName == award.Key);
             var role = unit ? unit.role : MonsterRole.Attack;
             lines.Add(new MarathonCastleSummaryUI.RewardLine { unitName = TetrabeastsLocalization.LocalizeText(award.Key), beforeXp = before, afterXp = total,
+                portrait = unit ? MonsterSkinStore.GetPortrait(unit, MonsterSkinStore.GetValidSelected(unit)) : null,
                 roleColor = role == MonsterRole.Healer ? new Color(.3f, 1f, .35f) : role == MonsterRole.Defense ? new Color(.3f, .6f, 1f) : new Color(1f, .25f, .25f) });
         }
         RefreshActiveMonsterPassives(applyStartingReserveDelta: true);
@@ -342,6 +373,11 @@ public partial class GameController
     }
     void ResetModeProgress()
     {
+        if (marathonTransitionRoutine != null)
+        {
+            StopCoroutine(marathonTransitionRoutine);
+            marathonTransitionRoutine = null;
+        }
         if (marathonRewardActive || marathonTransitionActive) Time.timeScale = marathonResumeTimeScale;
         marathonTransitionActive = false;
         marathonRewardActive = false;

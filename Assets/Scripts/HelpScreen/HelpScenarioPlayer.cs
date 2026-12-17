@@ -311,6 +311,12 @@ public sealed class HelpScenarioPlayer : MonoBehaviour
         }
     }
     IEnumerator Fall(Unit unit,int destinationRow,float seconds)=>Fall(new List<Unit>{unit},unit.y-destinationRow,seconds);
+    IEnumerator LandBolt(Unit bolt, int occupiedRow, float seconds)
+    {
+        yield return Fall(bolt, occupiedRow + 1, seconds);
+        // Fall sets the last cell on return. Show contact before removing the block.
+        yield return Wait(.35f);
+    }
     IEnumerator Projectile(Vector2 from,Vector2 to,MonsterData attacker=null)
     {
         if(attacker)to.x=from.x;else from.x=to.x;
@@ -459,8 +465,12 @@ public sealed class HelpScenarioPlayer : MonoBehaviour
             victims.Add(Tile(2,2,0,art.stone,Color.gray));victims.Add(Tile(4,2,1));
         }
         var data=quake?art.earthquake:bolt?art.bolt:death?art.death:art.bomb;
-        var active=Tile(3,7,0,data.specialSprite,data.color);int landing=quake?3:bolt?5:2;
-        Explain("Special block falls\nand activates when set");yield return Wait(.5f);yield return Fall(active,landing,1.8f);Remove(active);
+        var active=Tile(3,7,0,data.specialSprite,data.color);
+        Explain("Special block falls\nand activates when set");
+        yield return Wait(.5f);
+        if(bolt) yield return LandBolt(active,victims[victims.Count-1].y,1.8f);
+        else yield return Fall(active,quake?3:2,1.8f);
+        Remove(active);
         if(quake)
         {
             Explain("Earthquake\nLift, fall and settle\ncolumn by column");
@@ -480,7 +490,7 @@ public sealed class HelpScenarioPlayer : MonoBehaviour
         else if(bolt)
         {
             Explain("Lightning\nUnits in this column disintegrate\nfrom top to bottom");
-            var spark=LightningColumnSpark.Create(effects,Position(3,4)+Vector2.up*Cell*.5f,Position(3,0)-Vector2.up*Cell*.5f,Vector2.one*Cell);
+            var spark=LightningColumnSpark.Create(effects,Position(3,active.y)-Vector2.up*Cell*.5f,Position(3,0)-Vector2.up*Cell*.5f,Vector2.one*Cell);
             var strike=DemoStrike(3,out float duration);
             yield return Tween(1.4f,p=>
             {
@@ -607,7 +617,7 @@ public sealed class HelpScenarioPlayer : MonoBehaviour
         Explain("Stone needs three row-clear or lightning hits\nA bomb destroys it immediately");
         for(int hit=1;hit<=3;hit++)
         {
-            var bolt=Tile(3,7,0,art.bolt.specialSprite,art.bolt.color);yield return Fall(bolt,1,1.2f);Remove(bolt);
+            var bolt=Tile(3,7,0,art.bolt.specialSprite,art.bolt.color);yield return LandBolt(bolt,stone.y,1.2f);Remove(bolt);
             var spark=LightningColumnSpark.Create(effects,Position(3,0)+Vector2.up*Cell*.5f,Position(3,0)-Vector2.up*Cell*.5f,Vector2.one*Cell);
             yield return Tween(.45f,p=>spark.SetProgress(p,1));Dispose(spark.gameObject);
             counter.text=(3-hit)+" / 3";

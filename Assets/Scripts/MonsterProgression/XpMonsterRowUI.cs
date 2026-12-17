@@ -115,11 +115,8 @@ public class XpMonsterRowUI : MonoBehaviour
     public void BeginLevelUpSequence()
     {
         StopLevelUpEffects(stopFireworks: false);
-        if (GameModeStore.Current == RunGameMode.Standard || GameModeStore.Current == RunGameMode.Chaos)
-        {
-            if (!_fireworks) _fireworks = SquadLevelUpFireworks.Create(portraitImage);
-            if (_fireworks) _fireworks.Begin();
-        }
+        if (!_fireworks) _fireworks = SquadLevelUpFireworks.Create(portraitImage);
+        if (_fireworks) _fireworks.Begin();
 
         _levelUpCount = 0;
         _statLines.Clear();

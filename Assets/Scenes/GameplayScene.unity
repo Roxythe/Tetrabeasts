@@ -13922,10 +13922,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ObstacleManager
   enableAutoSpawns: 1
   maxAttemptsPerSpawn: 200
-  maxSpawnRowInclusive: 2
-  row0Weight: 0.65
-  row1Weight: 0.25
-  row2Weight: 0.1
+  maxSpawnRowInclusive: 4
+  row0Weight: 0.36
+  row1Weight: 0.22
+  row2Weight: 0.14
   stoneBaseCount: 3
   stonePerLevel: 1
   stoneHitsToBreak: 3
@@ -13946,7 +13946,7 @@ MonoBehaviour:
   teleportPerLevel: 0
   zipPadBaseCount: 0
   zipPadPerLevel: 0
-  specialFloorExcludedTopRows: 4
+  specialFloorExcludedTopRows: 2
   specialFloorExcludedBottomRows: 2
 --- !u!4 &995641951
 Transform:

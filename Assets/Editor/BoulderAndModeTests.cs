@@ -76,6 +76,18 @@ public class BoulderAndModeTests
     }
 
     [Test]
+    public void CommanderRarityGainIncreasesEveryFourLevelUps()
+    {
+        float expected = 0;
+        Assert.AreEqual(expected, GameController.CommanderRarityBonusFor(0));
+        for (int completed = 0; completed < 40; completed++)
+        {
+            expected += 3 + completed / 4;
+            Assert.AreEqual(expected, GameController.CommanderRarityBonusFor(completed + 1));
+        }
+    }
+
+    [Test]
     public void RewardPairsAlwaysMatchRarityAndDamageThresholdGrows()
     {
         var buffs = new List<RunModifierSO>(); var debuffs = new List<RunModifierSO>();
@@ -88,9 +100,29 @@ public class BoulderAndModeTests
         {
             var choices = MarathonRewardUI.RollPairs(buffs.ToArray(), debuffs.ToArray());
             Assert.AreEqual(3, choices.Length);
-            Assert.AreEqual(3, choices.Select(p => p.buff).Distinct().Count());
+            Assert.AreEqual(3, choices.Distinct().Count(), "Pairs must be unique even when buffs repeat.");
             foreach (var pair in choices) Assert.LessOrEqual(Mathf.Abs((int)MarathonRewardUI.Rarity(pair.buff) - (int)MarathonRewardUI.Rarity(pair.debuff)), 1);
         }
+        var state = Random.state;
+        try
+        {
+            var good = buffs.ToArray();
+            var bad = debuffs.ToArray();
+            int SumTiers(float luck, float misfortune, bool checkBuff)
+            {
+                Random.InitState(1842);
+                int sum = 0;
+                for (int i = 0; i < 256; i++)
+                {
+                    var pair = MarathonRewardUI.RollPairs(good, bad, luck, misfortune)[0];
+                    sum += (int)MarathonRewardUI.Rarity(checkBuff ? pair.buff : pair.debuff);
+                }
+                return sum;
+            }
+            Assert.Greater(SumTiers(200, 0, true), SumTiers(0, 0, true));
+            Assert.Greater(SumTiers(0, 200, false), SumTiers(0, 0, false));
+        }
+        finally { Random.state = state; }
         for (int i = 1; i < 150; i++) Assert.Greater(GameController.RequiredMarathonDamage(i, 500, 1.18f), GameController.RequiredMarathonDamage(i - 1, 500, 1.18f));
         Assert.IsFalse(float.IsInfinity(GameController.RequiredMarathonDamage(10000, 500, 1.18f)));
     }
@@ -336,8 +368,16 @@ public class BoulderAndModeTests
         Set(gc, "buffPool", buffs.ToArray()); Set(gc, "debuffPool", debuffs.ToArray());
         gc.fallbackMonsters = new MonsterData[0];
         Set(gc, "marathonDamage", config.marathonStartingDamage + 125f);
+        float initialLuck = gc.EffectiveLuckForStats, initialMisfortune = gc.CurrentMisfortune;
         var levelUp = (IEnumerator)Call(gc, "MarathonLevelUp");
         Assert.IsTrue(levelUp.MoveNext());
+        if (levelUp.Current is IEnumerator announcement)
+        {
+            yield return announcement;
+            Assert.IsTrue(levelUp.MoveNext());
+        }
+        Assert.AreEqual(initialLuck + 3, gc.EffectiveLuckForStats);
+        Assert.AreEqual(initialMisfortune + 3, gc.CurrentMisfortune);
         Assert.AreEqual(1, gc.CurrentLevel);
         Assert.AreEqual(125f, gc.MarathonDamage, 0.001f);
         Assert.AreEqual(0f, Time.timeScale);
@@ -347,6 +387,8 @@ public class BoulderAndModeTests
         reward.choices[1].onClick.Invoke(); Assert.IsTrue(reward.confirmButton.interactable);
         // Do not confirm: that path intentionally writes the user's resumable run.
         Call(gc, "ResetModeProgress");
+        Assert.AreEqual(initialLuck, gc.EffectiveLuckForStats);
+        Assert.AreEqual(initialMisfortune, gc.CurrentMisfortune);
         Assert.AreEqual(1f, Time.timeScale);
         Assert.AreEqual(0f, gc.MarathonDamage);
         Assert.IsFalse(reward.gameObject.activeSelf);

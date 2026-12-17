@@ -15,6 +15,31 @@ public class MarathonUIPolishTests
     const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
     static object Call(object target, string name) => target.GetType().GetMethod(name, Private).Invoke(target, null);
 
+    [Test]
+    public void CommanderIntroSkipHasItsOwnOffByDefaultToggle()
+    {
+        var panel = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Panels/Volume_Panel.prefab")
+            .GetComponent<VolumePanelUI>();
+        Assert.IsNotNull(panel.skipCommanderIntroToggle);
+        Assert.AreNotSame(panel.skipIntroToggle, panel.skipCommanderIntroToggle);
+        Assert.IsFalse(panel.skipCommanderIntroToggle.isOn);
+        string key = SettingsStore.KeySkipCommanderIntro;
+        bool existed = PlayerPrefs.HasKey(key);
+        int previous = PlayerPrefs.GetInt(key);
+        try
+        {
+            PlayerPrefs.DeleteKey(key);
+            Assert.IsFalse(SettingsStore.LoadSkipCommanderIntro());
+            PlayerPrefs.SetInt(key, 1);
+            Assert.IsTrue(SettingsStore.LoadSkipCommanderIntro());
+        }
+        finally
+        {
+            if (existed) PlayerPrefs.SetInt(key, previous);
+            else PlayerPrefs.DeleteKey(key);
+        }
+    }
+
     [UnityTest]
     public IEnumerator RewardSelectionLockedTooltipsAndCursorFocusWorkWhilePaused()
     {
@@ -53,7 +78,7 @@ public class MarathonUIPolishTests
         Assert.AreEqual(rewards.colors.buffTitle, rewards.buffTitles[0].color);
         Assert.AreNotEqual(rewards.buffTitles[0].color, rewards.buffLabels[0].color);
         Assert.AreEqual(Color.black, rewards.buffTitles[0].GetComponent<TMPLabelShadow>().shadow.color);
-        Assert.AreEqual(1f, rewards.cards[1].GetComponent<CanvasGroup>().alpha);
+        Assert.AreEqual(.82f, rewards.cards[1].GetComponent<CanvasGroup>().alpha);
         var pointer = new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left };
         var sourceField = typeof(UICursorController).GetField("s_targetInputSource", BindingFlags.Static | BindingFlags.NonPublic);
         var previousSource = sourceField.GetValue(null);
@@ -63,7 +88,7 @@ public class MarathonUIPolishTests
             ExecuteEvents.Execute(rewards.choices[2].gameObject, pointer, ExecuteEvents.pointerEnterHandler);
             Assert.AreEqual(1f, rewards.cards[2].GetComponent<CanvasGroup>().alpha);
             ExecuteEvents.Execute(rewards.choices[2].gameObject, pointer, ExecuteEvents.pointerExitHandler);
-            Assert.AreEqual(1f, rewards.cards[2].GetComponent<CanvasGroup>().alpha);
+            Assert.AreEqual(.82f, rewards.cards[2].GetComponent<CanvasGroup>().alpha);
         }
         finally { sourceField.SetValue(null, previousSource); }
         ExecuteEvents.Execute(rewards.choices[1].gameObject, pointer, ExecuteEvents.pointerClickHandler);

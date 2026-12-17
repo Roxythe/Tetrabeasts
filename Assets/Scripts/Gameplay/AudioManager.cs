@@ -1409,9 +1409,30 @@ public partial class AudioManager : MonoBehaviour
             StopMusic();
     }
 
-    public void PlayPauseMusic(bool restart = false)
+    public void PlayPauseMusic(bool restart = false, bool forcePauseMain = false)
     {
-        FadeMainMusicForPause(fadeOut: true);
+        if (forcePauseMain)
+        {
+            // Losing focus can suspend both frame updates and isPlaying before a fade runs.
+            StopMainMusicFadeCoroutine();
+            StopPauseMainMusicFadeCoroutine();
+            if (!pauseFadedMainMusic)
+            {
+                pauseMusicSrcResumeScale = GetMainMusicSourceVolumeScale(musicSrc);
+                pauseMusicTransitionResumeScale = GetMainMusicSourceVolumeScale(musicTransitionSrc);
+                pauseFadedMainMusic = (musicSrc && musicSrc.clip) || (musicTransitionSrc && musicTransitionSrc.clip);
+                if (pauseFadedMainMusic && pauseMusicSrcResumeScale == 0 && pauseMusicTransitionResumeScale == 0)
+                {
+                    if (ResolveActiveMusicSource() == musicTransitionSrc) pauseMusicTransitionResumeScale = 1f;
+                    else pauseMusicSrcResumeScale = 1f;
+                }
+            }
+            if (musicSrc) musicSrc.Pause();
+            if (musicTransitionSrc) musicTransitionSrc.Pause();
+            SetMainMusicSourceVolumeScale(musicSrc, 0);
+            SetMainMusicSourceVolumeScale(musicTransitionSrc, 0);
+        }
+        else FadeMainMusicForPause(fadeOut: true);
         if (pauseMusicSession && !restart && pauseMusicSrc.clip)
         {
             if (pauseMusicSuspended) pauseMusicSrc.UnPause();

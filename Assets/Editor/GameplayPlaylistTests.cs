@@ -275,6 +275,22 @@ public class GameplayPlaylistTests
         Assert.AreSame(allowed, audio.CurrentGameplaySong);
         Assert.IsFalse(preview.isPlaying);
 
+        // Focus loss may stop frame updates before the normal pause fade runs.
+        var gameplay = Read<AudioSource>(audio, "activeMusicSrc");
+        AudioListener.pause = true;
+        audio.PlayPauseMusic(forcePauseMain: true);
+        Assert.AreEqual(0f, Read<AudioSource>(audio, "musicSrc").volume);
+        Assert.AreEqual(0f, Read<AudioSource>(audio, "musicTransitionSrc").volume);
+        float heldPosition = gameplay.time;
+        yield return new WaitForSecondsRealtime(.6f);
+        Assert.AreEqual(heldPosition, gameplay.time, .05f);
+        Assert.IsTrue(pauseTrack.isPlaying);
+        audio.StopPauseMusic();
+        AudioListener.pause = false;
+        yield return new WaitForSecondsRealtime(.6f);
+        Assert.AreSame(allowed, gameplay.clip);
+        Assert.Greater(gameplay.time, heldPosition);
+
         // Preserve an eligible track's playback position across another preview session.
         float beforePause = Read<AudioSource>(audio, "activeMusicSrc").time;
         AudioListener.pause = true;

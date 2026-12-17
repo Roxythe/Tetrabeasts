@@ -13,6 +13,7 @@ public sealed class SquadLevelUpFireworks : MonoBehaviour
     float elapsed;
     int nextCue;
     bool playing;
+    bool paused;
 
     public static SquadLevelUpFireworks Create(Image portraitImage)
     {
@@ -71,10 +72,17 @@ public sealed class SquadLevelUpFireworks : MonoBehaviour
         assets.squadFireworkAnimation.SampleAnimation(artwork, 0);
     }
     public void End() { gameObject.SetActive(false); }
-    void OnDisable() { playing = false; if (sound) sound.Stop(); }
+    public void SetPaused(bool value)
+    {
+        paused = value;
+        if (!sound) return;
+        if (paused) sound.Pause();
+        else sound.UnPause();
+    }
+    void OnDisable() { playing = paused = false; if (sound) sound.Stop(); }
     void LateUpdate()
     {
-        if (!playing) return;
+        if (!playing || paused) return;
         if (!portrait || !portrait.gameObject.activeInHierarchy) { End(); return; }
         Align();
         RefreshVolume();

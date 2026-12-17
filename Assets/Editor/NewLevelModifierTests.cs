@@ -146,6 +146,8 @@ public class NewLevelModifierTests
         monster.healSpeed = 10f;
         monster.healRange = 1f;
         PlaceMonster(Vector2Int.zero);
+        var timers = (Dictionary<Vector2Int, float>)Get(board, "healTimers");
+        Assert.AreEqual(5f, timers[Vector2Int.zero], "First heal should be ready after half the normal interval.");
         PlaceMonster(new Vector2Int(2, 0));
         board.DamageTile(new Vector2Int(2, 0), 5f);
         board.TryGetMonster(new Vector2Int(2, 0), out var beforePulse);
@@ -157,6 +159,7 @@ public class NewLevelModifierTests
         Call(board, "Update");
         board.TryGetMonster(new Vector2Int(2, 0), out afterPulse);
         Assert.Greater(afterPulse.hp, beforePulse.hp, "Normal cadence still reaches the extra cell.");
+        Assert.AreEqual(0f, timers[Vector2Int.zero], "Subsequent heals must wait the full interval.");
         board.ReviveAllTilesToFull(new List<Vector2Int>());
         board.TryGetMonster(new Vector2Int(2, 0), out var revived);
         Assert.AreEqual(afterPulse.feelGoodStacks + 2, revived.feelGoodStacks, "Full restoration also adds stacks.");

@@ -3577,11 +3577,11 @@ public partial class Board : MonoBehaviour
         monsters[cell] = inst;
         UpdateTileHPVisual(cell, inst.hp, inst.data ? inst.maxHp : 0f);
 
-        // Initialize healer timer if needed (uses buffed healAmount)
+        // Only a fresh placement starts halfway through its first healing interval.
         if (inst.data && inst.healAmount > 0f)
         {
             if (!healTimers.ContainsKey(cell))
-                healTimers[cell] = 0f;
+                healTimers[cell] = Mathf.Max(0f, inst.healSpeed) * .5f;
         }
         else
         {

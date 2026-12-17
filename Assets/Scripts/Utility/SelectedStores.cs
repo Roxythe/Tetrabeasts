@@ -102,6 +102,7 @@ public static class SettingsStore
     private const string KeyCursor = "Settings_CursorScale";
     private const string KeyCombatLog = "Settings_CombatLogEnabled";
     private const string KeySkipIntro = "Settings_SkipIntro";
+    public const string KeySkipCommanderIntro = "Settings_SkipCommanderIntro";
     public const string KeySongPopup = "Settings_SongPopupEnabled";
     public const string KeyMarathonCompareRewards = "Settings_MarathonCompareRewards";
 
@@ -177,6 +178,14 @@ public static class SettingsStore
     }
 
     public const bool DefaultSkipIntro = false;
+
+    public static bool LoadSkipCommanderIntro() => PlayerPrefs.GetInt(KeySkipCommanderIntro, 0) == 1;
+
+    public static void SaveSkipCommanderIntro(bool enabled)
+    {
+        PlayerPrefs.SetInt(KeySkipCommanderIntro, enabled ? 1 : 0);
+        PlayerPrefsSaveScheduler.QueueSave();
+    }
 
     public static bool LoadSkipIntroEnabled() =>
         PlayerPrefs.GetInt(KeySkipIntro, DefaultSkipIntro ? 1 : 0) == 1;

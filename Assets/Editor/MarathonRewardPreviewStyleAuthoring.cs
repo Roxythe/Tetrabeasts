@@ -32,7 +32,7 @@ public static class MarathonRewardPreviewStyleAuthoring
             var sourceImage = ((GameObject)serialized.FindProperty("previewBox").objectReferenceValue).GetComponent<Image>();
             var sourceText = (TMP_Text)serialized.FindProperty("previewText").objectReferenceValue;
             target.previewBuffColor = ((TMP_Text)serialized.FindProperty("buffTitleText").objectReferenceValue).color;
-            target.previewDebuffColor = ((TMP_Text)serialized.FindProperty("debuffTitleText").objectReferenceValue).color;
+            target.previewDebuffColor = new Color(1f, .34f, .32f);
             for (int i = 0; i < target.previewPanels.Length; i++)
             {
                 var panel = target.previewPanels[i];

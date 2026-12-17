@@ -20,10 +20,10 @@ public class HelpTopicButtonUI : MonoBehaviour
         var colors = defaultColors;
         if (selected)
         {
-            colors.normalColor = new Color(.35f, 1f, .45f, 1f);
-            colors.highlightedColor = new Color(.65f, 1f, .7f, 1f);
+            colors.normalColor = new Color32(169, 107, 255, 255);
+            colors.highlightedColor = new Color32(199, 159, 255, 255);
             colors.selectedColor = colors.highlightedColor;
-            colors.pressedColor = new Color(.2f, .8f, .3f, 1f);
+            colors.pressedColor = new Color32(142, 84, 222, 255);
         }
         button.colors = colors;
     }

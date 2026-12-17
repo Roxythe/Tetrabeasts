@@ -24,7 +24,7 @@ public sealed class MarathonRewardUI : MonoBehaviour
     public RectTransform[] previewPanels;
     public TMP_Text[] previewLabels;
     public Color previewBuffColor = new Color(.15641688f, .4393744f, .8962264f);
-    public Color previewDebuffColor = new Color(.8679245f, 0f, 0f);
+    public Color previewDebuffColor = new Color(1f, .34f, .32f);
     public Toggle compareAllToggle;
     public RectTransform content;
     public Vector2 contentSize = new Vector2(1120f, 900f);
@@ -54,7 +54,7 @@ public sealed class MarathonRewardUI : MonoBehaviour
         confirmButton.onClick.AddListener(Confirm);
         if (compareAllToggle) compareAllToggle.onValueChanged.AddListener(SetCompareAll);
     }
-    public static Pair[] RollPairs(RunModifierSO[] buffs, RunModifierSO[] debuffs)
+    public static Pair[] RollPairs(RunModifierSO[] buffs, RunModifierSO[] debuffs, float luck = 0, float misfortune = 0)
     {
         var available = new List<Pair>();
         var seen = new HashSet<(RunModifierSO, RunModifierSO)>();
@@ -68,6 +68,14 @@ public sealed class MarathonRewardUI : MonoBehaviour
                 }
         var result = new List<Pair>();
         float[] weights = { 55f, 25f, 12f, 6f, 2f };
+        // Preserve the original odds at zero. Each 100 points gives the next tier
+        // 50% more relative weight. Match the standard reward stat cap of 200.
+        float[] debuffWeights = new float[weights.Length];
+        for (int tier = 0; tier < weights.Length; tier++)
+        {
+            weights[tier] *= Mathf.Pow(1.5f, tier * Mathf.Clamp(luck, 0, 200) / 100f);
+            debuffWeights[tier] = Mathf.Pow(1.5f, tier * Mathf.Clamp(misfortune, 0, 200) / 100f);
+        }
         for (int i = 0; i < 3 && available.Count > 0; i++)
         {
             var rarities = new List<RunModRarity>();
@@ -78,7 +86,15 @@ public sealed class MarathonRewardUI : MonoBehaviour
             var rarity = rarities[rarities.Count - 1];
             foreach (var r in rarities) { roll -= weights[(int)r]; if (roll <= 0f) { rarity = r; break; } }
             var candidates = available.FindAll(p => Rarity(p.buff) == rarity);
-            var chosen = candidates[UnityEngine.Random.Range(0, candidates.Count)];
+            total = 0;
+            foreach (var pair in candidates) total += debuffWeights[(int)Rarity(pair.debuff)];
+            roll = UnityEngine.Random.value * total;
+            var chosen = candidates[candidates.Count - 1];
+            foreach (var pair in candidates)
+            {
+                roll -= debuffWeights[(int)Rarity(pair.debuff)];
+                if (roll <= 0) { chosen = pair; break; }
+            }
             result.Add(chosen); available.Remove(chosen);
         }
         return result.ToArray();
@@ -110,26 +126,25 @@ public sealed class MarathonRewardUI : MonoBehaviour
     public void ConfigureCardArt(int index, Color upper, Color lower)
     {
         var card = (RectTransform)choices[index].transform;
-        // The inter-section gap belongs to the debuff's rarity, above its artwork.
+        // Full-card rarity fills bleed through translucent art. Only draw the gaps.
         var section = buffBackgrounds[index].rectTransform;
-        float boundary = Mathf.InverseLerp(card.rect.yMin, card.rect.yMax,
-            card.InverseTransformPoint(section.TransformPoint(new Vector3(0, section.rect.yMin))).y);
-        void Backing(string name, float bottom, float top, Color rarity)
+        var header = (RectTransform)card.Find("Rarity Backing");
+        var existing = card.Find("Buff Rarity Backing");
+        var strip = existing ? existing.GetComponent<Image>() : null;
+        if (!strip)
         {
-            var existing = card.Find(name);
-            var image = existing ? existing.GetComponent<Image>() : null;
-            if (!image)
-            {
-                image = new GameObject(name, typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-                image.transform.SetParent(card, false);
-            }
-            image.rectTransform.anchorMin = new Vector2(0, bottom); image.rectTransform.anchorMax = new Vector2(1, top);
-            image.rectTransform.offsetMin = image.rectTransform.offsetMax = Vector2.zero;
-            image.color = new Color(rarity.r, rarity.g, rarity.b, 1);
-            image.raycastTarget = false; image.transform.SetAsFirstSibling();
+            strip = new GameObject("Buff Rarity Backing", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            strip.transform.SetParent(card, false);
         }
-        Backing("Buff Rarity Backing", boundary, 1, upper);
-        Backing("Debuff Rarity Backing", 0, boundary, lower);
+        var oldBacking = card.Find("Debuff Rarity Backing");
+        if (oldBacking) oldBacking.gameObject.SetActive(false);
+        float start = section.anchoredPosition.y + section.rect.yMax;
+        float end = header.anchoredPosition.y + header.rect.yMin;
+        strip.rectTransform.anchorMin = strip.rectTransform.anchorMax = Vector2.one * .5f;
+        strip.rectTransform.anchoredPosition = new Vector2(0, (start + end) * .5f);
+        strip.rectTransform.sizeDelta = new Vector2(section.rect.width, Mathf.Max(0, end - start));
+        strip.color = upper;
+        strip.raycastTarget = false;
         var dividerObject = card.Find("Blended Divider");
         var divider = dividerObject ? dividerObject.GetComponent<MarathonSelectionBorder>() : null;
         if (!divider)
@@ -145,6 +160,7 @@ public sealed class MarathonRewardUI : MonoBehaviour
         divider.rectTransform.sizeDelta = new Vector2(section.rect.width, Mathf.Max(0, gapTop - gapBottom));
         divider.fillRectangle = true; divider.gradientReference = card; divider.pixelsPerSecond = 0; divider.raycastTarget = false;
         divider.SetRarities(upper, lower, bad);
+        cards[index].SetSurfaces(header.GetComponent<Image>(), strip, divider, buffBackgrounds[index], debuffBackgrounds[index]);
         RewardIconBackdrop.Attach(buffIcons[index], upper);
         RewardIconBackdrop.Attach(debuffIcons[index], lower).isDebuff = true;
         if (previewLabels != null && index < previewLabels.Length && previewLabels[index])
@@ -216,7 +232,8 @@ public sealed class MarathonRewardUI : MonoBehaviour
             selectionOutlines[i].enabled = false;
             cards[i].ResetState();
             if (previewLabels != null && i < previewLabels.Length && previewLabels[i])
-                previewLabels[i].text = Describe(p.buff, null) + "\n" + Describe(p.debuff, p.buff as RunModifier);
+                previewLabels[i].text = Describe(p.buff, null) + "\n" +
+                    OutlineDebuff(previewLabels[i], Describe(p.debuff, p.buff as RunModifier));
         }
         transform.SetAsLastSibling();
         UIPanelTransition.Show(gameObject);
@@ -227,6 +244,29 @@ public sealed class MarathonRewardUI : MonoBehaviour
         navigator.SetNavigationRoot(gameObject);
         if (EventSystem.current && pairs.Length > 0) EventSystem.current.SetSelectedGameObject(choices[0].gameObject);
     }
+    string OutlineDebuff(TMP_Text label, string value)
+    {
+        string tag = "<color=#" + ColorUtility.ToHtmlStringRGB(previewDebuffColor) + ">";
+        int start = value.IndexOf(tag, StringComparison.Ordinal);
+        if (start < 0) return value;
+        int end = value.IndexOf("</color>", start, StringComparison.Ordinal);
+        if (end < 0) return value;
+        // TMP resolves inline material names by uppercase hash. Share one per font atlas.
+        var source = label.fontSharedMaterial;
+        if (!source || !source.HasProperty("_OutlineWidth")) return value;
+        string key = "MARATHONRED" + source.GetInstanceID();
+        int hash = TMP_TextUtilities.GetSimpleHashCode(key);
+        if (!MaterialReferenceManager.TryGetMaterial(hash, out var material))
+        {
+            material = new Material(source) { name = key };
+            material.SetColor("_OutlineColor", Color.black);
+            material.SetFloat("_OutlineWidth", .22f);
+            material.EnableKeyword("OUTLINE_ON");
+            MaterialReferenceManager.AddFontMaterial(hash, material);
+        }
+        return value.Insert(end, "</material>").Insert(start + tag.Length, "<material=\"" + key + "\">");
+    }
+
     void Select(int index)
     {
         if (!awaitingConfirmation) return;
