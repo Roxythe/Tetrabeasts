@@ -321,7 +321,7 @@ public sealed class SteamInputService : MonoBehaviour
                 return;
             }
 
-            string manifestPath = Path.Combine(Application.streamingAssetsPath, ManifestFileName);
+            string manifestPath = Path.GetFullPath(Path.Combine(Application.streamingAssetsPath, ManifestFileName));
             if (File.Exists(manifestPath))
             {
                 bool manifestSet = SteamInput.SetInputActionManifestFilePath(manifestPath);

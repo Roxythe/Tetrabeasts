@@ -19,7 +19,6 @@ public sealed class MarathonCastleSummaryUI : MonoBehaviour
     float presentationElapsed, rollSeconds;
     bool presenting;
     bool paused;
-    float alphaBeforePause;
     public sealed class RewardLine
     {
         public string text, unitName;
@@ -142,8 +141,6 @@ public sealed class MarathonCastleSummaryUI : MonoBehaviour
     {
         if (!gameObject.activeSelf || paused == value) return;
         paused = value;
-        if (paused) alphaBeforePause = group.alpha;
-        group.alpha = paused ? 0 : alphaBeforePause;
         foreach (var effect in GetComponentsInChildren<SquadLevelUpFireworks>())
             effect.SetPaused(value);
     }

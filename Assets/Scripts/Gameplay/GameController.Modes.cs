@@ -216,6 +216,23 @@ public partial class GameController
     {
         if (marathonCurtain) marathonCurtain.AnimationPaused = paused;
         if (marathonCastleSummary) marathonCastleSummary.SetPaused(paused);
+
+        // While frozen, use the UI canvas hierarchy so the pause menu and its
+        // submenus draw over the current curtain frame and any partial summary fade.
+        SetPresentationLayer(marathonCurtain);
+        SetPresentationLayer(marathonCastleSummary);
+
+        void SetPresentationLayer(Component layer)
+        {
+            if (!layer || !pausePanel) return;
+            var canvas = layer.GetComponent<Canvas>();
+            if (paused)
+            {
+                layer.transform.SetAsLastSibling();
+                layer.transform.SetSiblingIndex(pausePanel.transform.GetSiblingIndex());
+            }
+            canvas.overrideSorting = !paused;
+        }
     }
 
     IEnumerator MarathonCastleTransition()
@@ -373,6 +390,7 @@ public partial class GameController
     }
     void ResetModeProgress()
     {
+        if (marathonTransitionActive && isPaused) SetMarathonPresentationPaused(false);
         if (marathonTransitionRoutine != null)
         {
             StopCoroutine(marathonTransitionRoutine);

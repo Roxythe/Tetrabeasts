@@ -17,10 +17,7 @@ public sealed class MarathonCurtainTransition : MonoBehaviour
         set
         {
             animationPaused = value;
-            // The curtain sorts above the pause menu. Keep its sampled frame for resume.
-            var group = GetComponent<CanvasGroup>();
-            group.alpha = value ? 0 : 1;
-            group.blocksRaycasts = !value;
+            GetComponent<CanvasGroup>().blocksRaycasts = !value;
             if (value && pulley) pulley.Pause();
         }
     }

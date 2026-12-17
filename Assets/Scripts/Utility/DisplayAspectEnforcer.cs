@@ -10,7 +10,8 @@ public sealed class DisplayAspectEnforcer : MonoBehaviour
     const int TargetHeight = 1080;
     const float TargetAspect = (float)TargetWidth / TargetHeight;
     const int BarSortingOrder = 32767;
-    const float AspectTolerance = 0.001f;
+    // Small window and Game View differences shouldn't produce thin black strips.
+    const float AspectTolerance = TargetAspect * 0.015f;
     const float CameraRefreshSeconds = 0.5f;
 
     static DisplayAspectEnforcer _instance;

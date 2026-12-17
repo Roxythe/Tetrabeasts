@@ -58,7 +58,7 @@ public sealed class GrockAura : MaskableGraphic
         {
             float t = ring / 6f;
             float d = width * t;
-            Color tint = new Color(.06f, .44f, 1f, (1f - t) * (1f - t));
+            Color tint = new Color(.79f, .53f, 1f, (1f - t) * (1f - t));
             mesh.AddVert(new Vector2(r.xMin + d, r.yMin + d), tint, Vector2.zero);
             mesh.AddVert(new Vector2(r.xMin + d, r.yMax - d), tint, Vector2.zero);
             mesh.AddVert(new Vector2(r.xMax - d, r.yMax - d), tint, Vector2.zero);

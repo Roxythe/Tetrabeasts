@@ -116,7 +116,18 @@ public partial class VolumePanelUI : MonoBehaviour
         if (combatLogToggle) combatLogToggle.onValueChanged.AddListener(SetCombatLogVisible);
         if (skipIntroToggle) skipIntroToggle.onValueChanged.AddListener(SetSkipIntroEnabled);
         if (skipCommanderIntroToggle) skipCommanderIntroToggle.onValueChanged.AddListener(SettingsStore.SaveSkipCommanderIntro);
+        ConfigureCheckboxPulse(combatLogToggle);
+        ConfigureCheckboxPulse(skipIntroToggle);
+        ConfigureCheckboxPulse(skipCommanderIntroToggle);
         HookControlsPanelCallbacks();
+    }
+
+    static void ConfigureCheckboxPulse(Toggle toggle)
+    {
+        if (!toggle || !toggle.targetGraphic) return;
+        var feedback = UIButtonTargetVisual.Ensure(toggle.gameObject);
+        feedback.SetPulseTargets(toggle.targetGraphic.rectTransform);
+        feedback.SetTargetPulseScale(1.18f);
     }
 
     void OnEnable()
@@ -2042,12 +2053,14 @@ public partial class VolumePanelUI : MonoBehaviour
 
         if (selectedToggle && selectedToggle.gameObject.activeInHierarchy)
         {
+            bool boxOnLeft = selectedToggle == combatLogToggle || selectedToggle == skipIntroToggle ||
+                selectedToggle == skipCommanderIntroToggle;
             PositionSelectionArrow(
                 GetToggleBoxRect(selectedToggle),
-                new Vector2(1f, 0.5f),
+                new Vector2(boxOnLeft ? 0f : 1f, 0.5f),
                 new Vector2(0.5f, 0.5f),
-                new Vector2(selectionArrowSideOffset, 0f),
-                -90f);
+                new Vector2(boxOnLeft ? -selectionArrowSideOffset : selectionArrowSideOffset, 0f),
+                boxOnLeft ? 90f : -90f);
             return;
         }
 

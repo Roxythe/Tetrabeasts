@@ -318,6 +318,9 @@ public class EnemyCastleUI : MonoBehaviour
         if (!shakeOnDamage || appliedDamage <= 0)
             return;
 
+        // A hit after the shake settles starts a fresh burst, even within the history window.
+        if (_damageShakeRemaining <= 0f)
+            ClearDamageShakeHistory();
         int recentDamage = RecordRecentDamageShakeHit(appliedDamage, Time.unscaledTime);
 
         // Marathon castle health grows much faster than individual attacks. Keep
@@ -330,7 +333,8 @@ public class EnemyCastleUI : MonoBehaviour
         float seconds = Mathf.Lerp(minDamageShakeSeconds, maxDamageShakeSeconds, intensity);
         // Rapid volleys should remain punchier even once the damage curve saturates.
         float burstBoost = 1f + Mathf.Min(0.65f, (_recentDamageShakeHits.Count - 1) * 0.13f);
-        pixels *= burstBoost;
+        const float impactScale = 0.85f;
+        pixels *= impactScale * burstBoost;
         seconds *= Mathf.Lerp(1f, 1.2f, (burstBoost - 1f) / 0.65f);
 
         _damageShakePixels = Mathf.Max(pixels, _damageShakePixels *
