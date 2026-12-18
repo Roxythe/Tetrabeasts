@@ -753,7 +753,7 @@ MonoBehaviour:
   gameController: {fileID: 0}
   unchangedColor: {r: 1, g: 1, b: 1, a: 1}
   positiveColor: {r: 0, g: 0.9811321, b: 0, a: 1}
-  negativeColor: {r: 1, g: 0, b: 0, a: 1}
+  negativeColor: {r: 1, g: 0.38, b: 0.34, a: 1}
   headerColor: {r: 1, g: 0.8549239, b: 0, a: 1}
   shopBuffSourceColor: {r: 0.38, g: 0.95, b: 1, a: 1}
   passiveSourceColor: {r: 0.54, g: 1, b: 0.46, a: 1}
@@ -1200,7 +1200,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0, b: 0, a: 0.6117647}
+  m_Color: {r: 0, g: 0, b: 0, a: 0}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1283,8 +1283,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 20, y: 0}
+  m_AnchoredPosition: {x: 43, y: 17.060059}
+  m_SizeDelta: {x: 20, y: 17.0601}
   m_Pivot: {x: 1, y: 1}
 --- !u!222 &6460830223528918884
 CanvasRenderer:

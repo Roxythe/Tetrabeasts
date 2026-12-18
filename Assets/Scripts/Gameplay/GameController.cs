@@ -308,6 +308,8 @@ public partial class GameController : MonoBehaviour
     public TMP_Text activateSpecialGaugeText;
     [SerializeField] AudioClip specialGaugeFullSFX;
     [SerializeField, Range(0f, 1f)] float specialGaugeFullSFXVolume = 1f;
+    [SerializeField] AudioClip commanderActivationSFX;
+    [SerializeField, Range(0f, 1f)] float commanderActivationSFXVolume = 0.7f;
     [SerializeField, Range(0f, 1f)] float rowClearSpecialGaugeGainMultiplier = 0.75f;
 
     [SerializeField] bool specialUseFieryGradient = true;
@@ -1394,9 +1396,9 @@ public partial class GameController : MonoBehaviour
 
         ResetRunGridToBase();
         ApplyRunGridSize(currentLevel);
-        InitLevel(currentLevel, spawnEnvironment: saveData.marathonSnapshot == null);
-        if (IsMarathon && saveData.marathonProgressVersion > 0 && enemyCastleUI)
-            enemyCastleUI.RestoreHealth(saveData.marathonCastleHP);
+        int? savedCastleHP = IsMarathon && saveData.marathonProgressVersion > 0
+            ? saveData.marathonCastleHP : null;
+        InitLevel(currentLevel, spawnEnvironment: saveData.marathonSnapshot == null, savedCastleHP: savedCastleHP);
 
         unitLives = Mathf.Clamp(saveData.unitLives, 0, EffectiveMaxUnitLives);
         SetupUnitLivesUI();
@@ -3824,7 +3826,7 @@ public partial class GameController : MonoBehaviour
                childName.StartsWith("AttackExplosion", System.StringComparison.Ordinal);
     }
 
-    void InitLevel(int levelIndex, bool spawnEnvironment = true)
+    void InitLevel(int levelIndex, bool spawnEnvironment = true, int? savedCastleHP = null)
     {
         if (GameModeStore.Current == RunGameMode.Standard && castlesByLevel != null && castlesByLevel.Length > 0 && levelIndex >= castlesByLevel.Length - 1)
             GameModeStore.MarkFinalLevelReached(selectedCharacter);
@@ -3865,7 +3867,8 @@ public partial class GameController : MonoBehaviour
                 forceInfiniteHealth,
                 forceBossLevel,
                 IsMarathon ? MarathonCastleHealth(levelIndex, modeAssets ? modeAssets.marathonCastleStartingHealth : 1000f,
-                    modeAssets ? modeAssets.marathonCastleHealthGrowth : 1.35f) : 0);
+                    modeAssets ? modeAssets.marathonCastleHealthGrowth : 1.35f) : 0,
+                savedCastleHP);
 
             _castleData = data;
 

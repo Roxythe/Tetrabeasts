@@ -103,8 +103,11 @@ public static class LightningSpecialValidation
                     var tile = board.InstantiateTileUI(Color.cyan);
                     tile.anchoredPosition = board.CellToAnchoredPos(cell); board.Place(cell, tile);
                 }
-                var trap = new Vector2Int(3, 0);
-                board.SetFloorEffect(trap, Board.FloorEffectType.Spike, 1, 1, -1);
+                int row = 0;
+                foreach (Board.FloorEffectType type in Enum.GetValues(typeof(Board.FloorEffectType)))
+                    Check(board.SetFloorEffect(new Vector2Int(3, row++), type, 1, 1, -1), $"Could not place {type}.");
+                Check(board.AddBossLightning(new Vector2Int(3, 0), 1, 1, 3), "Boss lightning must overlap a floor effect.");
+                Check(board.AddBossLightning(new Vector2Int(3, 11), 1, 1, 3), "Place lightning above impact.");
                 board.SetFloorEffect(new Vector2Int(4, 0), Board.FloorEffectType.Spike, 1, 1, -1);
                 if (restored)
                 {
@@ -115,7 +118,8 @@ public static class LightningSpecialValidation
                     board.RestoreMarathonBoard(saved, new MatchSnapshotAssets());
                 }
                 var placed = (Dictionary<Vector2Int, RectTransform>)Get(board, "placed");
-                var affected = new List<Vector2Int>(targets) { trap };
+                var affected = Enumerable.Range(0, board.height).Select(y => new Vector2Int(3, y)).ToList();
+                Check(affected.Count(board.HasFloorEffect) == row + 1, "Missing test floor effects before strike.");
                 cascade = (IEnumerator)Call(board, "AnimateSpecialDestruction", SpecialType.Bolt, new Vector2Int(3, 10), targets, affected, new Func<float>(() => .05f));
                 for (int i = 0; i < 3; i++) Check(cascade.MoveNext(), "Lightning must animate before resolution.");
                 Check(placed[targets[0]].GetComponent<CanvasGroup>().alpha == 1, "The initial flash must precede destruction.");
@@ -128,14 +132,12 @@ public static class LightningSpecialValidation
                 while (cascade.MoveNext()) Check(++steps <= 21, "The cascade must finish with the strike.");
                 Check(steps == 21, "The flash, travelling spark and fade should take 1.02 seconds.");
                 ((IDisposable)cascade).Dispose(); cascade = null;
-                // Runtime trap cleanup uses deferred Destroy; preview objects are editor-owned.
-                var spike = board.transform.Find("UnderlayRoot/Spike_3_0");
-                if (spike) Object.DestroyImmediate(spike.gameObject);
                 board.ApplySpecialToEnvironment(affected, SpecialType.Bolt);
+                Check(!affected.Any(board.HasFloorEffect), "Lightning must remove all floor effects in the column.");
                 board.RemoveCellsAndFall(targets, out var removed, out _, out _, settleImmediately: false);
                 Check(removed.Count == targets.Count && targets.All(c => !placed.ContainsKey(c)), "All targeted column tiles must be removed.");
-                Check(placed.ContainsKey(neighbor) && board.HasFloorEffect(new Vector2Int(4, 0)) && !board.HasFloorEffect(trap),
-                    "Lightning must clear the struck trap while preserving the adjacent column.");
+                Check(placed.ContainsKey(neighbor) && board.HasFloorEffect(new Vector2Int(4, 0)),
+                    "Lightning must preserve the adjacent column.");
                 Check(!board.IsSpecialAnimating && !board.GetComponentInChildren<LightningColumnSpark>(), "Cascade must release its lock and clean up its spark.");
             }
 

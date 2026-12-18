@@ -93,8 +93,16 @@ public static class MarathonTransitionValidation
         var save = new TempRunSaveStore.SaveData { marathonProgressVersion = 1, marathonRewardLevel = 7, currentLevel = 2, marathonCastleHP = 1234 };
         var restored = JsonUtility.FromJson<TempRunSaveStore.SaveData>(JsonUtility.ToJson(save));
         Check(restored.marathonRewardLevel == 7 && restored.currentLevel == 2 && restored.marathonCastleHP == 1234, "Progress must round-trip independently.");
-        enemy.RestoreHealth(restored.marathonCastleHP);
+        var gauge = new GameObject("Saved castle gauge", typeof(RectTransform), typeof(Slider), typeof(GaugeLiquidMotion));
+        gauge.transform.SetParent(enemy.transform, false);
+        enemy.healthBarSlider = gauge.GetComponent<Slider>();
+        enemy.castleImage = new GameObject("Saved castle wall", typeof(Image)).GetComponent<Image>();
+        enemy.castleImage.transform.SetParent(enemy.transform, false);
+        enemy.InitCastle(data, 3, 1, false, false, 3000, restored.marathonCastleHP);
         Check(enemy.currentHP == 1234, "Saved castle damage must be restored.");
+        Check(Mathf.Approximately(enemy.healthBarSlider.value, 1234f), "Saved HP must display before the first frame.");
+        Check((int)typeof(EnemyCastleUI).GetField("_lastStageIndex", Private).GetValue(enemy) == 2,
+            "Saved wall damage must establish the initial stage for future hits.");
         var inactive = new GameObject("Inactive test controller"); inactive.SetActive(false);
         var game = inactive.AddComponent<GameController>();
         Set(game, "modeAssets", config); Set(game, "currentLevel", 9); Set(game, "marathonRewardLevel", 0);

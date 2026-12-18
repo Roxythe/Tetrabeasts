@@ -24,7 +24,7 @@ public class GameplayStatsPanelUI : MonoBehaviour
     [SerializeField] GameController gameController;
     [SerializeField] Color unchangedColor = Color.white;
     [SerializeField] Color positiveColor = new Color(0.35f, 1f, 0.35f, 1f);
-    [SerializeField] Color negativeColor = new Color(1f, 0.25f, 0.25f, 1f);
+    [SerializeField] Color negativeColor = new Color(1f, 0.38f, 0.34f, 1f);
     [SerializeField] Color headerColor = new Color(1f, 0.84f, 0.25f, 1f);
     [SerializeField] Color shopBuffSourceColor = new Color(0.38f, 0.95f, 1f, 1f);
     [SerializeField] Color passiveSourceColor = new Color(0.54f, 1f, 0.46f, 1f);

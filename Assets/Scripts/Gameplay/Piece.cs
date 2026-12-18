@@ -1116,7 +1116,7 @@ public partial class Piece : MonoBehaviour
 
                 case SpecialType.Bolt:
                     {
-                        // Entire column including empty cells (for spike clearing)
+                        // Floor effects can occupy empty cells anywhere in the column.
                         for (int y = 0; y < board.height; y++)
                         {
                             var c = new Vector2Int(center.x, y);
@@ -1158,26 +1158,6 @@ public partial class Piece : MonoBehaviour
                                 envAffected.Add(new Vector2Int(x, y));
                         break;
                     }
-            }
-
-            var affectedEnv = new List<Vector2Int>();
-
-            if (data.special == SpecialType.Bomb)
-            {
-                for (int dy = -1; dy <= 1; dy++)
-                    for (int dx = -1; dx <= 1; dx++)
-                    {
-                        var c = new Vector2Int(center.x + dx, center.y + dy);
-                        if (board.InBounds(c)) affectedEnv.Add(c);
-                    }
-            }
-            else if (data.special == SpecialType.Bolt)
-            {
-                for (int y = center.y - 1; y >= 0; y--)
-                {
-                    var c = new Vector2Int(center.x, y);
-                    if (board.InBounds(c)) affectedEnv.Add(c);
-                }
             }
 
             if (AudioManager.I && data.specialSFX) AudioManager.I.PlaySFX(data.specialSFX);

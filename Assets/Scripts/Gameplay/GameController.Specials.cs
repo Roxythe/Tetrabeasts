@@ -30,18 +30,21 @@ public partial class GameController
 
         PlayerCharacterData character = selectedCharacter;
         TrackSpecialActivation(character);
+        if (AudioManager.I && commanderActivationSFX)
+            AudioManager.I.PlaySFX(commanderActivationSFX, commanderActivationSFXVolume, jitter: false);
+
         if (SettingsStore.LoadSkipCommanderIntro())
         {
             ApplySpecialGameplayEffect(character);
             return;
         }
-        PlaySpecialAbilityActivationSFX(character);
+        PlayCommanderIntroSFX(character);
 
         _specialAbilityCinematicActive = true;
         _specialAbilityCinematicCR = StartCoroutine(ActivateSpecialRoutine(character));
     }
 
-    void PlaySpecialAbilityActivationSFX(PlayerCharacterData character)
+    void PlayCommanderIntroSFX(PlayerCharacterData character)
     {
         if (AudioManager.I && character && character.specialAbilityAnimationSFX)
             AudioManager.I.PlaySpecialAbilityAnimationSFX(character.specialAbilityAnimationSFX, character.specialAbilityAnimationSFXVolume);

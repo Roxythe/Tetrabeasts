@@ -29759,6 +29759,8 @@ MonoBehaviour:
   activateSpecialGaugeText: {fileID: 226153486}
   specialGaugeFullSFX: {fileID: 8300000, guid: 486a368031111fa438596c90fb332d33, type: 3}
   specialGaugeFullSFXVolume: 1
+  commanderActivationSFX: {fileID: 8300000, guid: 1e23528dac3242b7ad7200785c7d50be, type: 3}
+  commanderActivationSFXVolume: 0.7
   rowClearSpecialGaugeGainMultiplier: 0.75
   specialUseFieryGradient: 1
   specialPulseScale: 1.15

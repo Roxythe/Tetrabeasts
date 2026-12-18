@@ -4677,29 +4677,35 @@ public partial class Board : MonoBehaviour
         return true;
     }
 
+    static void DestroyFloorVisual(GameObject visual)
+    {
+        if (Application.isPlaying) Destroy(visual);
+        else DestroyImmediate(visual);
+    }
+
     public void ClearFloorEffect(Vector2Int cell)
     {
         floorEffects.Remove(cell);
 
-        if (poisonBorders.TryGetValue(cell, out var p) && p) Destroy(p.gameObject);
+        if (poisonBorders.TryGetValue(cell, out var p) && p) DestroyFloorVisual(p.gameObject);
         poisonBorders.Remove(cell);
 
-        if (fireBorders.TryGetValue(cell, out var f) && f) Destroy(f.gameObject);
+        if (fireBorders.TryGetValue(cell, out var f) && f) DestroyFloorVisual(f.gameObject);
         fireBorders.Remove(cell);
 
-        if (spikeVisuals.TryGetValue(cell, out var sv) && sv != null && sv.root) Destroy(sv.root.gameObject);
+        if (spikeVisuals.TryGetValue(cell, out var sv) && sv != null && sv.root) DestroyFloorVisual(sv.root.gameObject);
         spikeVisuals.Remove(cell);
 
-        if (lightningBorders.TryGetValue(cell, out var l) && l) Destroy(l.gameObject);
+        if (lightningBorders.TryGetValue(cell, out var l) && l) DestroyFloorVisual(l.gameObject);
         lightningBorders.Remove(cell);
 
-        if (teleportVisuals.TryGetValue(cell, out var tv) && tv != null && tv.root) Destroy(tv.root.gameObject);
+        if (teleportVisuals.TryGetValue(cell, out var tv) && tv != null && tv.root) DestroyFloorVisual(tv.root.gameObject);
         teleportVisuals.Remove(cell);
 
-        if (zipPadVisuals.TryGetValue(cell, out var zv) && zv != null && zv.root) Destroy(zv.root.gameObject);
+        if (zipPadVisuals.TryGetValue(cell, out var zv) && zv != null && zv.root) DestroyFloorVisual(zv.root.gameObject);
         zipPadVisuals.Remove(cell);
 
-        if (floorTintUnderlays.TryGetValue(cell, out var tint) && tint) Destroy(tint.gameObject);
+        if (floorTintUnderlays.TryGetValue(cell, out var tint) && tint) DestroyFloorVisual(tint.gameObject);
         floorTintUnderlays.Remove(cell);
         ClearSecondaryTintUnderlay(cell);
     }
@@ -4748,11 +4754,9 @@ public partial class Board : MonoBehaviour
             foreach (var c in affectedCells)
             {
                 if (!InBounds(c)) continue;
-                if (floorEffects.TryGetValue(c, out var fx) &&
-                    (fx.type == FloorEffectType.Spike || fx.type == FloorEffectType.ZipPad))
-                {
-                    ClearFloorEffect(c);
-                }
+                if (floorEffects.ContainsKey(c)) ClearFloorEffect(c);
+                // Boss lightning can overlap another floor effect on the same cell.
+                if (bossLightningEffects.ContainsKey(c)) ClearBossLightning(c);
 
                 if (obstacles.TryGetValue(c, out var obs) && obs.type == ObstacleType.HardenedLava)
                     DestroyObstacleImmediate(c);
@@ -5693,7 +5697,7 @@ public partial class Board : MonoBehaviour
     void ClearSecondaryTintUnderlay(Vector2Int cell)
     {
         if (floorSecondaryTintUnderlays.TryGetValue(cell, out var img) && img)
-            Destroy(img.gameObject);
+            DestroyFloorVisual(img.gameObject);
 
         floorSecondaryTintUnderlays.Remove(cell);
     }

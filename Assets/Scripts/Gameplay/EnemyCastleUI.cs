@@ -96,7 +96,8 @@ public class EnemyCastleUI : MonoBehaviour
         InitCastle(data, levelNumber, hpMult, false, false);
     }
 
-    public void InitCastle(CastleData data, int levelNumber, float hpMult, bool forceInfiniteHealth, bool forceBossLevel, int maxHpOverride = 0)
+    public void InitCastle(CastleData data, int levelNumber, float hpMult, bool forceInfiniteHealth, bool forceBossLevel,
+        int maxHpOverride = 0, int? savedCastleHP = null)
     {
         if (data == null)
         {
@@ -117,7 +118,7 @@ public class EnemyCastleUI : MonoBehaviour
         maxHP = _infiniteHealth
             ? baseMax
             : (int)System.Math.Clamp(System.Math.Round((double)baseMax * Mathf.Max(0.01f, hpMult)), 1d, 2000000000d);
-        currentHP = maxHP;
+        currentHP = Mathf.Clamp(savedCastleHP ?? maxHP, 0, maxHP);
         StopDamageShake();
         ClearDamageShakeHistory();
         CacheScreenShakeRoots();
@@ -134,15 +135,15 @@ public class EnemyCastleUI : MonoBehaviour
             healthBarSlider.wholeNumbers = false;
             healthBarSlider.minValue = 0;
             healthBarSlider.maxValue = _infiniteHealth ? 1f : maxHP;
-            SetHealthBarFill(1f, immediate: true);
         }
 
         CacheNormalHealthBarColorIfNeeded();
         SetInvulnerabilityVFX(false);
         SetMagicShieldActive(false);
 
+        // Establish the starting damage stage silently, including on a resumed run.
         _lastStageIndex = -1;
-        UpdateVisuals();
+        UpdateVisuals(immediate: true);
         SetupBossOverlay();
     }
 
@@ -152,12 +153,6 @@ public class EnemyCastleUI : MonoBehaviour
         ClearBossChannelAttackSprite(restoreIdle: false);
         StopDamageShake();
         ClearDamageShakeHistory();
-    }
-
-    public void RestoreHealth(int health)
-    {
-        currentHP = Mathf.Clamp(health, 0, maxHP);
-        UpdateVisuals();
     }
 
     public void RescaleHealth(int baseHealth, float multiplier)
@@ -274,15 +269,15 @@ public class EnemyCastleUI : MonoBehaviour
         else healthBarSlider.normalizedValue = Mathf.Clamp01(fraction);
     }
 
-    void UpdateVisuals()
+    void UpdateVisuals(bool immediate = false)
     {
         if (marathonProgress >= 0f)
         {
-            SetHealthBarFill(marathonFinalBoss ? 1f : 1f - marathonProgress);
+            SetHealthBarFill(marathonFinalBoss ? 1f : 1f - marathonProgress, immediate);
             if (healthBarText) healthBarText.text = marathonFinalBoss ? "\u221E" : Mathf.CeilToInt((1f - marathonProgress) * 100f) + "%";
             return;
         }
-        SetHealthBarFill(_infiniteHealth ? 1f : (float)currentHP / Mathf.Max(1, maxHP));
+        SetHealthBarFill(_infiniteHealth ? 1f : (float)currentHP / Mathf.Max(1, maxHP), immediate);
 
         if (healthBarText)
             healthBarText.text = _infiniteHealth ? "\u221E" : $"{currentHP} / {maxHP}";
