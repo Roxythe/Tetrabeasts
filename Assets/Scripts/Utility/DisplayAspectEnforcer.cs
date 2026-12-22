@@ -109,7 +109,10 @@ public sealed class DisplayAspectEnforcer : MonoBehaviour
         _lastScreenWidth = Mathf.Max(1, Screen.width);
         _lastScreenHeight = Mathf.Max(1, Screen.height);
 
-        Rect pixelFrame = CalculatePixelFrame(_lastScreenWidth, _lastScreenHeight);
+        // Gameplay scales its scenery to cover the window. Keep the menu framing separate.
+        Rect pixelFrame = SceneManager.GetActiveScene().name == "GameplayScene"
+            ? new Rect(0f, 0f, _lastScreenWidth, _lastScreenHeight)
+            : CalculatePixelFrame(_lastScreenWidth, _lastScreenHeight);
         UpdateBars(pixelFrame, _lastScreenWidth, _lastScreenHeight);
 
         if (forceCameraRefresh)

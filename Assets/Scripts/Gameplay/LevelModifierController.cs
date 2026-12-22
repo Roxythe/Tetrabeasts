@@ -168,6 +168,7 @@ public partial class LevelModifierController : MonoBehaviour
     {
         if (isChaosEffect) return;
         EnsureAnimatedBackgroundRefs();
+        FitGameplayBackgrounds();
         CaptureAnimatedBackgroundVideoSettings();
         if (ActiveModifier)
             ApplyResolvedBackgroundSprite();
@@ -2432,6 +2433,7 @@ public partial class LevelModifierController : MonoBehaviour
         animatedBackgroundPlayer.playOnAwake = false;
         animatedBackgroundPlayer.isLooping = !pingPongLoop;
         animatedBackgroundPlayer.renderMode = VideoRenderMode.RenderTexture;
+        animatedBackgroundPlayer.aspectRatio = VideoAspectRatio.FitOutside;
         _animatedBackgroundPlaybackPaused = false;
         ConfigureAnimatedBackgroundAudio();
 
@@ -2775,6 +2777,30 @@ public partial class LevelModifierController : MonoBehaviour
 
         float speed = GetAnimatedBackgroundPlaybackSpeed();
         animatedBackgroundPlayer.playbackSpeed = _animatedBackgroundReverse ? -speed : speed;
+    }
+
+    // This controller lives on the gameplay canvas. Its dimensions are in scaled
+    // UI units, while the background's immediate parent is only the castle header.
+    void OnRectTransformDimensionsChange()
+    {
+        if (Application.isPlaying && !isChaosEffect) FitGameplayBackgrounds();
+    }
+
+    void FitGameplayBackgrounds()
+    {
+        if (!backgroundOverrideImage || !(transform is RectTransform canvas)) return;
+        var image = backgroundOverrideImage.rectTransform;
+        if (image.anchorMin != image.anchorMax) return; // Leave stretch-layout fallbacks alone.
+
+        Vector2 size = canvas.rect.size;
+        if (size.x <= 0 || size.y <= 0) return;
+        // Cover both axes with the 16:9 render texture, allowing for castle shake.
+        const float margin = 30f;
+        const float aspect = 16f / 9f;
+        float height = Mathf.Max(size.y + 2 * margin, (size.x + 2 * margin) / aspect);
+        image.sizeDelta = new Vector2(height * aspect, height);
+        if (animatedBackgroundDisplay && animatedBackgroundDisplay.transform.parent == image.parent)
+            MatchAnimatedBackgroundRect(animatedBackgroundDisplay.rectTransform, image);
     }
 
     void PlaceAnimatedBackgroundDisplay()

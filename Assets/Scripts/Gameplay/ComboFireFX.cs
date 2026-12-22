@@ -1,156 +1,138 @@
+using System;
 using UnityEngine;
 using UnityEngine.UI;
 
-public sealed class ComboFireFX : MonoBehaviour
+[RequireComponent(typeof(CanvasRenderer))]
+public sealed class ComboFireFX : MaskableGraphic
 {
-    [SerializeField] private RectTransform root;
-    [SerializeField] private Image[] layers;
+    [SerializeField, Min(1)] int showAtCombo = 2;
+    [SerializeField, Min(2)] int fullFireAtCombo = 10;
 
-    [Header("Scaling")]
-    [SerializeField] private float baseScale = 1.0f;
-    [SerializeField] private float scalePerCombo = 0.06f;
-    [SerializeField, Min(0)] private int showAtCombo = 2;
-    [SerializeField] private float maxScale = 2.5f;
+    readonly byte[] pixels = new byte[ComboFlames.Width * ComboFlames.Height];
+    int combo;
+    float phase;
+    float flare;
+    float frameTime;
+    float Heat => Mathf.InverseLerp(showAtCombo, Mathf.Max(showAtCombo + 1, fullFireAtCombo), combo);
 
-    [Header("Color Flicker")]
-    [SerializeField] private float baseColorFlickerSpeed = 2.0f;
-    [SerializeField] private float flickerSpeedPerComboAboveThreshold = 0.2f;
-    [SerializeField] private float colorFlickerSpeedCap = 5.0f;
-    [SerializeField, Min(0.01f)] private float flickerSpeedRampTime = 0.25f;
-    [SerializeField, Range(0f, 1f)] private float colorFlickerAmount = 0.25f;
-
-    [Header("Layer Grouping")]
-    [SerializeField] private int[] groupSizes = { 1, 1, 1 }; 
-    [SerializeField] private float layerPhaseOffset = 0.77f;
-
-    [SerializeField] private Color yellow = new(1f, 0.78f, 0.10f, 0.85f);
-    [SerializeField] private Color orange = new(1f, 0.45f, 0.06f, 0.85f);
-    [SerializeField] private Color red = new(1f, 0.12f, 0.03f, 0.85f);
-
-    private int _combo;
-
-    private float _currentFlickerSpeed;
-    private float _targetFlickerSpeed;
-    private float _flickerSpeedVelocity;
-
-    private void Awake()
+    public void SetCombo(int value)
     {
-        if (!root) root = (RectTransform)transform;
-
-        _currentFlickerSpeed = baseColorFlickerSpeed;
-        _targetFlickerSpeed = baseColorFlickerSpeed;
-        _flickerSpeedVelocity = 0f;
-
-        ApplyVisibility();
-        ApplyScale();
-        ApplyColors();
+        if (value == combo) return;
+        flare = value > combo ? 1f : 0f;
+        combo = value;
+        if (combo < showAtCombo) phase = 0;
+        frameTime = 0;
+        SetVerticesDirty();
     }
 
-    public void SetCombo(int combo)
+    void Update()
     {
-        _combo = Mathf.Max(0, combo);
-
-        int above = Mathf.Max(0, _combo - showAtCombo);
-        float desired = baseColorFlickerSpeed + above * flickerSpeedPerComboAboveThreshold;
-        _targetFlickerSpeed = Mathf.Min(desired, colorFlickerSpeedCap);
-
-        if (_combo < showAtCombo)
-            _targetFlickerSpeed = baseColorFlickerSpeed;
-
-        ApplyVisibility();
-        ApplyScale();
-        ApplyColors();
+        if (combo < showAtCombo) return;
+        phase += Time.deltaTime * (4.2f + Heat * 2);
+        frameTime += Time.deltaTime;
+        if (frameTime < 1f / 16f) return;
+        frameTime %= 1f / 16f;
+        flare = Mathf.Max(0f, flare - .25f);
+        SetVerticesDirty();
     }
 
-    private void Update()
+    protected override void OnPopulateMesh(VertexHelper mesh)
     {
-        if (!root || layers == null || layers.Length == 0) return;
-
-        _currentFlickerSpeed = Mathf.SmoothDamp(
-            _currentFlickerSpeed,
-            _targetFlickerSpeed,
-            ref _flickerSpeedVelocity,
-            flickerSpeedRampTime,
-            Mathf.Infinity,
-            Time.unscaledDeltaTime
-        );
-
-        if (_combo < showAtCombo) return;
-
-        ApplyColors();
-    }
-
-    private void ApplyVisibility()
-    {
-        if (root) root.gameObject.SetActive(_combo >= showAtCombo);
-    }
-
-    private void ApplyScale()
-    {
-        if (!root) return;
-
-        int effective = Mathf.Max(0, _combo - showAtCombo);
-        float s = baseScale + (effective * scalePerCombo);
-        s = Mathf.Min(s, Mathf.Max(baseScale, maxScale));
-
-        root.localScale = new Vector3(s, s, 1f);
-        root.localRotation = Quaternion.identity;
-    }
-
-    private void ApplyColors()
-    {
-        if (layers == null || layers.Length == 0) return;
-
-        float t = Time.unscaledTime * _currentFlickerSpeed;
-
-        int idx = 0;
-        int band = 0;
-
-        var sizes = (groupSizes == null || groupSizes.Length == 0)
-            ? new[] { layers.Length }
-            : groupSizes;
-
-        while (idx < layers.Length)
+        mesh.Clear();
+        if (combo < showAtCombo) return;
+        ComboFlames.Draw(pixels, Heat, phase, flare);
+        Rect rect = rectTransform.rect;
+        float step = Mathf.Min(rect.width / ComboFlames.Width, rect.height / ComboFlames.Height);
+        // Batch adjacent pixels of the same shade into a single quad.
+        for (int y = 0; y < ComboFlames.Height; y++)
         {
-            int size = 1;
-
-            if (band < sizes.Length)
-                size = Mathf.Max(1, sizes[band]);
-            else
-                size = layers.Length - idx;
-
-            float phase = t + band * layerPhaseOffset;
-            Color warm = ComputeWarmFlickerColor(phase);
-
-            int end = Mathf.Min(idx + size, layers.Length);
-            for (int i = idx; i < end; i++)
+            int row = y * ComboFlames.Width;
+            for (int x = 0; x < ComboFlames.Width;)
             {
-                var img = layers[i];
-                if (!img) continue;
-
-                img.color = warm;
-                img.rectTransform.localRotation = Quaternion.identity;
-                img.rectTransform.localScale = Vector3.one;
+                int start = x;
+                byte shade = pixels[row + x++];
+                if (shade == 0) continue;
+                while (x < ComboFlames.Width && pixels[row + x] == shade) x++;
+                int rgb = ComboFlames.Palette[shade];
+                var tint = new Color32((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb, 255);
+                float left = rect.xMin + start * step, right = rect.xMin + x * step;
+                float bottom = rect.yMin + y * step;
+                int i = mesh.currentVertCount;
+                mesh.AddVert(new Vector3(left, bottom), tint, Vector2.zero);
+                mesh.AddVert(new Vector3(left, bottom + step), tint, Vector2.zero);
+                mesh.AddVert(new Vector3(right, bottom + step), tint, Vector2.zero);
+                mesh.AddVert(new Vector3(right, bottom), tint, Vector2.zero);
+                mesh.AddTriangle(i, i + 1, i + 2);
+                mesh.AddTriangle(i, i + 2, i + 3);
             }
-
-            idx = end;
-            band++;
         }
     }
+}
 
-    private Color ComputeWarmFlickerColor(float phase)
+internal static class ComboFlames
+{
+    public const int Width = 42, Height = 28;
+    public static readonly int[] Palette = { 0, 0x45152a, 0x971d2b, 0xe3371d, 0xff7317, 0xffbe24, 0xffed80 };
+
+    // Local coordinates are in four-unit pixels, measured up from the base of the fire.
+    public static void Draw(byte[] pixels, float heat, float t, float flare)
     {
-        float k = 0.5f + 0.5f * Mathf.Sin(phase);
+        Array.Clear(pixels, 0, pixels.Length);
+        double radius = 10 + 5 * heat;
+        double lift = 1 + .16 * flare;
+        for (int x = 0; x < Width; x++)
+        {
+            double u = (x + .5 - Width / 2) / radius;
+            if (Math.Abs(u) > 1) continue;
+            double bottom = 1.6 + 3 * u * u + .65 * Math.Sin(t + x * .72);
+            double top = 6 + heat * 2 + Math.Sin(t + x * .84) + 2 * u * u;
+            for (int y = (int)bottom; y <= top; y++)
+                pixels[y * Width + x] = (byte)(y < bottom + 1 ? 2 : y < bottom + 2 ? 4 : 5);
+        }
 
-        Color warm = k < 0.5f
-            ? Color.Lerp(red, orange, k * 2f)
-            : Color.Lerp(orange, yellow, (k - 0.5f) * 2f);
+        // Keep a crown of staggered flames behind the digits even between side flares.
+        for (int i = -6; i <= 6; i++)
+        {
+            double u = i / 6.0;
+            double side = Math.Pow(Math.Abs(u), 1.6);
+            double phase = t + i * 2.37;
+            double baseY = 3 + 2 * u * u;
+            double length = lift * (12 + heat * 8 - side * 2)
+                          * (.88 + .24 * Math.Sin(phase) + .10 * Math.Sin(phase * 1.71));
+            length = Math.Min(length, Height - 1 - baseY);
+            for (int y = (int)baseY; y < Height && y < baseY + length; y++)
+            {
+                double h = (y - baseY) / length;
+                double curl = Math.Sin(phase - h * 6) * (.5 + h * 1.65);
+                double center = Width / 2 + u * radius + curl + u * h * .7;
+                double half = .22 + (2.2 + heat * .95) * (1 - h);
+                int first = Math.Max(1, (int)Math.Floor(center - half));
+                int last = Math.Min(Width - 2, (int)Math.Floor(center + half));
+                for (int x = first; x <= last; x++)
+                {
+                    double edge = Math.Abs(x + .5 - center) / half;
+                    double fuel = 1 - h * .85 - edge * .47 + heat * .08 + flare * .09;
+                    if (Math.Abs(u) < .65) fuel -= .16 * h;
+                    byte shade = (byte)(fuel < .1 ? 2 : fuel < .32 ? 3 : fuel < .53 ? 4 : fuel < .8 ? 5 : 6);
+                    int index = y * Width + x;
+                    if (shade > pixels[index]) pixels[index] = shade;
+                }
+            }
+        }
 
-        float intensity = 1f - colorFlickerAmount + colorFlickerAmount * (0.5f + 0.5f * Mathf.Sin(phase * 1.7f));
-        warm.r *= intensity;
-        warm.g *= intensity;
-        warm.b *= intensity;
+        // A dark rim keeps the silhouette readable over light and dark scenery.
+        for (int i = Width; i < pixels.Length - Width; i++)
+            if (pixels[i] == 0 && (pixels[i-1] > 1 || pixels[i+1] > 1 ||
+                pixels[i-Width] > 1 || pixels[i+Width] > 1)) pixels[i] = 1;
 
-        return warm;
+        for (int i = 0; i < 3 + (int)(heat * 7); i++)
+        {
+            double age = (t * (.16 + .011 * i) + i * .618) % 1;
+            int dir = i % 2 == 0 ? 1 : -1;
+            int x = (int)(Width / 2 + dir * (radius - i % 4 * 2) + 2 * Math.Sin(i + age * 6));
+            int y = (int)(9 + age * (9 + heat * 9));
+            if (pixels[y * Width + x] <= 1)
+                pixels[y * Width + x] = (byte)(age < .45 ? 6 : age < .78 ? 4 : 3);
+        }
     }
 }

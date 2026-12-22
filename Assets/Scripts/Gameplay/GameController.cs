@@ -1565,6 +1565,8 @@ public partial class GameController : MonoBehaviour
 
     void Update()
     {
+        // Results and reward screens stay animated while the board's clock is stopped.
+        Shader.SetGlobalFloat("_TetrabeastsPanelTime", Time.unscaledTime);
         if (IsInitializing) return;
         TryApplyFocusPause();
         TickGameMode();
