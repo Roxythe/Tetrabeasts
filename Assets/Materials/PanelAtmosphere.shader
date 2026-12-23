@@ -112,38 +112,66 @@ Shader "Tetrabeasts/UI/Panel Atmosphere"
                 float center = 1-smoothstep(.215,.235,abs(uv.x-.5));
                 // The flames live above the top edge of the painted lettering.
                 float flame = center*smoothstep(.567,.61,uv.y)*(1-smoothstep(.65,.685,uv.y));
-                float smoke = smoothstep(.69,.83,uv.y) *
-                    (glow(float2(uv.x-.38,0),.07)+glow(float2(uv.x-.773,0),.054));
-                float2 drift = float2(flicker, driftNoise(flow+7,float2(0,-20),t))-.5;
-                float2 offset = drift * (flame*float2(.015,.024) + smoke*float2(.012,.014));
-                art = tex2D(_MainTex, saturate(uv+offset)).rgb;
+                // Keep the illustration fixed. Only light the hot paint on the sign.
                 float pulse = .5+.5*sin(t*FullTurn*5+p.x*29);
-                float cracks = heat * (.08+.19*pulse + .24*flicker);
-                art += float3(1,.30,.035) * (cracks*art.r + flame*heat*flicker*.52);
+                float sign = (1-smoothstep(.24,.27,abs(p.x-.5))) *
+                             smoothstep(.26,.32,p.y)*(1-smoothstep(.665,.69,p.y));
+                float cracks = sign * heat * art.r * (.04+.15*pulse+.12*flicker);
+                art += float3(1,.30,.035) * (cracks + flame*heat*flicker*.36);
                 float sparks = motes(p,t,39,1.4,2) + motes(p,t,23,1.9,1);
                 return art + float3(1,.44,.065)*sparks*smoothstep(.24,.6,p.y);
             }
 
-            // Track the painted orbs by position so their white cores move with the halos.
-            float3 wisp(float2 uv, float2 center, float t)
+            // xy = painted center in source pixels (top left origin), z = halo radius,
+            // w = phase. A negative radius denotes a blue light.
+            float3 experienceLayers(float2 uv, float3 background, float angle)
             {
-                float weight = 1-smoothstep(.017,.056,length(uv-center));
-                return weight * float3(.004*sin(t), .009*sin(2*t), .21+.39*sin(3*t));
+                float2 pixel = float2(uv.x, 1-uv.y)*1024;
+                float4 light;
+                if (pixel.x < 300)
+                {
+                    if (pixel.y > 590) light = float4(158,724,54,4.3);
+                    else if (pixel.x+pixel.y < 635) light = float4(141,429,34,0);
+                    else light = float4(214,488,-29,1.6);
+                }
+                else if (pixel.x < 650) light = float4(434,435,-18,3.3);
+                else if (pixel.y < 510) light = float4(891,361,34,5.1);
+                else if (pixel.y < 730) light = float4(861,649,-39,2.4);
+                else light = float4(857,814,56,.7);
+
+                float2 delta = pixel-light.xy;
+                float radius = abs(light.z);
+                UNITY_BRANCH if (max(abs(delta.x),abs(delta.y)) > radius+18) return background;
+
+                // Static repair from the same scanline keeps the floor courses aligned.
+                // Neither the patch nor its mask depends on the animation clock.
+                float direction = light.x < 512 ? 1 : -1;
+                float2 patchUV = uv + float2(direction*radius*2.1/1024,0);
+                float3 patch = tex2Dlod(_MainTex,float4(patchUV,0,0)).rgb;
+                float fill = 1-smoothstep(radius*.53,radius,length(delta));
+                float3 floorArt = lerp(background,patch,fill);
+
+                // Extract only the luminous pixels. Move the entire light layer by
+                // a single integer offset, so its painted core retains its shape.
+                float phase = angle+light.w;
+                float2 offset = round(float2(7*sin(phase),15*sin(2*phase)));
+                float2 sourceUV = uv - offset*float2(1,-1)/1024;
+                float3 source = tex2Dlod(_MainTex,float4(sourceUV,0,0)).rgb;
+                float d = length(delta-offset)/radius;
+                float key = smoothstep(.11,.34,source.b-source.g) + smoothstep(.48,.83,source.g);
+                float alpha = saturate(key)*(1-smoothstep(.32,.75,d));
+                float3 tint = light.z < 0 ? float3(.06,.38,1) : float3(.58,.08,1);
+                float pulse = .82+.18*sin(3*phase);
+                float3 halo = tint * (.48*pulse*exp2(-6*d*d));
+                return lerp(floorArt+halo,source*(.9+.2*pulse),alpha);
             }
 
-            float3 experience(float2 uv, float t)
+            float3 experience(float2 uv, float3 background, float t)
             {
                 float2 p = floor(uv*float2(640,360))/float2(640,360);
                 float room = smoothstep(.055,.08,min(min(uv.x,1-uv.x),min(uv.y,1-uv.y)));
                 float angle = t*FullTurn;
-                float3 motion = wisp(uv,float2(.138,.581),angle)
-                              + wisp(uv,float2(.209,.524),angle+1.6)
-                              + wisp(uv,float2(.424,.575),angle+3.3)
-                              + wisp(uv,float2(.871,.648),angle+5.1)
-                              + wisp(uv,float2(.840,.366),angle+2.4)
-                              + wisp(uv,float2(.155,.293),angle+4.3)
-                              + wisp(uv,float2(.837,.204),angle+.7);
-                float3 art = tex2D(_MainTex,uv + motion.xy).rgb * (1 + motion.z);
+                float3 art = experienceLayers(uv,background,angle);
                 float3 violet = float3(.56,.09,1);
                 float3 blue = float3(.07,.49,1);
                 float3 dust = violet*motes(p,t,17,1.6,1) + blue*motes(p,t,21,1.15,1);
@@ -176,7 +204,7 @@ Shader "Tetrabeasts/UI/Panel Atmosphere"
                 UNITY_BRANCH if (_Scene < .5)
                     animated = victory(i.uv,col.rgb,t);
                 else if (_Scene < 1.5)
-                    animated = experience(i.uv,t);
+                    animated = experience(i.uv,col.rgb,t);
                 else
                     animated = graveyard(i.uv,col.rgb,t);
                 col.rgb = lerp(col.rgb,animated,_Strength);

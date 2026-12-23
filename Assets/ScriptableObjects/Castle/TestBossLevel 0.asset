@@ -21,9 +21,9 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 7a16889b28523e447a10bd7361cd380a, type: 3}
   levelBackgroundSprite: {fileID: 3131462820028859008, guid: 17ec95ff0f36e1b43bb3655ea629c63e, type: 3}
   hpGaugeFrameSprite: {fileID: 21300000, guid: 2209f1a7f8821e344abdf38a1d970c1a, type: 3}
-  levelBackgroundVideoClip: {fileID: 32900000, guid: 2efa0b1467e36cf4c8f14fd51d1477a1, type: 3}
+  levelBackgroundVideoClip: {fileID: 32900000, guid: 7b477ea49a8b470d9d5fb947127cac13, type: 3}
   levelBackgroundVideoPlaybackSpeed: 0
-  levelBackgroundVideoPingPongLoop: 1
+  levelBackgroundVideoPingPongLoop: 0
   boardBackgroundSprite: {fileID: 21300000, guid: 2457a6e8cc67c5546803f566b7e5cb22, type: 3}
   maxHP: 300
   infiniteHealth: 0

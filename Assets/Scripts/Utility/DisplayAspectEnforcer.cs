@@ -81,6 +81,7 @@ public sealed class DisplayAspectEnforcer : MonoBehaviour
 
     void LateUpdate()
     {
+        UpdateCursorConfinement(Application.isFocused);
         bool resolutionChanged =
             Screen.width != _lastScreenWidth ||
             Screen.height != _lastScreenHeight;
@@ -88,6 +89,22 @@ public sealed class DisplayAspectEnforcer : MonoBehaviour
         bool refreshCameras = resolutionChanged || Time.unscaledTime >= _nextCameraRefreshTime;
         if (resolutionChanged || refreshCameras)
             ApplyLayout(refreshCameras);
+    }
+
+    void OnApplicationFocus(bool focused)
+    {
+        UpdateCursorConfinement(focused);
+    }
+
+    static void UpdateCursorConfinement(bool focused)
+    {
+#if (UNITY_STANDALONE_WIN || UNITY_STANDALONE_LINUX) && !UNITY_EDITOR
+        // Gameplay temporarily locks the pointer. Resume confinement when it releases it.
+        if (Cursor.lockState == CursorLockMode.Locked) return;
+        var desired = focused && VideoSettingsStore.IsFullscreen
+            ? CursorLockMode.Confined : CursorLockMode.None;
+        if (Cursor.lockState != desired) Cursor.lockState = desired;
+#endif
     }
 
     void HandleSceneLoaded(Scene scene, LoadSceneMode mode)

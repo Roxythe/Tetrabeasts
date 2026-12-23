@@ -76,27 +76,39 @@ public partial class Piece : MonoBehaviour
     {
         int levelBeforeSpecial = gc.CurrentLevel;
         int round = gc.RoundActionToken;
-        yield return board.PlaySpecialDestruction(data.special, center, toRemove, envAffected);
+        // SpawnNextPiece reuses this component and replaces data immediately.
+        SpecialType kind = data.special;
+        bool spawnedEarly = kind == SpecialType.Bolt && gc.CanSpawnDuringLightning();
+        if (spawnedEarly)
+        {
+            gc.LightningResolving = true;
+            gc.SpawnNextPiece();
+            spawnedEarly = enabled && HasActiveCells;
+            if (!spawnedEarly) gc.LightningResolving = false;
+        }
+        yield return board.PlaySpecialDestruction(kind, center, toRemove, envAffected);
         if (!board || !gc || !gc.IsRoundActionTokenCurrent(round) || gc.CurrentLevel != levelBeforeSpecial) yield break;
-        board.ApplySpecialToEnvironment(envAffected, data.special);
+        board.ApplySpecialToEnvironment(envAffected, kind);
         // Remove targets and make only the directly-above tiles fall sparsely
         board.RemoveCellsAndFall(toRemove, out var removedA, out int dmgA, out float chargeA, settleImmediately: false);
         yield return board.SettleAfterSpecial(toRemove);
         if (!board || !gc || !gc.IsRoundActionTokenCurrent(round) || gc.CurrentLevel != levelBeforeSpecial) yield break;
 
         // Track stats for Death special unit removal
-        if (data.special == SpecialType.Death && PlayerProgress.I != null && removedA != null && removedA.Count > 0)
+        if (kind == SpecialType.Death && PlayerProgress.I != null && removedA != null && removedA.Count > 0)
             PlayerProgress.I.AddLifetimeInt(AchievementSystem.Stat.DeathblockUnitsRemoved, removedA.Count);
 
 
         board.ClearFullLinesAnimated((rowsAfter, removedB, dmgB, chargeB, rowDamageB, rowDomB) =>
         {
+            if (!gc || !gc.IsRoundActionTokenCurrent(round) || gc.CurrentLevel != levelBeforeSpecial) return;
+            if (spawnedEarly) gc.LightningResolving = false;
             var colsByRowSpecial = new System.Collections.Generic.Dictionary<int, System.Collections.Generic.List<int>>();
 
             if (gc != null)
                 gc.OnPieceLocked(rowsAfter, removedB, dmgA + dmgB, chargeA + chargeB, rowDamageB, rowDomB, colsByRowSpecial);
 
-            if (gc != null && gc.CurrentLevel == levelBeforeSpecial && gc.CanSpawnNewPiece())
+            if (!spawnedEarly && gc != null && gc.CurrentLevel == levelBeforeSpecial && gc.CanSpawnNewPiece())
                 gc.SpawnNextPiece();
         });
 
@@ -140,14 +152,26 @@ public partial class Piece : MonoBehaviour
         specialHintCells.Clear();
     }
 
+    Vector2Int SpawnOrigin()
+    {
+        var gc = GetGameController();
+        bool flipped = gc && gc.levelModifierController && gc.levelModifierController.IsBoardFlipped;
+        return new Vector2Int(board.width / 2, board.height - (flipped ? 1 : 0));
+    }
+
+    // A strike can free a blocked spawn. Keep the queued piece until it fits.
+    internal bool CanFitAtTop(TetrominoData next)
+    {
+        var top = SpawnOrigin();
+        candidateCells.Clear();
+        foreach (var offset in next.cells) candidateCells.Add(top + offset);
+        return board.Valid(candidateCells);
+    }
+
     public void SpawnAtTop()
     {
         board.RecomputeCellMetrics();
-
-        // Center top
-        var gc = GetGameController();
-        bool flipped = gc && gc.levelModifierController && gc.levelModifierController.IsBoardFlipped;
-        origin = new Vector2Int(board.width / 2, board.height - (flipped ? 1 : 0));
+        origin = SpawnOrigin();
         foreach (var c in data.cells) cells.Add(origin + c);
 
         // If blocked, try one row lower; else game over
@@ -171,7 +195,7 @@ public partial class Piece : MonoBehaviour
         var gc = GetGameController();
 
         bool tutorialPromptActive = gc != null && gc.IsTutorialPromptActive;
-        bool gameplaySuspended = gc != null && gc.IsGameplaySuspended;
+        bool gameplaySuspended = gc != null && gc.PieceMotionSuspended;
 
         if (ConfirmationPopupUI.IsAnyShowing)
             return;

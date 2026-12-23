@@ -144,6 +144,11 @@ public static class MarathonTransitionValidation
         yield return rewards.WaitUntilShown();
         rewards.choices[0].onClick.Invoke(); rewards.confirmButton.onClick.Invoke(); rewards.confirmButton.onClick.Invoke();
         Check(confirmations == 1 && rewards.gameObject.activeSelf, "Confirm must be one-shot with deferred animated closing.");
+        Check(rewards.PlayingConfirmation, "Confirm must launch the reward effects.");
+        while (rewards.PlayingConfirmation) yield return null;
+        foreach (var choice in rewards.choices)
+            Check(!choice.gameObject.activeSelf, "All cards must disappear before closing.");
+        Check(confirmations == 1, "Reward effects must not apply the choice again.");
         rewards.Dismiss();
         Check(UIPanelTransition.IsPanelTransitioning(rewards.gameObject), "Rewards must animate closed.");
         yield return rewards.WaitUntilHidden();

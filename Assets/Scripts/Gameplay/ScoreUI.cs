@@ -42,8 +42,14 @@ public class ScoreUI : MonoBehaviour
         if (comboFireFX) comboFireFX.SetCombo(combo);
     }
 
+    internal void KeepFirePlaying(bool playing = true)
+    {
+        if (comboFireFX) comboFireFX.RoundEnded = playing;
+    }
+
     public void ClearCombo()
     {
+        KeepFirePlaying(false);
         _lastCombo = 0;
 
         if (!comboText) return;

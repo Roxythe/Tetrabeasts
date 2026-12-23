@@ -8,7 +8,7 @@ public partial class Board
     const float DeathSeconds = .75f;
     internal const float BoltFlashSeconds = .1f;
     const float BoltFadeSeconds = .12f;
-    const float BoltTravelSeconds = .8f;
+    const float BoltTravelSeconds = .8f / 1.2f;
     internal const float BoltSeconds = BoltFlashSeconds + BoltTravelSeconds + BoltFadeSeconds;
     public bool IsSpecialAnimating { get; private set; }
     int specialPresentationGeneration;

@@ -21,6 +21,7 @@ public partial class GameController
     }
     float CommanderRarityBonus => IsMarathon ? CommanderRarityBonusFor(marathonRewardLevel) : 0f;
     bool marathonTransitionActive;
+    internal bool MarathonCurtainMoving => marathonTransitionActive && !isPaused;
     Coroutine marathonTransitionRoutine;
     MarathonCurtainTransition marathonCurtain;
     MarathonCastleSummaryUI marathonCastleSummary;
@@ -193,7 +194,7 @@ public partial class GameController
                 confirmed = true;
             }, this, keepOpenAfterConfirm: true);
             RefreshMarathonGauge();
-            while (!confirmed && !gameOver) yield return null;
+            while ((!confirmed || marathonRewards.PlayingConfirmation) && !gameOver) yield return null;
             if (gameOver) break;
             // Keep the small reward speed relief without resetting the castle timer or visuals.
             float ramp = GetCurrentGravityIncreasePerSecond() * GetCurrentFallRampRateMultiplier(1f) * _levelTimer;
@@ -214,6 +215,7 @@ public partial class GameController
 
     void SetMarathonPresentationPaused(bool paused)
     {
+        scoreUI?.KeepFirePlaying(!paused);
         if (marathonCurtain) marathonCurtain.AnimationPaused = paused;
         if (marathonCastleSummary) marathonCastleSummary.SetPaused(paused);
 
@@ -245,6 +247,7 @@ public partial class GameController
             yield break;
         }
         marathonTransitionActive = true;
+        scoreUI?.KeepFirePlaying();
         marathonResumeTimeScale = Time.timeScale;
         Time.timeScale = 0f;
         EnterUICursorMode();
@@ -264,7 +267,7 @@ public partial class GameController
             marathonCarriedGravity = Mathf.Max(GetLevelOneBaseGravityCellsPerSecond(), MarathonCoreGravity);
             currentLevel++;
             InitLevel(currentLevel, spawnEnvironment: true);
-            if (levelModifierController) yield return levelModifierController.WaitForMarathonPresentation();
+            if (levelModifierController) yield return levelModifierController.WaitForCurrentPresentationReady();
             // Commit layout and deferred object destruction while the curtain is fully closed.
             yield return null;
             while (isPaused) yield return null;
@@ -301,7 +304,7 @@ public partial class GameController
         int goldGained = Mathf.Max(0, CurrencyStore.Total - goldBefore);
         if (PlayerProgress.I && goldGained > 0)
             PlayerProgress.I.AddLifetimeInt(AchievementSystem.Stat.GoldEarned, goldGained);
-        if (currencyUI) currencyUI.Refresh();
+        if (currencyUI) currencyUI.RefreshAfterGain();
         var lines = new List<MarathonCastleSummaryUI.RewardLine>
         {
             new MarathonCastleSummaryUI.RewardLine { text = TetrabeastsLocalization.LocalizeFormat("<color=#FFD34D>Gold</color>: +{0:N0}    Total: {1:N0}", goldGained, CurrencyStore.Total) }

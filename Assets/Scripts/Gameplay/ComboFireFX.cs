@@ -25,11 +25,14 @@ public sealed class ComboFireFX : MaskableGraphic
         SetVerticesDirty();
     }
 
+    internal bool RoundEnded { get; set; }
+
     void Update()
     {
         if (combo < showAtCombo) return;
-        phase += Time.deltaTime * (4.2f + Heat * 2);
-        frameTime += Time.deltaTime;
+        float dt = RoundEnded ? Time.unscaledDeltaTime : Time.deltaTime;
+        phase += dt * (4.2f + Heat * 2);
+        frameTime += dt;
         if (frameTime < 1f / 16f) return;
         frameTime %= 1f / 16f;
         flare = Mathf.Max(0f, flare - .25f);

@@ -17,6 +17,7 @@ MonoBehaviour:
   marathonRewardPrefab: {fileID: 8662329616337007713, guid: 5ac0b787ad08e3f409946888d48178be, type: 3}
   commanderLevelUpPrefab: {fileID: 3054151440020852939, guid: 68ac910d073c64e4f8f8691249dfe1a2, type: 3}
   marathonCurtainPrefab: {fileID: 1851536611473210441, guid: 946e9c5df2b90cb488a6015649e1cbfd, type: 3}
+  marathonSummaryBackdrop: {fileID: 21300000, guid: 53ad7d7a17d1fa64682a8a599204f757, type: 3}
   marathonCurtainOpening: {fileID: 7400000, guid: 3b4b3551462549a489b59908c52d8ee2, type: 2}
   marathonCastleStartingHealth: 1000
   marathonCastleHealthGrowth: 1.35

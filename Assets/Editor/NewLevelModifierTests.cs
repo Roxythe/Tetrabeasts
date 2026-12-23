@@ -385,6 +385,7 @@ public class NewLevelModifierTests
         gc.pausePanel = pause;
         Set(gc, "isPaused", true);
         float countdownBeforePause = (float)Get(controller, "_hallucinationCountdown");
+        Call(controller, "TickModifierEffects", .25f);
         Call(controller, "Update");
         Call(controller, "LateUpdate");
         Assert.AreEqual(countdownBeforePause, Get(controller, "_hallucinationCountdown"));
@@ -398,6 +399,20 @@ public class NewLevelModifierTests
         pause.SetActive(false);
         var positionField = first.GetType().GetField("position");
         var velocityField = first.GetType().GetField("velocity");
+        positionField.SetValue(first, new Vector2(5f, 8f));
+        velocityField.SetValue(first, Vector2.right);
+        foreach (string animation in new[] { "IsColumnSettling", "IsSpecialAnimating", "IsEarthquakeAnimating" })
+        {
+            string flag = "<" + animation + ">k__BackingField";
+            Set(board, flag, true);
+            var before = (Vector2)positionField.GetValue(first);
+            var frame = hallucinationImage.sprite;
+            Call(controller, "TickModifierEffects", 1f / modifier.hallucinationIdleFramesPerSecond);
+            Assert.Greater(((Vector2)positionField.GetValue(first)).x, before.x, animation);
+            Assert.AreNotSame(frame, hallucinationImage.sprite, animation);
+            Assert.IsTrue(gc.IsGameplaySuspended, "Moving ghosts must not unlock the board.");
+            Set(board, flag, false);
+        }
         positionField.SetValue(first, new Vector2(1f, 8f));
         velocityField.SetValue(first, new Vector2(-4f, 0f));
         Call(controller, "UpdateNewModifierEffects", 1f);
@@ -414,6 +429,12 @@ public class NewLevelModifierTests
         Call(controller, "SpawnHallucination");
         var second = hallucinations[1];
         positionField.SetValue(second, positionField.GetValue(first));
+        var cooldown = first.GetType().GetField("mergeCooldown");
+        Assert.AreEqual(2f, cooldown.GetValue(second));
+        cooldown.SetValue(first, 0f);
+        Call(controller, "ResolveHallucinationMerges");
+        Assert.AreEqual(2, hallucinations.Count, "New arrivals cannot be consumed.");
+        cooldown.SetValue(second, 0f);
         Call(controller, "ResolveHallucinationMerges");
         Assert.AreEqual(1, hallucinations.Count);
         var survivor = hallucinations[0];
@@ -434,13 +455,25 @@ public class NewLevelModifierTests
         countField.SetValue(survivor, 6);
         Call(controller, "ResizeHallucination", survivor);
         var projectileHits = new HashSet<int>();
-        Assert.IsTrue(controller.TryHitHallucination(hitLocal - Vector2.right * 200f, hitLocal + Vector2.right * 200f, projectileHits));
+        Set(board, "<IsSpecialAnimating>k__BackingField", true);
+        Set(gc, "isPaused", true);
+        Assert.IsFalse(controller.TryHitHallucination(hitLocal, hitLocal, projectileHits));
+        Set(gc, "isPaused", false);
+        survivor.GetType().GetField("frameTravel").SetValue(survivor, Vector2.zero);
+        float radius = (float)survivor.GetType().GetField("diameter").GetValue(survivor) * .5f;
+        Vector2 graze = hitLocal + Vector2.up * ((radius + .2f) * board.GetCellSize().y);
+        Assert.IsTrue(controller.TryHitHallucination(graze - Vector2.right * 200f, graze + Vector2.right * 200f, projectileHits));
+        Set(board, "<IsSpecialAnimating>k__BackingField", false);
         Assert.AreEqual(3, countField.GetValue(survivor));
         Assert.AreEqual(2, hallucinations.Count, "The shrunken ghost and new arrival both remain alive.");
         Assert.IsFalse(controller.TryHitHallucination(hitLocal - Vector2.right * 200f, hitLocal + Vector2.right * 200f, projectileHits),
             "The same projectile must not repeatedly shrink a ghost or hit its new arrival.");
         var arrival = hallucinations[1];
         positionField.SetValue(arrival, positionField.GetValue(survivor));
+        Assert.AreEqual(2f, cooldown.GetValue(survivor));
+        Assert.AreEqual(2f, cooldown.GetValue(arrival));
+        Call(controller, "ResolveHallucinationMerges");
+        Assert.AreEqual(2, hallucinations.Count, "Split ghosts cannot immediately recombine.");
         countField.SetValue(survivor, 9);
         survivor.GetType().GetField("mergeCooldown").SetValue(survivor, 0f);
         arrival.GetType().GetField("mergeCooldown").SetValue(arrival, 0f);
@@ -461,6 +494,7 @@ public class NewLevelModifierTests
         Assert.AreNotEqual(red, grownImage.color, "Escaped ghosts pulse red.");
         Call(controller, "SpawnHallucination");
         positionField.SetValue(hallucinations[1], positionField.GetValue(survivor));
+        cooldown.SetValue(hallucinations[1], 0f);
         Call(controller, "ResolveHallucinationMerges");
         Assert.AreEqual(2, hallucinations.Count, "A fully combined ghost stops merging.");
         // A real projectile crosses both ghosts and still damages the castle.
@@ -483,7 +517,17 @@ public class NewLevelModifierTests
         Assert.AreEqual(3, countField.GetValue(survivor), "Odd combinations round up.");
         Assert.Greater((float)Get(controller, "_hallucinationBaseDiameter"), modifier.hallucinationBaseSizeCells);
         Assert.LessOrEqual((float)Get(controller, "_hallucinationCountdown"), 10f);
-        controller.EndNewModifierEffects();
+        int remainingGhosts = hallucinations.Count;
+        Call(controller, "StopModifierSimulation", true);
+        Assert.IsFalse(controller.NewModifierEffectsActive);
+        Assert.AreEqual(remainingGhosts, hallucinations.Count);
+        Assert.IsFalse(controller.TryHitHallucination(hitLocal, hitLocal, new HashSet<int>()));
+        positionField.SetValue(survivor, new Vector2(5, 8));
+        velocityField.SetValue(survivor, Vector2.right);
+        Call(controller, "MoveHallucinations", .1f);
+        Assert.Greater(((Vector2)positionField.GetValue(survivor)).x, 5f);
+        Assert.AreEqual(remainingGhosts, hallucinations.Count);
+        Call(controller, "ClearDriftingGhosts");
         Assert.AreEqual(0, hallucinations.Count);
         Call(controller, "PrepareNewModifierEffects");
         Call(controller, "UpdateNewModifierEffects", 0f);

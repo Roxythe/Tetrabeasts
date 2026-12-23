@@ -118,6 +118,7 @@ MonoBehaviour:
   hallucinationSpawnSfx: {fileID: 8300000, guid: 92bbfe6adbb85a145bab72b7958cb0c3, type: 3}
   hallucinationMergeSfx: {fileID: 8300000, guid: 90e8e80d44bb4694e97895d7d1b4db24, type: 3}
   hallucinationDeathSfx: {fileID: 8300000, guid: e8c4e10361b3a3443a277ee949f532c0, type: 3}
+  hallucinationProtectionStyle: 2
   hallucinationIdleFrames:
   - {fileID: 21300000, guid: 60a01c2681964cf4286e3a9b840183c2, type: 3}
   - {fileID: 21300000, guid: d5d163d435f634042a880edcf1e6536b, type: 3}

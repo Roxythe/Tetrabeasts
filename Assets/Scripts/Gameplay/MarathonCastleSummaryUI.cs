@@ -9,6 +9,7 @@ public sealed class MarathonCastleSummaryUI : MonoBehaviour
 {
     CanvasGroup group;
     RectTransform panel;
+    MarathonSummaryEmbers embers;
     TMP_FontAsset font;
     readonly List<CanvasGroup> rows = new List<CanvasGroup>();
     readonly List<TMP_Text> labels = new List<TMP_Text>();
@@ -55,8 +56,19 @@ public sealed class MarathonCastleSummaryUI : MonoBehaviour
         view.panel = (RectTransform)card.transform;
         view.panel.anchorMin = new Vector2(.12f, .16f); view.panel.anchorMax = new Vector2(.88f, .84f);
         view.panel.sizeDelta = Vector2.zero;
-        card.GetComponent<Image>().color = new Color(.035f, .025f, .055f, 1f);
-        card.GetComponent<Image>().raycastTarget = false;
+        var image = card.GetComponent<Image>();
+        var assets = GameModeAssets.Load();
+        if (assets) image.sprite = assets.marathonSummaryBackdrop;
+        image.color = image.sprite ? Color.white : new Color(.035f, .025f, .055f, 1f);
+        image.raycastTarget = false;
+        view.embers = new GameObject("Castle embers", typeof(RectTransform), typeof(MarathonSummaryEmbers))
+            .GetComponent<MarathonSummaryEmbers>();
+        view.embers.raycastTarget = false;
+        var overlay = view.embers.rectTransform;
+        overlay.SetParent(view.panel, false);
+        overlay.anchorMin = Vector2.zero;
+        overlay.anchorMax = Vector2.one;
+        overlay.sizeDelta = Vector2.zero;
         card.GetComponent<Outline>().effectColor = new Color(.9f, .67f, .2f);
         card.GetComponent<Outline>().effectDistance = new Vector2(3, -3);
         root.SetActive(false);
@@ -66,7 +78,8 @@ public sealed class MarathonCastleSummaryUI : MonoBehaviour
     public IEnumerator Show(int completedLevel, IReadOnlyList<RewardLine> lines)
     {
         paused = false;
-        foreach (Transform child in panel) Destroy(child.gameObject);
+        foreach (Transform child in panel)
+            if (child != embers.transform) Destroy(child.gameObject);
         rows.Clear();
         labels.Clear(); levelUps.Clear();
         celebratedLevels.Clear();
@@ -151,6 +164,7 @@ public sealed class MarathonCastleSummaryUI : MonoBehaviour
     {
         if (paused) return;
         presentationElapsed += delta;
+        embers.Sample(presentationElapsed);
         float progress = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((presentationElapsed - .4f) / rollSeconds));
         for (int i = 0; i < rows.Count; i++)
         {

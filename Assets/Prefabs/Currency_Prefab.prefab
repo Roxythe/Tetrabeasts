@@ -64,6 +64,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CurrencyUI
   icon: {fileID: 3042924736691815224}
   amountText: {fileID: 5840455815505917861}
+  coinShine: {fileID: 4800000, guid: 5975b220b22f4302b28120d92e578a6c, type: 3}
 --- !u!1 &600049966935302051
 GameObject:
   m_ObjectHideFlags: 0
@@ -98,7 +99,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 101.89868, y: 0}
+  m_AnchoredPosition: {x: 90.100464, y: 0}
   m_SizeDelta: {x: 150, y: 75}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8757290263410682189
@@ -234,7 +235,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -8.026855, y: 0}
+  m_AnchoredPosition: {x: -17.102417, y: 0}
   m_SizeDelta: {x: 50, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4212938199528680457
@@ -309,8 +310,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 76.94771, y: 7.8555}
-  m_SizeDelta: {x: 265.1773, y: 105.2709}
+  m_AnchoredPosition: {x: 72.40767, y: 5.507661}
+  m_SizeDelta: {x: 274.2573, y: 131.7464}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3601803619499791772
 CanvasRenderer:
@@ -384,8 +385,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 76.94771, y: 4.8555}
-  m_SizeDelta: {x: 265.1773, y: 105.2709}
+  m_AnchoredPosition: {x: 72.40767, y: 1.7532053}
+  m_SizeDelta: {x: 274.2573, y: 131.7464}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8409117208265063027
 CanvasRenderer:

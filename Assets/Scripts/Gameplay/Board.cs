@@ -734,13 +734,15 @@ public partial class Board : MonoBehaviour
     {
         MaintainBoardVfxLayering();
 
-        if (_gc && !_gc.IsRoundActive) return; // Nothing should tick outside active rounds
-
-        TickFloorEffects();
-        TickFeelGood();
+        if (_gc && _gc.IsRoundMotionSuspended) return;
         AnimateSpikes();
         AnimateTeleportFloorEffects();
         AnimateZipPads();
+
+        // Visuals can move while special blocks own the tile data.
+        if (_gc && !_gc.IsRoundActive) return;
+        TickFloorEffects();
+        TickFeelGood();
         TickMagicExplosives();
         RefreshAllTintUnderlays();
         TickAttackPortraitIdleSwaps();

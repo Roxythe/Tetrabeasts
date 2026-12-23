@@ -1,0 +1,220 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+using Style = LevelModifierSO.ProtectionStyle;
+
+// Play Mode gallery in AnimationTestScene only.
+public sealed class HallucinationPreview : MonoBehaviour
+{
+    [SerializeField] LevelModifierSO modifier;
+    [SerializeField] Sprite board;
+    [SerializeField] TMP_FontAsset font;
+    [SerializeField] Sprite castle;
+    [SerializeField] VictoryFlightPreview pair;
+    [SerializeField] Texture2D[] flightPages;
+    [SerializeField] int[] leftFlights = { 1, 3, 5 };
+    [SerializeField] int[] rightFlights = { 2, 4, 6 };
+    [SerializeField] RunModifier[] previewRewards;
+    MarathonRewardUI rewards;
+    Coroutine rewardLoop;
+    int deal;
+
+    readonly RawImage[] flights = new RawImage[6];
+    Image flightPanel;
+    float flightTime;
+
+    readonly Image[] ghosts = new Image[3];
+    RectTransform gallery;
+    Outline outline;
+    TMP_Text status;
+    float clock;
+    bool protectedLastFrame;
+
+    void Start()
+    {
+        gameObject.AddComponent<GraphicRaycaster>();
+
+        gallery = Panel(transform, "Ghost comparison", Vector2.zero, Vector2.zero, new Color32(21, 15, 35, 255)).rectTransform;
+        gallery.anchorMin = Vector2.zero;
+        gallery.anchorMax = Vector2.one;
+        Label(gallery, "HALLUCINATION", 52, 0, 448);
+        status = Label(gallery, "Merge protection active", 32, 0, 378);
+        string[] labels = { "Light purple", "Opacity 225 / 255", "Red outline" };
+        for (int i = 0; i < ghosts.Length; i++)
+        {
+            float x = (i - 1) * 540;
+            Label(gallery, labels[i], 36, x, 293);
+            var frame = Panel(gallery, labels[i], new Vector2(x, -49), new Vector2(414, 594),
+                new Color32(188, 130, 72, 255));
+            var field = Panel(frame.transform, "Board", Vector2.zero, new Vector2(406, 586), Color.white);
+            field.sprite = board;
+            var ghost = Panel(field.transform, "Ghost", Vector2.zero, Vector2.one * 190f, Color.white);
+            ghost.preserveAspect = true;
+            if (i == 2) outline = ghost.gameObject.AddComponent<Outline>();
+            var animator = ghost.gameObject.AddComponent<UIImagePingPongAnimator>();
+            animator.Configure(ghost, modifier.hallucinationIdleFrames, modifier.hallucinationIdleFramesPerSecond);
+            ghosts[i] = ghost;
+        }
+
+        gallery.gameObject.SetActive(false);
+        flightPanel = CastlePanel("Goblin flights");
+        for (int i = 0; i < flights.Length; i++)
+        {
+            var position = new Vector2((i % 3 - 1) * 580, i < 3 ? 286 : -208);
+            var flight = new GameObject($"Flight {i + 1}", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
+            flight.transform.SetParent(flightPanel.transform, false);
+            flight.rectTransform.anchoredPosition = position;
+            flight.rectTransform.sizeDelta = Vector2.one * 440;
+            flight.raycastTarget = false;
+            flights[i] = flight;
+            var plate = Panel(flightPanel.transform, "Caption", position + Vector2.down * 228,
+                new Vector2(190, 48), new Color32(23, 12, 30, 220));
+            Label(plate.transform, flight.name, 28, 0, 0);
+        }
+        ShowFlightFrame(0);
+        flightPanel.gameObject.SetActive(false);
+        var victory = pair.gameObject;
+        victory.SetActive(false);
+        pair.Configure(flightPages, leftFlights, rightFlights);
+        var reroll = Panel(victory.transform, "New pair", Vector2.zero, new Vector2(200, 54), new Color32(91, 51, 139, 255));
+        reroll.rectTransform.anchorMin = reroll.rectTransform.anchorMax = Vector2.zero;
+        reroll.rectTransform.anchoredPosition = new Vector2(123, 47);
+        Label(reroll.transform, "New pair", 26, 0, 0);
+        var rerollButton = reroll.gameObject.AddComponent<Button>();
+        rerollButton.targetGraphic = reroll;
+        rerollButton.onClick.AddListener(pair.PickFlights);
+
+        var tab = Panel(transform, "Switch gallery", Vector2.zero, new Vector2(250, 54), new Color32(91, 51, 139, 255));
+        tab.rectTransform.anchorMin = tab.rectTransform.anchorMax = new Vector2(1, 0);
+        tab.rectTransform.anchoredPosition = new Vector2(-148, 47);
+        string[] next = { "Victory board", "Hallucinations", "Reward icons", "Reward choices", "Goblin flights" };
+        int page = 4;
+        var caption = Label(tab.transform, next[page], 26, 0, 0);
+        var button = tab.gameObject.AddComponent<Button>();
+        button.targetGraphic = tab;
+        void ShowPage()
+        {
+            if (rewardLoop != null)
+            {
+                StopCoroutine(rewardLoop);
+                rewardLoop = null;
+                rewards.gameObject.SetActive(false);
+            }
+            flightPanel.gameObject.SetActive(page == 0);
+            victory.SetActive(page == 1);
+            gallery.gameObject.SetActive(page == 2);
+            if (page == 4) rewardLoop = StartCoroutine(PreviewChoices(tab.transform));
+            caption.text = next[page];
+            clock = 0f;
+        }
+        button.onClick.AddListener(() =>
+        {
+            page = (page + 1) % next.Length;
+            ShowPage();
+        });
+        ShowPage();
+    }
+
+    System.Collections.IEnumerator PreviewChoices(Transform galleryTab)
+    {
+        if (!rewards)
+        {
+            rewards = Instantiate(GameModeAssets.Load().marathonRewardPrefab, transform);
+            rewards.name = "Reward choices preview";
+            // There is no live run to compare, and the gallery must not save preferences.
+            rewards.compareAllToggle.gameObject.SetActive(false);
+            foreach (var panel in rewards.previewPanels) panel.gameObject.SetActive(false);
+            rewards.previewPanels = null;
+            rewards.previewLabels = null;
+        }
+        rewards.gameObject.SetActive(true);
+        var random = new System.Random();
+        while (true)
+        {
+            var options = new MarathonRewardUI.Pair[3];
+            for (int i = 0; i < options.Length; i++)
+            {
+                // Cycle all five tiers, with one solid and two split-color cards per deal.
+                var good = (RunModRarity)((deal + 2 * i) % 5);
+                var bad = (RunModRarity)((deal + 3 * i) % 5);
+                var buffs = System.Array.FindAll(previewRewards, m => m && m.isBuff && m.rarity == good);
+                var buff = buffs[random.Next(buffs.Length)];
+                var debuffs = System.Array.FindAll(previewRewards, m => m && !m.isBuff && m.rarity == bad &&
+                    !MarathonRewardUI.Conflicts(buff, m));
+                options[i] = new MarathonRewardUI.Pair { buff = buff, debuff = debuffs[random.Next(debuffs.Length)] };
+            }
+            bool confirmed = false;
+            rewards.Show(++deal, options, (buff, debuff) => confirmed = true, keepOpenAfterConfirm: true);
+            galleryTab.SetAsLastSibling();
+            rewards.title.text = "Reward Choices";
+            while (!confirmed || rewards.PlayingConfirmation) yield return null;
+            yield return new WaitForSecondsRealtime(1f);
+        }
+    }
+
+    Image CastlePanel(string title)
+    {
+        var panel = Panel(transform, title, Vector2.zero, Vector2.zero, Color.white);
+        panel.rectTransform.anchorMin = Vector2.zero;
+        panel.rectTransform.anchorMax = Vector2.one;
+        panel.sprite = castle;
+        return panel;
+    }
+
+    void ShowFlightFrame(int frame)
+    {
+        for (int i = 0; i < flights.Length; i++)
+            VictoryFlightPreview.ShowFrame(flights[i], flightPages, i + 1, frame, false);
+    }
+
+    void Update()
+    {
+        if (flightPanel && flightPanel.gameObject.activeSelf)
+        {
+            ShowFlightFrame(VictoryFlightPreview.Advance(ref flightTime));
+            return;
+        }
+        if (!gallery || !gallery.gameObject.activeSelf) return;
+        clock = Mathf.Repeat(clock + Time.unscaledDeltaTime, LevelModifierController.ProtectionSeconds + 1.5f);
+        bool guarding = clock < LevelModifierController.ProtectionSeconds;
+        if (guarding != protectedLastFrame)
+        {
+            status.text = guarding ? "Merge protection active" : "Normal";
+            protectedLastFrame = guarding;
+        }
+        float angle = clock * (2 * Mathf.PI / (LevelModifierController.ProtectionSeconds + 1.5f));
+        for (int i = 0; i < ghosts.Length; i++)
+        {
+            var ghost = ghosts[i];
+            ghost.rectTransform.anchoredPosition = new Vector2(96 * Mathf.Sin(angle), -158 * Mathf.Cos(angle));
+            float heading = Mathf.Atan2(158 * Mathf.Sin(angle), 96 * Mathf.Cos(angle)) * Mathf.Rad2Deg;
+            ghost.rectTransform.localRotation = Quaternion.Euler(0, 0, heading - 90f);
+            LevelModifierController.ApplyGhostProtection(ghost, i == 2 ? outline : null, (Style)i, guarding, Color.white);
+        }
+    }
+
+    static Image Panel(Transform parent, string title, Vector2 position, Vector2 size, Color color)
+    {
+        var image = new GameObject(title, typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+        image.transform.SetParent(parent, false);
+        image.rectTransform.anchoredPosition = position;
+        image.rectTransform.sizeDelta = size;
+        image.color = color;
+        return image;
+    }
+
+    TMP_Text Label(Transform parent, string title, float size, float x, float y)
+    {
+        var label = new GameObject(title, typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
+        label.transform.SetParent(parent, false);
+        label.rectTransform.anchoredPosition = new Vector2(x, y);
+        label.rectTransform.sizeDelta = new Vector2(900, 72);
+        label.font = font;
+        label.fontSize = size;
+        label.text = title;
+        label.color = new Color32(255, 217, 130, 255);
+        label.alignment = TextAlignmentOptions.Center;
+        label.raycastTarget = false;
+        return label;
+    }
+}

@@ -50,10 +50,16 @@ public static class VideoSettingsStore
         Application.targetFrameRate = value.frameRate;
     }
 
+    // Some players implement exclusive mode with a fullscreen window. Keep the
+    // user's cursor policy distinct from an explicit Borderless selection.
+    static bool fullscreenRequested;
+    public static bool IsFullscreen => Screen.fullScreenMode == FullScreenMode.ExclusiveFullScreen ||
+        (fullscreenRequested && Screen.fullScreenMode == FullScreenMode.FullScreenWindow);
+
     public static Options CaptureCurrent() => new Options
     {
         displayMode = Screen.fullScreenMode == FullScreenMode.Windowed ? 0
-            : Screen.fullScreenMode == FullScreenMode.ExclusiveFullScreen ? 1 : 2,
+            : IsFullscreen ? 1 : 2,
         width = Screen.width, height = Screen.height, vSync = QualitySettings.vSyncCount > 0,
         frameRate = Application.targetFrameRate
     };
@@ -65,6 +71,19 @@ public static class VideoSettingsStore
         if (Application.isEditor) return;
         var desktop = Screen.currentResolution;
         int width = value.width, height = value.height;
+        fullscreenRequested = value.displayMode == 1;
+        if (value.displayMode == 0)
+        {
+            // Leave room for the title bar and draggable edges on the current monitor.
+            var work = Screen.mainWindowDisplayInfo.workArea;
+            if (work.width > 0 && work.height > 0 &&
+                (width + 24 > work.width || height + 56 > work.height))
+            {
+                float scale = Mathf.Min(.9f * work.width / width, .9f * work.height / height);
+                width = Mathf.RoundToInt(width * scale);
+                height = Mathf.RoundToInt(height * scale);
+            }
+        }
         if (value.displayMode == 2 && desktop.width > 0 && desktop.height > 0)
         { width = desktop.width; height = desktop.height; }
         if (value.displayMode == 1 && Screen.resolutions.Length > 0 &&

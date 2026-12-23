@@ -209,6 +209,8 @@ public class LevelModifierSO : ScriptableObject
     public AudioClip hallucinationSpawnSfx;
     public AudioClip hallucinationMergeSfx;
     public AudioClip hallucinationDeathSfx;
+    public enum ProtectionStyle { Lavender, Opacity225, RedOutline }
+    public ProtectionStyle hallucinationProtectionStyle = ProtectionStyle.RedOutline;
     [Tooltip("Living sprite frames, played forward and backward while moving.")]
     public Sprite[] hallucinationIdleFrames;
     [Min(1f)] public float hallucinationIdleFramesPerSecond = 12f;

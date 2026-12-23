@@ -43,8 +43,11 @@ public static class MarathonRewardPresentationValidation
                 var rolled = MarathonRewardUI.RollPairs(buffs, debuffs);
                 Check(rolled.Length == 3 && rolled.Distinct().Count() == 3, "Each roll needs three distinct legal pairs.");
                 foreach (var pair in rolled)
-                    Check(!MarathonRewardUI.Conflicts(pair.buff, pair.debuff) && Mathf.Abs((int)MarathonRewardUI.Rarity(pair.buff) - (int)MarathonRewardUI.Rarity(pair.debuff)) <= 1, "Conflicting or mismatched pair.");
+                    Check(!MarathonRewardUI.Conflicts(pair.buff, pair.debuff), "Conflicting pair.");
             }
+            var common = buffs.First(b => MarathonRewardUI.Rarity(b) == RunModRarity.Common);
+            var legendary = debuffs.First(d => MarathonRewardUI.Rarity(d) == RunModRarity.Legendary && !MarathonRewardUI.Conflicts(common, d));
+            Check(MarathonRewardUI.RollPairs(new[] { common }, new[] { legendary }).Length == 1, "Different tiers should pair.");
             var attackUp = mods.First(m => m.isBuff && m.stat == RunModStat.MonsterDamageMult);
             var attackDown = mods.First(m => !m.isBuff && m.stat == RunModStat.MonsterDamageMult);
             Check(MarathonRewardUI.Conflicts(attackUp, attackDown), "Opposing attack rewards must conflict.");

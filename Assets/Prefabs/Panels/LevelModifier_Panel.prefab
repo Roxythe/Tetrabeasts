@@ -149,7 +149,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -309,8 +309,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4281479730
-  m_fontColor: {r: 0.19607843, g: 0.19607843, b: 0.19607843, a: 1}
+    rgba: 4281733669
+  m_fontColor: {r: 0.14509805, g: 0.07058824, b: 0.21176471, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -619,11 +619,11 @@ MonoBehaviour:
     m_SelectOnRight: {fileID: 0}
   m_Transition: 1
   m_Colors:
-    m_NormalColor: {r: 0.4, g: 1, b: 0.98039216, a: 1}
+    m_NormalColor: {r: 0.6627451, g: 0.41960785, b: 1, a: 1}
     m_HighlightedColor: {r: 1, g: 0.91764706, b: 0, a: 1}
     m_PressedColor: {r: 0.7058824, g: 0.6666667, b: 0.19215687, a: 1}
     m_SelectedColor: {r: 1, g: 0.91764706, b: 0, a: 1}
-    m_DisabledColor: {r: 0.3679245, g: 0.3679245, b: 0.3679245, a: 0.5019608}
+    m_DisabledColor: {r: 0.6627451, g: 0.41960785, b: 1, a: 0.5019608}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -3435,8 +3435,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294639462
-  m_fontColor: {r: 0.4, g: 1, b: 0.98039216, a: 1}
+    rgba: 4294946515
+  m_fontColor: {r: 0.827451, g: 0.68235296, b: 1, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -3644,6 +3644,7 @@ MonoBehaviour:
   modNameRarity: 4
   leverButton: {fileID: 7783858517965012240}
   leverVisual: {fileID: 2844688424594093913}
+  slotMachineFace: {fileID: 290322540906752544}
   continueButton: {fileID: 5718410343299938715}
   rerollButton: {fileID: 390925462736532605}
   modifierInfoButton: {fileID: 2968072045658598817}

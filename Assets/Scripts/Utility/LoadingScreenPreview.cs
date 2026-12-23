@@ -19,31 +19,27 @@ public sealed class LoadingScreenPreview : MonoBehaviour
     RectTransform canvasRect;
     Image backgroundImage;
     LoadingScreenVignetteGraphic vignetteGraphic;
-    GameObject iconInstance;
-    GameObject currentIconPrefab;
+    [SerializeField, HideInInspector] GameObject iconInstance;
+    [SerializeField, HideInInspector] GameObject currentIconPrefab;
 
     void OnEnable()
     {
-        EnsureSettings();
-        EnsurePreview();
-        ApplySettings();
-    }
-
-    void OnValidate()
-    {
-        EnsureSettings();
-        EnsurePreview();
-        ApplySettings();
+        if (Application.isPlaying)
+            RefreshPreview();
     }
 
     void Update()
     {
         if (!Application.isPlaying)
-        {
-            EnsureSettings();
-            EnsurePreview();
-            ApplySettings();
-        }
+            RefreshPreview();
+    }
+
+    // ExecuteAlways updates after editor changes, when hierarchy edits are safe.
+    void RefreshPreview()
+    {
+        EnsureSettings();
+        EnsurePreview();
+        ApplySettings();
     }
 
     void EnsureSettings()

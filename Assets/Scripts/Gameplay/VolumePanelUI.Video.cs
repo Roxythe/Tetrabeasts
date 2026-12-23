@@ -124,9 +124,20 @@ public partial class VolumePanelUI
         if (tab) SelectSelectable(tab, UICursorController.IsButtonNavigationMode);
     }
 
-    void RefreshVideoSettings()
+    void RefreshVideoSettings(VideoSettingsStore.Options? restoring = null)
     {
         var value = VideoSettingsStore.Load();
+        // Alt+Enter and dragging a window edge can change the live display independently.
+        if (!Application.isEditor)
+        {
+            var current = restoring ?? VideoSettingsStore.CaptureCurrent();
+            value.displayMode = current.displayMode;
+            if (current.displayMode != 2)
+            {
+                value.width = current.width;
+                value.height = current.height;
+            }
+        }
         displayedVideo = value;
         videoResolutions.Clear();
         foreach (var resolution in Screen.resolutions) AddVideoResolution(resolution.width, resolution.height);
@@ -207,7 +218,7 @@ public partial class VolumePanelUI
         if (!videoPending) return;
         VideoSettingsStore.Apply(previousVideo);
         videoPending = false;
-        RefreshVideoSettings();
+        RefreshVideoSettings(previousVideo);
         RefreshModalSelectableScope();
     }
 

@@ -15,14 +15,15 @@ public class AchievementToastManager : MonoBehaviour
     public Transform toastParent; // RectTransform under Canvas (bottom-right)
 
     [Header("Timing")]
-    public float showSeconds = 3.5f;
-    public float fadeSeconds = 0.25f;
+    [Min(0)] public float showSeconds = 3f;
+    [Min(0)] public float slideSeconds = 0.3f;
 
     [Header("Audio")]
     public float unlockSfxVolume = 1f;
 
     readonly Queue<string> _queue = new();
     bool _processing;
+    AchievementToastUI _activeToast;
 
     void Awake()
     {
@@ -41,12 +42,17 @@ public class AchievementToastManager : MonoBehaviour
     {
         if (PlayerProgress.I != null)
             PlayerProgress.I.AchievementUnlocked += OnAchievementUnlocked;
+        if (_queue.Count > 0 && !_processing) StartCoroutine(ProcessQueue());
     }
 
     void OnDisable()
     {
         if (PlayerProgress.I != null)
             PlayerProgress.I.AchievementUnlocked -= OnAchievementUnlocked;
+        StopAllCoroutines();
+        _processing = false;
+        if (_activeToast) Destroy(_activeToast.gameObject);
+        _activeToast = null;
     }
 
     void OnAchievementUnlocked(string achievementId)
@@ -74,37 +80,38 @@ public class AchievementToastManager : MonoBehaviour
 
             // Spawn toast
             var toast = Instantiate(toastPrefab, toastParent);
+            _activeToast = toast;
             toast.gameObject.SetActive(true);
 
             toast.Set(def);
 
-            // Fade in/out
             var cg = toast.GetComponent<CanvasGroup>();
             if (!cg) cg = toast.gameObject.AddComponent<CanvasGroup>();
-
-            yield return Fade(cg, 0f, 1f, fadeSeconds);
-            yield return new WaitForSeconds(showSeconds);
-            yield return Fade(cg, 1f, 0f, fadeSeconds);
-
-            Destroy(toast.gameObject);
+            cg.blocksRaycasts = false;
+            cg.alpha = 1f;
+            // The EXP and game-over screens stop gameplay time.
+            yield return new WaitForSecondsRealtime(showSeconds);
+            if (!toast) continue;
+            var rect = (RectTransform)toast.transform;
+            var canvas = toast.GetComponentInParent<Canvas>().rootCanvas;
+            var bounds = (RectTransform)canvas.transform;
+            float top = RectTransformUtility.CalculateRelativeRectTransformBounds(bounds, rect).max.y;
+            Vector3 start = rect.localPosition;
+            Vector3 offset = rect.parent.InverseTransformVector(bounds.TransformVector(Vector3.down * (top - bounds.rect.yMin + 8f)));
+            for (float t = 0; rect && t < slideSeconds; t += Time.unscaledDeltaTime)
+            {
+                rect.localPosition = start + offset * Mathf.SmoothStep(0f, 1f, t / slideSeconds);
+                yield return null;
+            }
+            if (rect)
+            {
+                rect.localPosition = start + offset;
+                Destroy(toast.gameObject);
+            }
+            _activeToast = null;
         }
 
         _processing = false;
-    }
-
-    IEnumerator Fade(CanvasGroup cg, float from, float to, float seconds)
-    {
-        if (seconds <= 0f) { cg.alpha = to; yield break; }
-
-        cg.alpha = from;
-        float t = 0f;
-        while (t < seconds)
-        {
-            t += Time.unscaledDeltaTime; // Ignore pause / timescale
-            cg.alpha = Mathf.Lerp(from, to, t / seconds);
-            yield return null;
-        }
-        cg.alpha = to;
     }
 
     public void DEV_ShowToast(string achievementId)

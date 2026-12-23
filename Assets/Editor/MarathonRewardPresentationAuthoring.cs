@@ -192,7 +192,7 @@ public static class MarathonRewardPresentationAuthoring
     {
         if (card.selectionAnimation) Object.DestroyImmediate(card.selectionAnimation);
         var rect = Rect("Selection Animation", card.transform, Vector2.zero, Vector2.zero);
-        Stretch(rect, -7f);
+        Stretch(rect, -3f);
         var border = rect.gameObject.AddComponent<MarathonSelectionBorder>();
         border.color = new Color(1f, .68f, .18f, 1f);
         border.raycastTarget = false;

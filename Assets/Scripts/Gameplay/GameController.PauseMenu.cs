@@ -368,11 +368,6 @@ public partial class GameController
         Time.timeScale = 1f;
         isPaused = false;
 
-        if (AudioManager.I)
-        {
-            AudioManager.I.TransitionToTitleMusic();
-        }
-
         AudioListener.pause = false;
 
         levelModifierController?.ResetRunState();
@@ -382,6 +377,8 @@ public partial class GameController
             TetrabeastsControls.SuppressMenuSubmit(0.35f);
             if (!LoadingScreen.LoadSceneAsync(titleSceneName))
                 Debug.LogError("GameController: failed to start loading title scene.");
+            else if (AudioManager.I)
+                AudioManager.I.TitleReturnPending = true;
         }
         else
             Debug.LogError("GameController.titleSceneName is empty or not set.");

@@ -1,0 +1,899 @@
+fileFormatVersion: 2
+guid: 72a8a7601d97d934ebd3958583e288a8
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 3462453577337817618
+    second: VictoryBoard_Spritesheet_0
+  - first:
+      213: 4756651695001750099
+    second: VictoryBoard_Spritesheet_1
+  - first:
+      213: -6439163213455466622
+    second: VictoryBoard_Spritesheet_2
+  - first:
+      213: 260141866917294400
+    second: VictoryBoard_Spritesheet_3
+  - first:
+      213: -1508718728952809256
+    second: VictoryBoard_Spritesheet_4
+  - first:
+      213: -1841629628812811665
+    second: VictoryBoard_Spritesheet_5
+  - first:
+      213: -8781556881940234677
+    second: VictoryBoard_Spritesheet_6
+  - first:
+      213: 6251768741176901087
+    second: VictoryBoard_Spritesheet_7
+  - first:
+      213: 8227284264913506948
+    second: VictoryBoard_Spritesheet_8
+  - first:
+      213: -2862722958057629674
+    second: VictoryBoard_Spritesheet_9
+  - first:
+      213: 1625505023811521259
+    second: VictoryBoard_Spritesheet_10
+  - first:
+      213: -8066802541957970116
+    second: VictoryBoard_Spritesheet_11
+  - first:
+      213: -6981511882893576974
+    second: VictoryBoard_Spritesheet_12
+  - first:
+      213: 2584616407007429181
+    second: VictoryBoard_Spritesheet_13
+  - first:
+      213: 1518031893476686881
+    second: VictoryBoard_Spritesheet_14
+  - first:
+      213: -8280035549356543396
+    second: VictoryBoard_Spritesheet_15
+  - first:
+      213: -4258344378212210645
+    second: VictoryBoard_Spritesheet_16
+  - first:
+      213: 6484306173681621600
+    second: VictoryBoard_Spritesheet_17
+  - first:
+      213: -5575430267078044404
+    second: VictoryBoard_Spritesheet_18
+  - first:
+      213: -7966744488130054355
+    second: VictoryBoard_Spritesheet_19
+  - first:
+      213: 801567748625037052
+    second: VictoryBoard_Spritesheet_20
+  - first:
+      213: 2886295057353209653
+    second: VictoryBoard_Spritesheet_21
+  - first:
+      213: -6775489111582400455
+    second: VictoryBoard_Spritesheet_22
+  - first:
+      213: 5295098278290744876
+    second: VictoryBoard_Spritesheet_23
+  - first:
+      213: -610506926500052938
+    second: VictoryBoard_Spritesheet_24
+  - first:
+      213: 5437863727785934438
+    second: VictoryBoard_Spritesheet_25
+  - first:
+      213: 218949592737762674
+    second: VictoryBoard_Spritesheet_26
+  - first:
+      213: 6017597640317527573
+    second: VictoryBoard_Spritesheet_27
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 8192
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 8192
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 8192
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 8192
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 8192
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 8192
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WindowsStoreApps
+    maxTextureSize: 8192
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: VictoryBoard_Spritesheet_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 2252
+        width: 1024
+        height: 563
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 21a40880f2b1d0030800000000000000
+      internalID: 3462453577337817618
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VictoryBoard_Spritesheet_1
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 2252
+        width: 1024
+        height: 563
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 35ac6d8c385030240800000000000000
+      internalID: 4756651695001750099
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VictoryBoard_Spritesheet_2
+      rect:
+        serializedVersion: 2
+        x: 2048
+        y: 2252
+        width: 1024
+        height: 563
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 28f593b6c2f73a6a0800000000000000
+      internalID: -6439163213455466622
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VictoryBoard_Spritesheet_3
+      rect:
+        serializedVersion: 2
+        x: 3072
+        y: 2252
+        width: 1024
+        height: 563
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 041ffc056a53c9300800000000000000
+      internalID: 260141866917294400
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VictoryBoard_Spritesheet_4
+      rect:
+        serializedVersion: 2
+        x: 4096
+        y: 2252
+        width: 1024
+        height: 563
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8d8f9ce3f44ff0be0800000000000000
+      internalID: -1508718728952809256
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VictoryBoard_Spritesheet_5
+      rect:
+        serializedVersion: 2
+        x: 5120
+        y: 2252
+        width: 1024
+        height: 563
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f6227c62c973176e0800000000000000
+      internalID: -1841629628812811665
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VictoryBoard_Spritesheet_6
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1689
+        width: 1024
+        height: 563
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b4eb015ea84a12680800000000000000
+      internalID: -8781556881940234677
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VictoryBoard_Spritesheet_7
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 1689
+        width: 1024
+        height: 563
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fdd7dbbfb8eb2c650800000000000000
+      internalID: 6251768741176901087
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VictoryBoard_Spritesheet_8
+      rect:
+        serializedVersion: 2
+        x: 2048
+        y: 1689
+        width: 1024
+        height: 563
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 482945ce27f2d2270800000000000000
+      internalID: 8227284264913506948
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VictoryBoard_Spritesheet_9
+      rect:
+        serializedVersion: 2
+        x: 3072
+        y: 1689
+        width: 1024
+        height: 563
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6189e9213a09548d0800000000000000
+      internalID: -2862722958057629674
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VictoryBoard_Spritesheet_10
+      rect:
+        serializedVersion: 2
+        x: 4096
+        y: 1689
+        width: 1024
+        height: 563
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bea06e4f434fe8610800000000000000
+      internalID: 1625505023811521259
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VictoryBoard_Spritesheet_11
+      rect:
+        serializedVersion: 2
+        x: 5120
+        y: 1689
+        width: 1024
+        height: 563
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c37806de3d5fc0090800000000000000
+      internalID: -8066802541957970116
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VictoryBoard_Spritesheet_12
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1126
+        width: 1024
+        height: 563
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f4b5f0aeefac1f90800000000000000
+      internalID: -6981511882893576974
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VictoryBoard_Spritesheet_13
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 1126
+        width: 1024
+        height: 563
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d320354ade66ed320800000000000000
+      internalID: 2584616407007429181
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VictoryBoard_Spritesheet_14
+      rect:
+        serializedVersion: 2
+        x: 2048
+        y: 1126
+        width: 1024
+        height: 563
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 12c3468d6f1211510800000000000000
+      internalID: 1518031893476686881
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VictoryBoard_Spritesheet_15
+      rect:
+        serializedVersion: 2
+        x: 3072
+        y: 1126
+        width: 1024
+        height: 563
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c523ff09987671d80800000000000000
+      internalID: -8280035549356543396
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VictoryBoard_Spritesheet_16
+      rect:
+        serializedVersion: 2
+        x: 4096
+        y: 1126
+        width: 1024
+        height: 563
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b282165895257e4c0800000000000000
+      internalID: -4258344378212210645
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VictoryBoard_Spritesheet_17
+      rect:
+        serializedVersion: 2
+        x: 5120
+        y: 1126
+        width: 1024
+        height: 563
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06a5a211c12ecf950800000000000000
+      internalID: 6484306173681621600
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VictoryBoard_Spritesheet_18
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 563
+        width: 1024
+        height: 563
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c051ad446b710a2b0800000000000000
+      internalID: -5575430267078044404
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VictoryBoard_Spritesheet_19
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 563
+        width: 1024
+        height: 563
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d27f4b00910707190800000000000000
+      internalID: -7966744488130054355
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VictoryBoard_Spritesheet_20
+      rect:
+        serializedVersion: 2
+        x: 2048
+        y: 563
+        width: 1024
+        height: 563
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cf67438de9dbf1b00800000000000000
+      internalID: 801567748625037052
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VictoryBoard_Spritesheet_21
+      rect:
+        serializedVersion: 2
+        x: 3072
+        y: 563
+        width: 1024
+        height: 563
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 537f08aff0e2e0820800000000000000
+      internalID: 2886295057353209653
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VictoryBoard_Spritesheet_22
+      rect:
+        serializedVersion: 2
+        x: 4096
+        y: 563
+        width: 1024
+        height: 563
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 930aa941d80a8f1a0800000000000000
+      internalID: -6775489111582400455
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VictoryBoard_Spritesheet_23
+      rect:
+        serializedVersion: 2
+        x: 5120
+        y: 563
+        width: 1024
+        height: 563
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c266d4854d7fb7940800000000000000
+      internalID: 5295098278290744876
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VictoryBoard_Spritesheet_24
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 1024
+        height: 563
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6308c095f2b0787f0800000000000000
+      internalID: -610506926500052938
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VictoryBoard_Spritesheet_25
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 0
+        width: 1024
+        height: 563
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 66e79a7df3c277b40800000000000000
+      internalID: 5437863727785934438
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VictoryBoard_Spritesheet_26
+      rect:
+        serializedVersion: 2
+        x: 2048
+        y: 0
+        width: 1024
+        height: 563
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 27dc9da9e7dd90300800000000000000
+      internalID: 218949592737762674
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VictoryBoard_Spritesheet_27
+      rect:
+        serializedVersion: 2
+        x: 3072
+        y: 0
+        width: 1024
+        height: 563
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 516ea58db2dc28350800000000000000
+      internalID: 6017597640317527573
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 627e4a4501503844ca0c703d8c1faf35
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":6.0,"y":5.0},"gridSpriteSize":{"x":1024.0,"y":563.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":2,"keepEmptyRects":false,"isAlternate":false}'
+    nameFileIdTable:
+      VictoryBoard_Spritesheet_0: 3462453577337817618
+      VictoryBoard_Spritesheet_1: 4756651695001750099
+      VictoryBoard_Spritesheet_10: 1625505023811521259
+      VictoryBoard_Spritesheet_11: -8066802541957970116
+      VictoryBoard_Spritesheet_12: -6981511882893576974
+      VictoryBoard_Spritesheet_13: 2584616407007429181
+      VictoryBoard_Spritesheet_14: 1518031893476686881
+      VictoryBoard_Spritesheet_15: -8280035549356543396
+      VictoryBoard_Spritesheet_16: -4258344378212210645
+      VictoryBoard_Spritesheet_17: 6484306173681621600
+      VictoryBoard_Spritesheet_18: -5575430267078044404
+      VictoryBoard_Spritesheet_19: -7966744488130054355
+      VictoryBoard_Spritesheet_2: -6439163213455466622
+      VictoryBoard_Spritesheet_20: 801567748625037052
+      VictoryBoard_Spritesheet_21: 2886295057353209653
+      VictoryBoard_Spritesheet_22: -6775489111582400455
+      VictoryBoard_Spritesheet_23: 5295098278290744876
+      VictoryBoard_Spritesheet_24: -610506926500052938
+      VictoryBoard_Spritesheet_25: 5437863727785934438
+      VictoryBoard_Spritesheet_26: 218949592737762674
+      VictoryBoard_Spritesheet_27: 6017597640317527573
+      VictoryBoard_Spritesheet_3: 260141866917294400
+      VictoryBoard_Spritesheet_4: -1508718728952809256
+      VictoryBoard_Spritesheet_5: -1841629628812811665
+      VictoryBoard_Spritesheet_6: -8781556881940234677
+      VictoryBoard_Spritesheet_7: 6251768741176901087
+      VictoryBoard_Spritesheet_8: 8227284264913506948
+      VictoryBoard_Spritesheet_9: -2862722958057629674
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

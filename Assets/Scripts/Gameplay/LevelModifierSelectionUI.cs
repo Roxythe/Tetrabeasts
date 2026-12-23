@@ -38,6 +38,7 @@ public class LevelModifierSelectionUI : MonoBehaviour
     [Header("Buttons")]
     [SerializeField] Button leverButton;
     [SerializeField] RectTransform leverVisual;
+    [SerializeField] Image slotMachineFace;
     [SerializeField] Button continueButton;
     [SerializeField] Button rerollButton;
     [SerializeField] Button modifierInfoButton;
@@ -457,6 +458,12 @@ public class LevelModifierSelectionUI : MonoBehaviour
     {
         if (!leverButton)
             return;
+
+        // The face is drawn in front of the lever. Only its opaque pixels
+        // should block the shaft, and the lever's own padding should pass through.
+        const float hitAlpha = 0.15f;
+        if (slotMachineFace) slotMachineFace.alphaHitTestMinimumThreshold = hitAlpha;
+        if (leverButton.image) leverButton.image.alphaHitTestMinimumThreshold = hitAlpha;
 
         UIButtonTargetVisual.Ensure(leverButton.gameObject)?.Configure(
             null,

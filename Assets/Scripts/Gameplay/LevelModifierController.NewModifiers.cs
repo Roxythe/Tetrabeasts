@@ -14,6 +14,8 @@ public partial class LevelModifierController
     sealed class Hallucination
     {
         public Image image;
+        public Outline outline;
+        public Vector2 frameTravel;
         public UIImagePingPongAnimator idleAnimator;
         public Vector2 position;
         public Vector2 velocity;
@@ -21,7 +23,7 @@ public partial class LevelModifierController
         public float seedDiameter;
         public int combinedGhosts = 1;
         public bool screenRoaming;
-        public float mergeCooldown;
+        public float mergeCooldown = ProtectionSeconds;
         public float consumeFlash;
     }
 
@@ -42,6 +44,9 @@ public partial class LevelModifierController
     float _hallucinationCountdown;
     float _hallucinationElapsed;
     float _hallucinationBaseDiameter;
+    internal const float ProtectionSeconds = 2f;
+    float _lastGhostSound = float.NegativeInfinity;
+    float _ghostSoundActivity;
     RectTransform _hallucinationRoot;
     RectTransform _modifierFeedbackRoot;
     Image _inversionImage;
@@ -76,9 +81,13 @@ public partial class LevelModifierController
 
     // Also called on victory, defeat, restart, controller disable, and run reset.
     // Keep ActiveModifier available for the results screen without leaving effects running.
-    public void EndNewModifierEffects()
+    bool driftingAfterRound;
+
+    public void EndNewModifierEffects() => StopModifierSimulation(false);
+
+    internal void StopModifierSimulation(bool keepGhosts)
     {
-        foreach (var effect in chaosEffects) if (effect) { effect.StopAllCoroutines(); effect.EndNewModifierEffects(); }
+        foreach (var effect in chaosEffects) if (effect) { effect.StopAllCoroutines(); effect.StopModifierSimulation(keepGhosts); }
         NewModifierEffectsActive = false;
         _newModifiersStarted = false;
         ClearNewWarnings();
@@ -99,11 +108,10 @@ public partial class LevelModifierController
             if (crater.image) Destroy(crater.image.gameObject);
         _craters.Clear();
         _bombardmentTarget = null;
-        if (_hallucinationRoot) Destroy(_hallucinationRoot.gameObject);
-        _hallucinationRoot = null;
-        _hallucinations.Clear();
-        _hallucinationVertices.Clear();
-        _hallucinationElapsed = 0f;
+        driftingAfterRound = keepGhosts && _hallucinationRoot;
+        if (!driftingAfterRound) ClearGhostLayer();
+        _lastGhostSound = float.NegativeInfinity;
+        _ghostSoundActivity = 0f;
         _hallucinationCountdown = 0f;
         _hallucinationBaseDiameter = 0f;
         _floorWaveCountdown = 0f;
@@ -129,6 +137,8 @@ public partial class LevelModifierController
         if (!NewModifierEffectsActive || !ActiveModifier || !board) return;
         if (!_newModifiersStarted)
         {
+            if (ActiveModifier.kind == LevelModifierKind.WatchYourStep && _gc && !_gc.IsRoundActive)
+                return;
             _newModifiersStarted = true;
             switch (ActiveModifier.kind)
             {
@@ -296,7 +306,7 @@ public partial class LevelModifierController
             // Even a long frame cannot skip the promised warning window.
             if (count > 0) _floorWaveCountdown = 2f;
         }
-        if (_floorWaveCountdown > 0f) return;
+        if (_floorWaveCountdown > 0f || (_gc && !_gc.IsRoundActive)) return;
         for (int i = 0; i < _floorWaveCells.Count; i++)
             if (IsEmptyFloorTarget(_floorWaveCells[i]))
                 board.SetFloorEffect(_floorWaveCells[i], _floorWaveTypes[i], 1f, 1f, -1);
@@ -397,7 +407,7 @@ public partial class LevelModifierController
                 crater.image.rectTransform.anchoredPosition = board.CellToAnchoredPos(crater.origin + Vector2Int.one);
             }
             crater.remaining -= dt;
-            if (crater.remaining > 0.0001f) continue;
+            if (crater.remaining > 0.0001f || (_gc && !_gc.IsRoundActive)) continue;
             foreach (var cell in CraterArea(crater.origin)) board.SetCraterCell(cell, false);
             if (crater.image) Destroy(crater.image.gameObject);
             _craters.RemoveAt(i);
@@ -431,7 +441,7 @@ public partial class LevelModifierController
                 _newModifierWarnings.Add(icon);
             }
         }
-        if (_bombardmentCountdown > 0f) return;
+        if (_bombardmentCountdown > 0f || (_gc && !_gc.IsRoundActive)) return;
         if (_bombardmentTarget.HasValue)
         {
             // Floating-point frame boundaries must not let a third crater survive.
@@ -516,6 +526,18 @@ public partial class LevelModifierController
         _hallucinationRoot.sizeDelta = Vector2.zero;
     }
 
+    void PlayGhostSound(AudioClip clip, float volume)
+    {
+        if (!clip || !AudioManager.I) return;
+        // Share one limit across spawns, splits and merges.
+        float gap = Time.unscaledTime - _lastGhostSound;
+        if (gap < .18f) return;
+        _lastGhostSound = Time.unscaledTime;
+        _ghostSoundActivity = Mathf.Max(0f, _ghostSoundActivity - gap * 1.3f);
+        PlayModifierSound(clip, volume * Mathf.Lerp(1f, .55f, _ghostSoundActivity));
+        _ghostSoundActivity = Mathf.Min(1.25f, _ghostSoundActivity + .65f);
+    }
+
     Hallucination SpawnHallucination()
     {
         EnsureHallucinationRoot();
@@ -530,29 +552,37 @@ public partial class LevelModifierController
             velocity = new Vector2(Mathf.Cos(radians), Mathf.Sin(radians)) * Mathf.Max(0.1f, ActiveModifier.hallucinationSpeedCellsPerSecond),
             image = CreateOverlayImage("Hallucination", _hallucinationRoot, HallucinationDefaultSprite, Color.white, Vector2.one)
         };
+        if (ActiveModifier.hallucinationProtectionStyle == LevelModifierSO.ProtectionStyle.RedOutline)
+            h.outline = h.image.gameObject.AddComponent<Outline>();
         h.idleAnimator = h.image.gameObject.AddComponent<UIImagePingPongAnimator>();
         h.idleAnimator.enabled = false; // Advanced by the same active-round clock as movement.
         h.idleAnimator.Configure(h.image, ActiveModifier.hallucinationIdleFrames,
             ActiveModifier.hallucinationIdleFramesPerSecond);
         _hallucinations.Add(h);
         SyncHallucinationVisual(h);
-        PlayModifierSound(ActiveModifier.hallucinationSpawnSfx, .7f);
+        PlayGhostSound(ActiveModifier.hallucinationSpawnSfx, .7f);
         return h;
     }
 
     void UpdateHallucinations(float dt)
     {
-        MaintainHallucinationLayer();
-        _hallucinationElapsed += dt;
         _hallucinationCountdown -= dt * HallucinationSpawnRate();
+        MoveHallucinations(dt);
+        ResolveHallucinationMerges();
         if (_hallucinationCountdown <= 0f)
         {
             SpawnHallucination();
             _hallucinationCountdown = ActiveModifier.hallucinationSpawnInterval;
         }
+    }
+
+    void MoveHallucinations(float dt)
+    {
+        _hallucinationElapsed += dt;
         for (int i = _hallucinations.Count - 1; i >= 0; i--)
         {
             var h = _hallucinations[i];
+            Vector2 before = h.position;
             h.mergeCooldown = Mathf.Max(0f, h.mergeCooldown - dt);
             float growthSpeed = HallucinationGrowthSpeed(h.diameter);
             h.velocity = h.velocity.normalized * Mathf.Max(.1f, ActiveModifier.hallucinationSpeedCellsPerSecond) * growthSpeed;
@@ -570,12 +600,46 @@ public partial class LevelModifierController
                     h.image.sprite = HallucinationDefaultSprite;
             }
             ConstrainHallucination(h, reflect: true);
+            h.frameTravel = h.position - before;
             SyncHallucinationVisual(h);
         }
-        ResolveHallucinationMerges();
     }
 
-    void LateUpdate() => MaintainHallucinationLayer();
+    void LateUpdate()
+    {
+        if (_hallucinationRoot && board && ActiveModifier &&
+            (driftingAfterRound || (_gc && _gc.MarathonCurtainMoving)))
+            MoveHallucinations(Time.unscaledDeltaTime);
+        else
+            MaintainHallucinationLayer();
+    }
+
+    void ClearGhostLayer()
+    {
+        driftingAfterRound = false;
+        if (_hallucinationRoot) Destroy(_hallucinationRoot.gameObject);
+        _hallucinationRoot = null;
+        _hallucinations.Clear();
+        _hallucinationVertices.Clear();
+        _hallucinationElapsed = 0f;
+    }
+
+    internal void ClearDriftingGhosts()
+    {
+        foreach (var effect in chaosEffects) if (effect) effect.ClearDriftingGhosts();
+        if (driftingAfterRound) ClearGhostLayer();
+    }
+
+    internal void PlaceGhostsBehind(GameObject panel)
+    {
+        foreach (var effect in chaosEffects) if (effect) effect.PlaceGhostsBehind(panel);
+        if (!_hallucinationRoot || !panel) return;
+        Transform branch = panel.transform;
+        while (branch.parent && branch.parent != _hallucinationRoot.parent)
+            branch = branch.parent;
+        if (branch.parent == _hallucinationRoot.parent && branch.GetSiblingIndex() < _hallucinationRoot.GetSiblingIndex())
+            _hallucinationRoot.SetSiblingIndex(branch.GetSiblingIndex());
+    }
 
     float HallucinationGrowthSpeed(float diameter) => 1f + Mathf.Max(0f,
         diameter / Mathf.Max(.1f, ActiveModifier.hallucinationBaseSizeCells) - 1f) * ActiveModifier.hallucinationMotionSpeedPerExtraSize;
@@ -631,7 +695,7 @@ public partial class LevelModifierController
             winner.image.sprite = ActiveModifier.hallucinationConsumeSprite ? ActiveModifier.hallucinationConsumeSprite : HallucinationDefaultSprite;
             ConstrainHallucination(winner, reflect: false);
             SyncHallucinationVisual(winner);
-            PlayModifierSound(ActiveModifier.hallucinationMergeSfx, .8f);
+            PlayGhostSound(ActiveModifier.hallucinationMergeSfx, .8f);
             PixelSprayVFX.Play(_hallucinationRoot, winner.image.transform.position, new Color(.55f, .3f, 1f), board.GetCellSize().x * winner.diameter * .35f);
             Destroy(loser.image.gameObject);
             _hallucinations.Remove(loser);
@@ -705,8 +769,9 @@ public partial class LevelModifierController
 
     Rect HallucinationMovementArea(Hallucination h)
     {
+        if (!h.screenRoaming) return new Rect(0f, 0f, board.width, board.height);
         var canvas = board.GetComponentInParent<Canvas>()?.rootCanvas;
-        if (!h.screenRoaming || !canvas) return new Rect(0f, 0f, board.width, board.height);
+        if (!canvas) return new Rect(0f, 0f, board.width, board.height);
         // Convert the entire canvas into grid coordinates, including a flipped
         // board and CanvasScaler scaling. Ghosts remain on the shared UI layer.
         ((RectTransform)canvas.transform).GetWorldCorners(_hallucinationCanvasCorners);
@@ -748,10 +813,12 @@ public partial class LevelModifierController
         Vector3 parentScale = _hallucinationRoot.lossyScale;
         h.image.rectTransform.localScale = new Vector3(boardScale.x / parentScale.x, boardScale.y / parentScale.y, 1f);
         h.image.rectTransform.rotation = board.gridRoot.rotation * Quaternion.Euler(0, 0, HallucinationHeading(h));
-        h.image.color = h.screenRoaming
+        Color baseColor = h.screenRoaming
             ? Color.Lerp(new Color(.55f, .015f, .025f), new Color(1f, .28f, .18f),
                 .5f + .5f * Mathf.Sin(_hallucinationElapsed * 7f))
             : Color.white;
+        ApplyGhostProtection(h.image, h.outline, ActiveModifier.hallucinationProtectionStyle,
+            h.mergeCooldown > 0f, baseColor);
         // A stepped squash/stretch pulse makes the growth readable in pixel art.
         if (h.consumeFlash > 0f)
         {
@@ -760,37 +827,59 @@ public partial class LevelModifierController
         }
     }
 
+    internal static void ApplyGhostProtection(Image image, Outline outline, LevelModifierSO.ProtectionStyle style,
+        bool guarding, Color baseColor)
+    {
+        if (outline)
+        {
+            outline.enabled = guarding;
+            if (guarding)
+            {
+                outline.effectColor = new Color32(255, 34, 48, 255);
+                outline.effectDistance = Vector2.one * Mathf.Max(1f, image.rectTransform.sizeDelta.x * .022f);
+            }
+        }
+        if (guarding && style == LevelModifierSO.ProtectionStyle.Lavender)
+            baseColor = new Color32(208, 171, 255, 255);
+        if (guarding && style == LevelModifierSO.ProtectionStyle.Opacity225)
+            baseColor.a = 225f / 255f;
+        image.color = baseColor;
+    }
+
     public bool TryHitHallucination(Vector2 previousBoardLocal, Vector2 currentBoardLocal, HashSet<int> projectileHits = null)
     {
         bool anyHit = false;
         foreach (var effect in chaosEffects)
             if (effect) anyHit |= effect.TryHitHallucination(previousBoardLocal, currentBoardLocal, projectileHits);
-        if (!NewModifierEffectsActive || !_gc || !_gc.IsRoundActive || !ActiveModifier ||
+        if (!NewModifierEffectsActive || !_gc || _gc.IsRoundMotionSuspended || !ActiveModifier ||
             ActiveModifier.kind != LevelModifierKind.Hallucination) return anyHit;
         Vector2 size = board.GetCellSize();
         Vector2 origin = board.CellToAnchoredPos(Vector2Int.zero) - size * 0.5f;
         Vector2 from = new Vector2((previousBoardLocal.x - origin.x) / size.x, (previousBoardLocal.y - origin.y) / size.y);
         Vector2 to = new Vector2((currentBoardLocal.x - origin.x) / size.x, (currentBoardLocal.y - origin.y) / size.y);
-        Vector2 travel = to - from;
         // Snapshot the count: replacements cannot recursively be hit this frame.
         int count = _hallucinations.Count;
         for (int i = 0; i < count; i++)
         {
             var h = _hallucinations[i];
             if (projectileHits != null && projectileHits.Contains(h.image.GetInstanceID())) continue;
-            float t = travel.sqrMagnitude <= 0f ? 0f : Mathf.Clamp01(Vector2.Dot(h.position - from, travel) / travel.sqrMagnitude);
-            if ((from + travel * t - h.position).sqrMagnitude > h.diameter * h.diameter * .25f) continue;
+            // Sweep both sprites in the ghost's frame of reference. Projectile
+            // art spans a cell with some transparent padding around the edges.
+            Vector2 start = from - (h.position - h.frameTravel);
+            Vector2 travel = to - h.position - start;
+            float t = travel.sqrMagnitude <= 0f ? 0f : Mathf.Clamp01(-Vector2.Dot(start, travel) / travel.sqrMagnitude);
+            float radius = h.diameter * .5f + .34f;
+            if ((start + travel * t).sqrMagnitude > radius * radius) continue;
             projectileHits?.Add(h.image.GetInstanceID());
             h.combinedGhosts = Mathf.Max(1, (h.combinedGhosts + 1) / 2);
             ResizeHallucination(h);
             h.consumeFlash = .5f;
-            h.mergeCooldown = .5f;
+            h.mergeCooldown = ProtectionSeconds;
             ConstrainHallucination(h, reflect: false);
             SyncHallucinationVisual(h);
-            PlayModifierSound(ActiveModifier.hallucinationDeathSfx, .8f);
+            PlayGhostSound(ActiveModifier.hallucinationDeathSfx, .8f);
             _hallucinationBaseDiameter += Mathf.Max(.01f, ActiveModifier.hallucinationSizeIncreaseCells);
             var replacement = SpawnHallucination();
-            replacement.mergeCooldown = .5f;
             projectileHits?.Add(replacement.image.GetInstanceID());
             anyHit = true;
         }

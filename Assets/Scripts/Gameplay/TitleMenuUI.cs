@@ -214,6 +214,11 @@ public class TitleMenuUI : MonoBehaviour
 
     void StartTitleMusicWhenLoadingComplete()
     {
+        // The loading screen owns the crossfade on a return from gameplay.
+        // Do not pick another title track when it closes.
+        if (LoadingScreen.IsSceneLoadRunning && AudioManager.I && AudioManager.I.TitleReturnPending)
+            return;
+
         if (_titleMusicStartCoroutine != null)
             StopCoroutine(_titleMusicStartCoroutine);
 

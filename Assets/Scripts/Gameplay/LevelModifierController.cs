@@ -158,6 +158,7 @@ public partial class LevelModifierController : MonoBehaviour
 
     void Awake()
     {
+        if (!isChaosEffect) FitGameplayBackgrounds();
         _gc = GetComponent<GameController>();
         if (!board) board = FindFirstObjectByType<Board>();
         if (!piece) piece = GetComponent<Piece>();
@@ -197,12 +198,22 @@ public partial class LevelModifierController : MonoBehaviour
         if (IsSelectionRunning)
             MaintainSelectionCursorState();
 
-        if (!_gc || !_gc.IsRoundActive || !ActiveModifier || !board)
+        TickModifierEffects(Time.deltaTime);
+    }
+
+    void TickModifierEffects(float dt)
+    {
+        if (!_gc || _gc.IsRoundMotionSuspended || dt <= 0f || !ActiveModifier || !board)
             return;
 
-        float dt = Time.deltaTime;
         UpdateChaosTitle(dt);
         UpdateNewModifierEffects(dt);
+        if (ActiveModifier.kind == LevelModifierKind.OutFlanked)
+            UpdateOutFlanked(dt);
+
+        // Moving hazards run throughout a cascade. Board shifts, tile damage and
+        // new obstacle placement still need stable cell coordinates.
+        if (!_gc.IsRoundActive) return;
 
         switch (ActiveModifier.kind)
         {
@@ -220,9 +231,6 @@ public partial class LevelModifierController : MonoBehaviour
                 break;
             case LevelModifierKind.Contagion:
                 UpdateContagion(dt);
-                break;
-            case LevelModifierKind.OutFlanked:
-                UpdateOutFlanked(dt);
                 break;
             case LevelModifierKind.VolcanicEruption:
                 UpdateVolcanicEruption(dt);
@@ -242,7 +250,7 @@ public partial class LevelModifierController : MonoBehaviour
         ResetLevelState();
         if (GameModeStore.Current == RunGameMode.Chaos) RebuildChaosEffects();
 
-        yield return WaitForAnimatedBackgroundReadyForCurrentPresentation();
+        yield return WaitForCurrentPresentationReady();
 
         if (castleData == null)
             yield break;
@@ -397,11 +405,6 @@ public partial class LevelModifierController : MonoBehaviour
         }
         else
             RefreshModifierUI();
-    }
-
-    public IEnumerator WaitForCurrentPresentationReady()
-    {
-        yield return WaitForAnimatedBackgroundReadyForCurrentPresentation();
     }
 
     public LevelModifierSO ResolveModifierFromCurrentCastle(string modifierName, string modifierDisplayName)
@@ -1131,7 +1134,7 @@ public partial class LevelModifierController : MonoBehaviour
         const float warningFlashInterval = 0.15f;
         while (projectile && ActiveModifier == modifier && board && warningTimer < warningSeconds)
         {
-            if (_gc && !_gc.IsRoundActive)
+            if (_gc && _gc.IsRoundMotionSuspended)
             {
                 yield return null;
                 continue;
@@ -1167,7 +1170,7 @@ public partial class LevelModifierController : MonoBehaviour
 
         while (projectile && ActiveModifier == modifier && board)
         {
-            if (_gc && !_gc.IsRoundActive)
+            if (_gc && _gc.IsRoundMotionSuspended)
             {
                 yield return null;
                 continue;
@@ -2215,12 +2218,28 @@ public partial class LevelModifierController : MonoBehaviour
         EnsureBoardPresentation();
     }
 
-    public IEnumerator WaitForMarathonPresentation()
+    bool _firstPresentationReady;
+
+    public IEnumerator WaitForInitialBackground()
+    {
+        // Allow for both preparation and first-frame timeouts, plus setup frames.
+        // A cancelled level coroutine must never strand the loading screen.
+        float deadline = Time.realtimeSinceStartup + 2f * Mathf.Max(1f, animatedBackgroundPrepareTimeoutSeconds) + 1f;
+        while (!_firstPresentationReady && Time.realtimeSinceStartup < deadline)
+            yield return null;
+    }
+
+    public IEnumerator WaitForCurrentPresentationReady()
     {
         EnsureAnimatedBackgroundRefs();
+        FitGameplayBackgrounds();
         var player = animatedBackgroundPlayer;
-        if (!player) yield break;
-        // Reward selection pauses gameplay. Still decode the new video's first frame under the cover.
+        if (!player || !player.clip || !player.isActiveAndEnabled)
+        {
+            _firstPresentationReady = true;
+            yield break;
+        }
+        // Loading and reward screens can pause gameplay. Decode under their cover.
         var previousClock = player.timeUpdateMode;
         player.timeUpdateMode = VideoTimeUpdateMode.UnscaledGameTime;
         try
@@ -2234,11 +2253,20 @@ public partial class LevelModifierController : MonoBehaviour
             // A failed video must not swap in late after the reward cover is removed.
             if (player && player.clip == clip && player.frame < 0)
             {
+                // The still image is already underneath. Don't restart the failed clip.
                 StopAnimatedBackground(clearTexture: true);
-                ApplyResolvedBackgroundSprite();
+            }
+            else if (player && player.clip == clip)
+            {
+                // Let Unity submit the decoded frame to the render texture before reveal.
+                yield return null;
             }
         }
-        finally { if (player) player.timeUpdateMode = previousClock; }
+        finally
+        {
+            if (player) player.timeUpdateMode = previousClock;
+            _firstPresentationReady = true;
+        }
     }
 
     void CacheLevelBackground(CastleData castleData)
@@ -2407,6 +2435,8 @@ public partial class LevelModifierController : MonoBehaviour
 
         HookAnimatedBackgroundEvents();
 
+        FitGameplayBackgrounds();
+        PlaceAnimatedBackgroundDisplay();
         GameObject displayGO = animatedBackgroundDisplay.gameObject;
         if (!displayGO.activeSelf)
             displayGO.SetActive(true);
@@ -2429,7 +2459,6 @@ public partial class LevelModifierController : MonoBehaviour
         _animatedBackgroundVideoPlaybackSpeed = ResolveBackgroundVideoPlaybackSpeed(clip);
         _animatedBackgroundAudioVolumeScale = ResolveBackgroundVideoAudioVolume(clip);
 
-        PlaceAnimatedBackgroundDisplay();
         animatedBackgroundPlayer.playOnAwake = false;
         animatedBackgroundPlayer.isLooping = !pingPongLoop;
         animatedBackgroundPlayer.renderMode = VideoRenderMode.RenderTexture;

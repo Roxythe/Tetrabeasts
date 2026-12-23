@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Goblin flights</title>
+<style>
+body{margin:0 auto;padding:3vw;max-width:1280px;background:#151322;color:#ffe6ae;font:16px system-ui}
+header,footer{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:16px 0}
+h1{margin:0 auto 0 0;font-size:24px}button,select{font:inherit;color:white;background:#41335b;padding:8px 12px;border:1px solid #8465ac;border-radius:6px;cursor:pointer}
+canvas{display:block;width:100%;background:repeating-conic-gradient(#555366 0% 25%,#414056 0% 50%) 0/40px 40px}
+input{flex:1;accent-color:#c198fa}output{min-width:90px}small{color:#cdc4de}
+</style>
+<header><h1>Goblin flights</h1>
+<select id="clip" aria-label="Clip"><option value="1">Flight 1</option><option value="2">Flight 2</option><option value="3">Flight 3</option><option value="4">Flight 4</option><option value="5">Flight 5</option><option value="6">Flight 6</option></select>
+<select id="mode" aria-label="Playback"><option>Ping-pong</option><option>Forward loop</option></select>
+<select id="bg" aria-label="Background"><option value="">Checkerboard</option><option value="#fff">White</option><option value="#080611">Dark</option><option value="#f4cc90">Parchment</option></select></header>
+<canvas width="1280" height="704"></canvas>
+<footer><button id="play">Pause</button><input type="range" min="0" max="240" value="0" aria-label="Frame"><output></output></footer>
+<small>24 fps · Silent MOVs with transparency</small>
+<script>
+const find=s=>document.querySelector(s),canvas=find('canvas'),ctx=canvas.getContext('2d'),clip=find('#clip'),mode=find('#mode'),play=find('#play'),bar=find('input'),bg=find('#bg')
+let running=true,step=0,last=0,cache=new Map(),shown=-1
+function frame(n){return mode.selectedIndex?n%241:240-Math.abs(n%480-240)}
+function prepare(n){
+ if(!cache.has(n)){const img=new Image();img.src='Frames/GoblinFlight'+clip.value+'/'+String(n).padStart(3,'0')+'.png';cache.set(n,img)}
+ return cache.get(n)
+}
+function tick(now){
+ const n=frame(step),img=prepare(n)
+ for(let k=1;k<10;k++)prepare(frame(step+k))
+ if(cache.size>28)for(const key of cache.keys())if(Math.abs(key-n)>12)cache.delete(key)
+ if(img.complete&&img.naturalWidth){
+  if(n!==shown){ctx.clearRect(0,0,1280,704);ctx.drawImage(img,0,0);shown=n;bar.value=n;find('output').value=(n+1)+' / 241'}
+  if(running&&now-last>=1000/24){last=now-Math.min(20,now-last-1000/24);step++}
+ }
+ requestAnimationFrame(tick)
+}
+clip.onchange=()=>{step=0;shown=-1;cache.clear()}
+mode.onchange=()=>step=Number(bar.value)
+bg.onchange=()=>canvas.style.background=bg.value
+play.onclick=()=>{running=!running;play.textContent=running?'Pause':'Play'}
+bar.oninput=()=>{running=false;play.textContent='Play';step=Number(bar.value)}
+requestAnimationFrame(tick)
+</script></html>

@@ -489,6 +489,8 @@ public partial class GameController
         return Mathf.Max(0.1f, baseWarnSeconds * multiplier);
     }
 
+    float BlastWarningSeconds() => Mathf.Max(0f, BossWarnSeconds() - 1f);
+
     Sprite PickWarningSprite(Sprite preferred)
     {
         if (preferred) return preferred;
@@ -550,7 +552,7 @@ public partial class GameController
         if (_castleData == null || gameBoard == null) return;
 
         float dmg = GetScaledBossAbilityDamage(Mathf.Max(0f, _castleData.bossFullBoardDamage));
-        float warn = BossWarnSeconds();
+        float warn = BlastWarningSeconds();
 
         // Collect only occupied monster cells (hp > 0)
         var targets = new List<Vector2Int>();
@@ -575,7 +577,7 @@ public partial class GameController
         if (!IsRoundActionTokenCurrent(roundToken))
             yield break;
 
-        float warn = BossWarnSeconds();
+        float warn = BlastWarningSeconds();
 
         if (warningSprite != null)
         {

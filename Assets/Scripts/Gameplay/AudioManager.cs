@@ -1257,7 +1257,8 @@ public partial class AudioManager : MonoBehaviour
             var clip = sfxBossAbilityCasts[UnityEngine.Random.Range(0, sfxBossAbilityCasts.Length)];
             if (!clip) continue;
 
-            PlaySFX(clip, vol);
+            float spread = Mathf.Min(.015f, sfxPitchJitter * .3f);
+            PlaySFX(clip, vol, 1f + Random.Range(-spread, spread), jitter: false);
             return;
         }
     }
@@ -1314,8 +1315,11 @@ public partial class AudioManager : MonoBehaviour
         PlayMusic(clip, loop: true, vol: 1f);
     }
 
+    internal bool TitleReturnPending { get; set; }
+
     public void TransitionToTitleMusic()
     {
+        TitleReturnPending = false;
         restoredLevelMusicWaitingForResume = false;
         ClearGameplaySong();
         context = MusicContext.Title;

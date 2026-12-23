@@ -754,11 +754,14 @@ public partial class GameController : MonoBehaviour
     public float CurrentMisfortune => misfortune + _starDifficultyModifiers.misfortuneAdd + CommanderRarityBonus;
     // Board resolution blocks piece input/spawning, but must not freeze moving hazards.
     public bool IsRoundMotionSuspended => IsInitializing || marathonRewardActive || marathonTransitionActive || gameOver || levelWon || winQueued || isPaused || LoadingScreen.IsVisible || ConfirmationPopupUI.IsAnyShowing || tutorialSuspended || _roundTransitionActive || _specialAbilityCinematicActive || _levelStartBlocked || (levelModifierController && levelModifierController.IsSelectionRunning);
-    public bool EnvironmentClearActive => _environmentRowClearResolving;
+    internal bool LightningResolving { get; set; }
+    // Both resolutions allow a live piece but defer committing it to the grid.
+    public bool EnvironmentClearActive => _environmentRowClearResolving || LightningResolving;
+    internal bool PieceMotionSuspended => LightningResolving ? IsRoundMotionSuspended : IsGameplaySuspended;
     // Animation and tutorial pauses are still part of live combat.
     internal bool CanSyncCloudSave => !IsInitializing &&
         (gameOver || levelWon || marathonRewardActive || (isPaused && !_specialAbilityCinematicActive));
-    public bool IsGameplaySuspended => IsRoundMotionSuspended || (gameBoard && (gameBoard.IsEarthquakeAnimating || (gameBoard.IsColumnSettling && !EnvironmentClearActive) || gameBoard.IsSpecialAnimating));
+    public bool IsGameplaySuspended => IsRoundMotionSuspended || LightningResolving || (gameBoard && (gameBoard.IsEarthquakeAnimating || (gameBoard.IsColumnSettling && !_environmentRowClearResolving) || gameBoard.IsSpecialAnimating));
     public bool IsRoundActive => !IsGameplaySuspended && !gameOver && !levelWon && !winQueued;
     public bool IsTutorialPieceInputBlocked => tutorialPieceInputBlocked;
     public bool IsTutorialHardDropInputGraceActive => Time.unscaledTime < _tutorialHardDropInputBlockedUntilRealtime;
@@ -1131,7 +1134,12 @@ public partial class GameController : MonoBehaviour
 
             // A live Marathon restore must never advance before the player resumes.
             if (resumeFromTempRun && pendingTempRunSave?.marathonSnapshot != null)
+            {
                 OpenRestoredPauseMenu();
+                // Live restores bypass BeginCurrentLevelSequence entirely.
+                if (levelModifierController)
+                    yield return levelModifierController.WaitForCurrentPresentationReady();
+            }
             else
             {
                 if (pausePanel) UIPanelTransition.Hide(pausePanel, true);
@@ -1140,7 +1148,10 @@ public partial class GameController : MonoBehaviour
                 EnterGameplayCursorMode();
             }
 
-            if (LoadingScreen.IsVisible) yield return null;
+            // The level coroutine continues into interactive panels which need the
+            // loading screen gone. Wait only for its first rendered background.
+            if (levelModifierController)
+                yield return levelModifierController.WaitForInitialBackground();
 
             // Wire pause buttons
             if (resumeButton)
@@ -1163,7 +1174,7 @@ public partial class GameController : MonoBehaviour
 
             if (volumePanelInPause) volumePanelInPause.pauseWhenOpen = false;
 
-            if (currencyUI) currencyUI.Refresh();
+            if (currencyUI) currencyUI.ShowCurrentBalance();
 
             SettingsStore.ApplySavedVolumesToAudio();
 
@@ -1679,7 +1690,8 @@ public partial class GameController : MonoBehaviour
         if (!EnvironmentClearActive && TetrabeastsControls.WasPressed(TetrabeastsControlAction.Special))
             ActivateSpecial();
 
-        if (IsRoundActive && !IsTutorialPromptActive)
+        bool motionActive = !IsRoundMotionSuspended;
+        if (motionActive && !IsTutorialPromptActive)
         {
             RunSummaryStats.AddActiveTime(Time.deltaTime);
             TickPassiveSpecialGauge(Time.deltaTime);
@@ -1687,7 +1699,7 @@ public partial class GameController : MonoBehaviour
         }
 
         // Periodic castle projectile
-        if (IsRoundActive && gameBoard)
+        if (motionActive && gameBoard)
         {
             if (!CanLaunchCastleProjectile())
             {
@@ -1708,12 +1720,12 @@ public partial class GameController : MonoBehaviour
         }
 
         // Boss abilities loop
-        if (IsRoundActive && !EnvironmentClearActive && gameBoard && _castleData != null && IsCastleBossForCurrentMode(_castleData))
+        if (motionActive && !EnvironmentClearActive && gameBoard && _castleData != null && IsCastleBossForCurrentMode(_castleData))
         {
             if (!_specialSiphonActive)
             {
                 _bossAbilityTimer += Time.deltaTime;
-                if (_bossAbilityTimer >= _bossNextAbilityAt)
+                if (_bossAbilityTimer >= _bossNextAbilityAt && IsRoundActive)
                 {
                     _bossAbilityTimer = 0f;
                     _bossNextAbilityAt = Random.Range(_castleData.bossAbilityIntervalMin, _castleData.bossAbilityIntervalMax);
@@ -1723,7 +1735,7 @@ public partial class GameController : MonoBehaviour
         }
 
         // Level timer and fall speed ramp 
-        if (IsRoundActive)
+        if (motionActive)
         {
             bool blockGravityTimer = IsTutorialPromptActive;
 
@@ -2112,7 +2124,14 @@ public partial class GameController : MonoBehaviour
             nextPreview.SyncBorderToImmunity(immunityActive, gameBoard.immuneBorderColor, gameBoard.normalBorderColor);
     }
 
-    public bool CanSpawnNewPiece() => !gameOver && !levelWon && !winQueued && !_levelStartBlocked && !LoadingScreen.IsVisible && !(gameBoard && (gameBoard.IsSpecialAnimating || gameBoard.IsColumnSettling));
+    public bool CanSpawnNewPiece() => !LightningResolving && !gameOver && !levelWon && !winQueued && !_levelStartBlocked && !LoadingScreen.IsVisible && !(gameBoard && (gameBoard.IsSpecialAnimating || gameBoard.IsColumnSettling));
+
+    internal bool CanSpawnDuringLightning()
+    {
+        if (!CanSpawnNewPiece()) return false;
+        var next = PeekSafeHead();
+        return next != null && piece.CanFitAtTop(next);
+    }
 
     public void SpawnNextPiece()
     {
@@ -2577,6 +2596,25 @@ public partial class GameController : MonoBehaviour
             roundTransitionUI.HideImmediate();
     }
 
+    void BeginRoundEndVisuals()
+    {
+        scoreUI?.KeepFirePlaying();
+        levelModifierController?.StopModifierSimulation(keepGhosts: true);
+        boulders?.Clear();
+    }
+
+    void RetireGhostsWhenCovered(GameObject panel)
+    {
+        if (!panel || !levelModifierController || !(levelWon || winQueued || gameOver)) return;
+        int round = RoundActionToken;
+        levelModifierController.PlaceGhostsBehind(panel);
+        StartCoroutine(CoInvokeAfterPanelFullyShown(panel, () =>
+        {
+            if (round == RoundActionToken && panel && UIPanelTransition.IsFullyShown(panel) && levelModifierController)
+                levelModifierController.ClearDriftingGhosts();
+        }));
+    }
+
     public void GameOver()
     {
         if (gameOver)
@@ -2584,8 +2622,7 @@ public partial class GameController : MonoBehaviour
 
         gameOver = true;
         HideMarathonUI();
-        levelModifierController?.EndNewModifierEffects();
-        boulders?.Clear();
+        BeginRoundEndVisuals();
         StopSpecialSiphonChannel(forceDestroyParticles: true);
         _claimedRoundLossOneLiner = ClaimRoundTransitionOneLiner(RoundTransitionVariant.Loss);
         ClearTempRunCheckpoint();
@@ -3442,7 +3479,7 @@ public partial class GameController : MonoBehaviour
                     if (PlayerProgress.I && amount > 0) // Track total gold earned for achievements
                         PlayerProgress.I.AddLifetimeInt(AchievementSystem.Stat.GoldEarned, amount);
 
-                    if (currencyUI) currencyUI.Refresh();
+                    if (currencyUI) currencyUI.RefreshAfterGain();
 
                     // Pick a cleared row
                     int rowY = i;
@@ -3549,7 +3586,7 @@ public partial class GameController : MonoBehaviour
         if (!gameBoard || clearOriginColumnsByRow == null || clearOriginColumnsByRow.Count == 0)
             return false;
 
-        if (_environmentRowClearResolving || _rowClearComboResolutionActive || gameOver || levelWon || winQueued)
+        if (EnvironmentClearActive || _rowClearComboResolutionActive || gameOver || levelWon || winQueued)
             return false;
 
         bool hasClearableFullRow = false;
@@ -3738,6 +3775,7 @@ public partial class GameController : MonoBehaviour
 
     void InvalidateRoundTransientActions()
     {
+        LightningResolving = false;
         _snapshotTransitions = 0;
         unchecked
         {
@@ -3763,7 +3801,7 @@ public partial class GameController : MonoBehaviour
             _playerDoubleStatsAttackMult = 1f;
             if (grockAura) grockAura.FadeOut();
         }
-        levelModifierController?.EndNewModifierEffects();
+        levelModifierController?.StopModifierSimulation(keepGhosts: preserveImpactVfx);
         boulders?.Clear();
         InvalidateRoundTransientActions();
         _rowClearComboResolutionActive = false;
@@ -3912,8 +3950,7 @@ public partial class GameController : MonoBehaviour
     {
         if (gameOver || levelWon) return;
         levelWon = true;
-        levelModifierController?.EndNewModifierEffects();
-        boulders?.Clear();
+        BeginRoundEndVisuals();
         TrackCurrentRoundWinStats();
         _claimedRoundWinOneLiner = ClaimRoundTransitionOneLiner(RoundTransitionVariant.Win);
 
@@ -4159,7 +4196,7 @@ public partial class GameController : MonoBehaviour
         if (PlayerProgress.I && gained > 0)
             PlayerProgress.I.AddLifetimeInt(AchievementSystem.Stat.GoldEarned, gained);
 
-        if (currencyUI) currencyUI.Refresh();
+        if (currencyUI) currencyUI.RefreshAfterGain();
 
         int beforeLives = unitLives;
         int maxLives = EffectiveMaxUnitLives;
@@ -4181,6 +4218,7 @@ public partial class GameController : MonoBehaviour
                 () => ClampRoundRewardRerolls(_roundRewardRerollsAvailable),
                 TrySpendRoundRewardReroll);
 
+            RetireGhostsWhenCovered(roundRewardUI.rootPanel);
             StartCoroutine(CoInvokeAfterPanelFullyShown(roundRewardUI.rootPanel, () =>
             {
                 if ((winQueued || levelWon) && UIPanelTransition.IsFullyShown(roundRewardUI.rootPanel))
@@ -4627,6 +4665,7 @@ public partial class GameController : MonoBehaviour
             StartCoroutine(CoOpenHighScoreBeforeClosingFinalStats(showHighScore));
         });
 
+        RetireGhostsWhenCovered(victoryPanelUI.RootPanel);
         if (onFinalStatsFullyShown != null)
             StartCoroutine(CoInvokeAfterPanelFullyShown(victoryPanelUI.RootPanel, onFinalStatsFullyShown));
 
@@ -4705,7 +4744,7 @@ public partial class GameController : MonoBehaviour
         if (PlayerProgress.I && gained > 0)
             PlayerProgress.I.AddLifetimeInt(AchievementSystem.Stat.GoldEarned, gained);
 
-        if (currencyUI) currencyUI.Refresh();
+        if (currencyUI) currencyUI.RefreshAfterGain();
 
         int maxLives = EffectiveMaxUnitLives;
         int reinforcementsGranted = CurrentReinforcementsPerWin;
@@ -5499,8 +5538,7 @@ public partial class GameController : MonoBehaviour
         if (!IsMarathon && enemyCastleUI.currentHP <= 0 && !winQueued)
         {
             winQueued = true;
-            levelModifierController?.EndNewModifierEffects();
-            boulders?.Clear();
+            BeginRoundEndVisuals();
             StartCoroutine(CoWinAfterDelay(0.25f));
             return true;
         }
@@ -6372,7 +6410,7 @@ public partial class GameController : MonoBehaviour
 
     bool ShouldTickTimedSlowGravityEffect()
     {
-        return IsRoundActive &&
+        return !IsRoundMotionSuspended &&
                !tutorialSuspended &&
                !isPaused &&
                !_roundTransitionActive &&
@@ -7958,6 +7996,7 @@ public partial class GameController : MonoBehaviour
 
         if (xpAwardUI && !xpAwardUI.gameObject.activeInHierarchy)
             UIPanelTransition.Show(xpAwardUI.gameObject);
+        if (xpAwardUI) RetireGhostsWhenCovered(xpAwardUI.gameObject);
 
         EnterUICursorMode();
         StartCoroutine(ReapplyUICursorNextFrame());

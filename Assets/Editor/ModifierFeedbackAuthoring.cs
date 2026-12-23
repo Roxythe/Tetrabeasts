@@ -148,6 +148,15 @@ public static class ModifierFeedbackAuthoring
                 Check(Position() != before, "Boulders froze during " + animation);
                 Set(board, "<" + animation + ">k__BackingField", false);
             }
+            Set(gc, "<LightningResolving>k__BackingField", true);
+            Set(board, "<IsSpecialAnimating>k__BackingField", true);
+            bool MotionBlocked() => (bool)typeof(GameController).GetProperty("PieceMotionSuspended", flags).GetValue(gc);
+            Check(!MotionBlocked() && gc.EnvironmentClearActive && !gc.CanSpawnNewPiece(), "Lightning should allow movement and defer placement.");
+            Set(gc, "isPaused", true);
+            Check(MotionBlocked(), "Pausing must still stop movement during lightning.");
+            Set(gc, "isPaused", false);
+            Set(gc, "<LightningResolving>k__BackingField", false);
+            Set(board, "<IsSpecialAnimating>k__BackingField", false);
             Set(gc, "_environmentRowClearResolving", true);
             Set(board, "<IsColumnSettling>k__BackingField", true);
             Check(!gc.IsGameplaySuspended, "Boss cascades must allow the active piece to move.");

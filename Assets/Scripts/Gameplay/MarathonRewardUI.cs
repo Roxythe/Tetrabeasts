@@ -34,6 +34,8 @@ public sealed class MarathonRewardUI : MonoBehaviour
     GameController previewGame;
     bool[] targeted;
     bool awaitingConfirmation;
+    MarathonRewardEffect[] effects;
+    public bool PlayingConfirmation => effects != null;
     bool deferClose;
     public struct Pair { public RunModifierSO buff, debuff; }
     Pair[] pairs;
@@ -61,7 +63,7 @@ public sealed class MarathonRewardUI : MonoBehaviour
         if (buffs != null && debuffs != null)
             foreach (var buff in buffs)
             foreach (var debuff in debuffs)
-                if (buff && debuff && Mathf.Abs((int)Rarity(buff) - (int)Rarity(debuff)) <= 1 && !Conflicts(buff, debuff))
+                if (buff && debuff && !Conflicts(buff, debuff))
                 {
                     var pair = new Pair { buff = buff, debuff = debuff };
                     if (seen.Add((buff, debuff))) available.Add(pair);
@@ -283,8 +285,40 @@ public sealed class MarathonRewardUI : MonoBehaviour
         if (compareAllToggle) compareAllToggle.interactable = false;
         RefreshPreviews();
         var pair = pairs[selected];
-        if (!deferClose) Dismiss();
+        if (Application.isPlaying) StartCoroutine(AnimateConfirmation());
+        else if (!deferClose) Dismiss();
         onConfirm?.Invoke(pair.buff, pair.debuff);
+    }
+
+    System.Collections.IEnumerator AnimateConfirmation()
+    {
+        effects = new MarathonRewardEffect[pairs.Length];
+        Color Tint(RunModifierSO mod) => colors ? colors.GetRarity(Rarity(mod)) : RarityColor(Rarity(mod));
+        // Draw the winning card and its sparks above both burn fronts.
+        for (int step = 1; step <= effects.Length; step++)
+        {
+            int i = (selected + step) % effects.Length;
+            effects[i] = MarathonRewardEffect.Create((RectTransform)cards[i].transform, i == selected,
+                Tint(pairs[i].buff), Tint(pairs[i].debuff),
+                Mathf.Max((int)Rarity(pairs[i].buff), (int)Rarity(pairs[i].debuff)));
+        }
+
+        for (float t = 0; t < MarathonRewardEffect.Duration; t += Time.unscaledDeltaTime)
+        {
+            foreach (var effect in effects) effect.Sample(t);
+            yield return null;
+        }
+        ReleaseEffects();
+        if (!deferClose) Dismiss();
+    }
+
+    void OnDisable() => ReleaseEffects();
+
+    void ReleaseEffects()
+    {
+        if (effects == null) return;
+        foreach (var effect in effects) if (effect) effect.Release();
+        effects = null;
     }
 
     public void Dismiss() => UIPanelTransition.Hide(gameObject);
