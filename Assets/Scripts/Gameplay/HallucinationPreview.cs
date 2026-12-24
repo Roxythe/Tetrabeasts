@@ -18,14 +18,23 @@ public sealed class HallucinationPreview : MonoBehaviour
     MarathonRewardUI rewards;
     Coroutine rewardLoop;
     int deal;
-    const int PlayAll = 3;
+    const int Slots = 4, RevealSlot = 3, PlayAll = 99;
     int choice, requested;
     bool hold;
     Button compareButton, rarityButton;
     int previewTier = -1;
     bool changeTier;
-    readonly MarathonRewardEffect[] originals = new MarathonRewardEffect[3];
+    readonly MarathonRewardEffect[] originals = new MarathonRewardEffect[Slots];
     readonly System.Collections.Generic.List<RewardVariantPreview> layers = new(9);
+    // Impact pass over the variants. Off plays them exactly as first drawn.
+    bool impact = true;
+    readonly RewardVariantImpact[] impacts = new RewardVariantImpact[Slots];
+    readonly Vector2[] slots = new Vector2[Slots];
+    RectTransform fireworksSlot;
+    Vector3 fireworksScale;
+    RewardRarityReveal reveal;
+    RewardRevealGraphic dimmer;
+    float dim;
 
     readonly RawImage[] flights = new RawImage[6];
     Image flightPanel;
@@ -131,13 +140,19 @@ public sealed class HallucinationPreview : MonoBehaviour
     {
         if (!rewards)
         {
-            rewards = Instantiate(GameModeAssets.Load().marathonRewardPrefab, transform);
+            // Build under an inactive parent, so the panel wakes up with all four cards.
+            var staging = new GameObject("Staging");
+            staging.SetActive(false);
+            rewards = Instantiate(GameModeAssets.Load().marathonRewardPrefab, staging.transform);
+            AddFourthCard();
             rewards.name = "Reward choices preview";
             // There is no live run to compare, and the gallery must not save preferences.
             rewards.compareAllToggle.gameObject.SetActive(false);
             foreach (var panel in rewards.previewPanels) panel.gameObject.SetActive(false);
             rewards.previewPanels = null;
             rewards.previewLabels = null;
+            rewards.transform.SetParent(transform, false);
+            Destroy(staging);
             ConfigureComparison();
         }
         rewards.gameObject.SetActive(true);
@@ -158,24 +173,46 @@ public sealed class HallucinationPreview : MonoBehaviour
             rarityButton.interactable = compareButton.interactable = rewards.confirmButton.interactable = false;
             // Install all back layers before Fireworks records the card's sibling
             // index. Keep those layers in place until the original restores it.
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < Slots; i++)
             {
                 rewards.choices[i].interactable = false;
-                bool winner = requested == PlayAll || requested == i;
-                rewards.cards[i].SetSelected(winner);
-                if (winner) AddLayer(i, options[i], RewardVariantPreview.Layer.Back);
+                rewards.cards[i].SetSelected(Wins(i));
+                if (Wins(i) && i != RevealSlot) AddLayer(i, options[i], RewardVariantPreview.Layer.Back);
             }
-            for (int i = 0; i < 3; i++)
-                AddLayer(i, options[i], RewardVariantPreview.Layer.Main);
-            for (int i = 0; i < 3; i++)
-                if (requested == PlayAll || requested == i)
-                    AddLayer(i, options[i], RewardVariantPreview.Layer.Front);
-            for (float t = 0; t < MarathonRewardEffect.Duration; t += Time.unscaledDeltaTime)
+            float duration = MarathonRewardEffect.Duration;
+            for (int i = 0; impact && i < RevealSlot; i++)
             {
-                foreach (var effect in originals) if (effect) effect.Sample(t);
-                foreach (var layer in layers) layer.Sample(t);
+                if (!Wins(i)) continue;
+                impacts[i] = RewardVariantImpact.Create(rewards.content, slots[i], (RewardVariantPreview.Style)i,
+                    Tint(options[i].buff), Tint(options[i].debuff), Tier(options[i]),
+                    requested == PlayAll ? .6f : 1);
+                duration = Mathf.Max(duration, impacts[i].Duration);
+            }
+            dim = 0;
+            dimmer = RewardVariantImpact.Layer(rewards.content, Vector2.zero, "Impact dim", mesh => RewardVariantImpactArt.Backdrop(mesh, dim));
+            dimmer.transform.SetAsFirstSibling();
+            fireworksScale = rewards.cards[1].transform.localScale;
+            if (Wins(1)) fireworksSlot.SetAsLastSibling();
+            for (int i = 0; i < Slots; i++)
+                if (i != RevealSlot || !Wins(i)) AddLayer(i, options[i], RewardVariantPreview.Layer.Main);
+            for (int i = 0; i < RevealSlot; i++)
+                if (Wins(i)) AddLayer(i, options[i], RewardVariantPreview.Layer.Front);
+            foreach (var hit in impacts) if (hit) hit.RaiseFront();
+            if (Wins(RevealSlot))
+            {
+                var pair = options[RevealSlot];
+                reveal = RewardRarityReveal.Create((RectTransform)rewards.cards[RevealSlot].transform, (RectTransform)rewards.transform, null,
+                    Tint(pair.buff), Tint(pair.debuff), (int)MarathonRewardUI.Rarity(pair.buff), (int)MarathonRewardUI.Rarity(pair.debuff),
+                    inPlace: requested == PlayAll);
+                duration = Mathf.Max(duration, reveal.Duration);
+            }
+
+            for (float t = 0; t < duration; t += Time.unscaledDeltaTime)
+            {
+                SampleEffects(t);
                 yield return null;
             }
+            if (reveal) rewards.cards[RevealSlot].gameObject.SetActive(false);
             ClearEffects();
             yield return new WaitForSecondsRealtime(1f);
         }
@@ -189,13 +226,106 @@ public sealed class HallucinationPreview : MonoBehaviour
         var top = rewards.colors.GetRarity(good);
         var bottom = rewards.colors.GetRarity(bad);
         int tier = Mathf.Max((int)good, (int)bad);
-        bool winner = requested == PlayAll || requested == i;
+        bool winner = Wins(i);
         var style = (RewardVariantPreview.Style)i;
         if (layer == RewardVariantPreview.Layer.Main && (!winner || style == RewardVariantPreview.Style.Fireworks))
             originals[i] = MarathonRewardEffect.Create(rect, winner, top, bottom, tier);
         else
-            layers.Add(RewardVariantPreview.Create(rect, style, layer, top, bottom, tier));
+        {
+            var variant = RewardVariantPreview.Create(rect, style, layer, top, bottom, tier);
+            layers.Add(variant);
+            layerSlots.Add(i);
+            if (style != RewardVariantPreview.Style.Fireworks || layer != RewardVariantPreview.Layer.Back) return;
+            // This card has its own holder; its backdrop still belongs under every card.
+            variant.transform.SetParent(rewards.content, false);
+            variant.rectTransform.anchoredPosition = slots[i];
+            variant.transform.SetAsFirstSibling();
+        }
     }
+
+    readonly System.Collections.Generic.List<int> layerSlots = new(9);
+
+    bool Wins(int i) => requested == PlayAll || requested == i;
+    Color Tint(RunModifierSO modifier) => rewards.colors.GetRarity(MarathonRewardUI.Rarity(modifier));
+    static int Tier(MarathonRewardUI.Pair pair) =>
+        Mathf.Max((int)MarathonRewardUI.Rarity(pair.buff), (int)MarathonRewardUI.Rarity(pair.debuff));
+
+    void SampleEffects(float time)
+    {
+        var offset = Vector2.zero;
+        float zoom = 0, turn = 0;
+        dim = 0;
+        // Each variant keeps its own clock, so one card's hit-stop never holds up another.
+        float Clock(int i) => Mathf.Min(MarathonRewardEffect.Duration, impacts[i] ? impacts[i].Now : time);
+        for (int i = 0; i < Slots; i++)
+        {
+            if (!impacts[i]) continue;
+            impacts[i].Sample(time);
+            var kick = impacts[i].Camera;
+            // Zoom in on the card rather than on the middle of the panel.
+            offset += kick.offset - slots[i] * (rewards.content.localScale.x * kick.zoom);
+            zoom += kick.zoom;
+            turn += kick.turn;
+            dim = Mathf.Max(dim, impacts[i].Dim);
+        }
+        for (int i = 0; i < Slots; i++) if (originals[i]) originals[i].Sample(Clock(i));
+        if (impacts[1] && originals[1])
+        {
+            // The impact pass swirls the card in on itself, so the original steps aside until the blast.
+            var card = rewards.cards[1].transform;
+            float size = RewardVariantImpactArt.BurstScale(impacts[1].Now);
+            if (card.gameObject.activeSelf) originals[1].transform.localScale = card.localScale *= size;
+            else originals[1].transform.localScale = fireworksScale * size;
+        }
+        for (int i = 0; i < layers.Count; i++) layers[i].Sample(Clock(layerSlots[i]));
+        if (reveal)
+        {
+            reveal.Sample(time);
+            offset += reveal.Shake;
+        }
+        dimmer.SetVerticesDirty();
+        MovePanel(offset, 1 + zoom, turn);
+    }
+
+    void MovePanel(Vector2 offset, float zoom, float turn)
+    {
+        var panel = (RectTransform)rewards.content.parent;
+        panel.anchoredPosition = offset;
+        panel.localScale = Vector3.one * zoom;
+        panel.localRotation = Quaternion.Euler(0, 0, turn);
+    }
+
+    // The live panel has three cards. Copy the last one and list it everywhere the panel looks.
+    void AddFourthCard()
+    {
+        var source = rewards.cards[2].transform;
+        var copy = Instantiate(source.gameObject, source.parent).transform;
+        copy.name = "Pair 4";
+        copy.SetSiblingIndex(source.GetSiblingIndex() + 1);
+        T[] Extend<T>(T[] list) where T : Component
+        {
+            if (list == null || list.Length != 3) return list;
+            var longer = new T[4];
+            list.CopyTo(longer, 0);
+            if (list[2]) longer[3] = Twin(list[2].transform, source, copy).GetComponent<T>();
+            return longer;
+        }
+        rewards.choices = Extend(rewards.choices);
+        rewards.cards = Extend(rewards.cards);
+        rewards.choiceLabels = Extend(rewards.choiceLabels);
+        rewards.buffLabels = Extend(rewards.buffLabels);
+        rewards.debuffLabels = Extend(rewards.debuffLabels);
+        rewards.buffTitles = Extend(rewards.buffTitles);
+        rewards.debuffTitles = Extend(rewards.debuffTitles);
+        rewards.buffBackgrounds = Extend(rewards.buffBackgrounds);
+        rewards.debuffBackgrounds = Extend(rewards.debuffBackgrounds);
+        rewards.buffIcons = Extend(rewards.buffIcons);
+        rewards.debuffIcons = Extend(rewards.debuffIcons);
+        rewards.selectionOutlines = Extend(rewards.selectionOutlines);
+    }
+
+    static Transform Twin(Transform child, Transform source, Transform copy) =>
+        child == source ? copy : Twin(child.parent, source, copy).GetChild(child.GetSiblingIndex());
 
     MarathonRewardUI.Pair[] Deal(System.Random random)
     {
@@ -210,7 +340,7 @@ public sealed class HallucinationPreview : MonoBehaviour
             if (m && m.isBuff && m.rarity == good) buffs.Add(m);
             if (m && !m.isBuff && m.rarity == bad) debuffs.Add(m);
         }
-        var options = new MarathonRewardUI.Pair[3];
+        var options = new MarathonRewardUI.Pair[Slots];
         for (int i = 0; i < options.Length; i++)
         {
             var buff = buffs[random.Next(buffs.Count)];
@@ -225,34 +355,53 @@ public sealed class HallucinationPreview : MonoBehaviour
 
     void ConfigureComparison()
     {
-        // Fit the wider three-column layout on narrow Game views as well.
-        rewards.contentSize.x = 1400f;
+        // Fit the wider four-column layout on narrow Game views as well.
+        rewards.contentSize.x = 1700f;
         // Override confirmation only on the gallery clone. Normal selection, hover
         // and controller focus still come from the live Marathon card prefab.
         rewards.confirmButton.onClick = new Button.ButtonClickedEvent();
         rewards.confirmButton.onClick.AddListener(() => { if (requested < 0) requested = choice; });
-        string[] names = { "Rune Gate", "Fireworks", "Twin Slash" };
+        string[] names = { "Rune Gate", "Fireworks", "Twin Slash", "Rarity Reveal" };
         for (int i = 0; i < names.Length; i++)
         {
             int slot = i;
             rewards.choices[i].onClick.AddListener(() => choice = slot);
-            float x = (i - 1) * 468;
-            ((RectTransform)rewards.cards[i].transform).anchoredPosition = new Vector2(x, -85);
+            float x = (i - 1.5f) * 440;
+            slots[i] = new Vector2(x, -85);
+            var card = (RectTransform)rewards.cards[i].transform;
+            card.anchoredPosition = slots[i];
+            if (i == 1)
+            {
+                // The live fireworks drift toward the panel's center line. Give this card
+                // a line of its own, so the burst stays with the layers drawn around it.
+                fireworksSlot = new GameObject("Fireworks slot", typeof(RectTransform)).GetComponent<RectTransform>();
+                fireworksSlot.SetParent(card.parent, false);
+                fireworksSlot.SetSiblingIndex(card.GetSiblingIndex());
+                fireworksSlot.anchoredPosition = slots[i];
+                card.SetParent(fireworksSlot, false);
+                card.anchoredPosition = Vector2.zero;
+            }
             var plate = Panel(rewards.content, names[i], new Vector2(x, 219), new Vector2(286, 49),
                 new Color32(29, 15, 45, 230));
             plate.raycastTarget = false;
             Label(plate.transform, names[i], 29, 0, 0);
         }
-        compareButton = ComparisonButton("Play All", -316, out _);
+        compareButton = ComparisonButton("Play All", -474, out _);
         compareButton.onClick.AddListener(() => { if (requested < 0) requested = PlayAll; });
-        rarityButton = ComparisonButton("Rarity: Auto", 0, out var rarityLabel);
+        rarityButton = ComparisonButton("Rarity: Auto", -158, out var rarityLabel);
         rarityButton.onClick.AddListener(() =>
         {
             previewTier = previewTier == (int)RunModRarity.Legendary ? -1 : previewTier + 1;
             rarityLabel.text = previewTier < 0 ? "Rarity: Auto" : $"Rarity: {(RunModRarity)previewTier}";
             changeTier = true;
         });
-        var keep = ComparisonButton("Hold Deal: Off", 316, out var caption);
+        var keep = ComparisonButton("Hold Deal: Off", 158, out var caption);
+        var impactButton = ComparisonButton("Impact: On", 474, out var impactLabel);
+        impactButton.onClick.AddListener(() =>
+        {
+            impact = !impact; // applies from the next confirmation
+            impactLabel.text = impact ? "Impact: On" : "Impact: Off";
+        });
         keep.onClick.AddListener(() =>
         {
             hold = !hold;
@@ -276,6 +425,9 @@ public sealed class HallucinationPreview : MonoBehaviour
 
     void ClearEffects()
     {
+        // The reveal goes first: it borrowed its card from under the other layers.
+        if (reveal) reveal.Release();
+        reveal = null;
         for (int i = 0; i < originals.Length; i++)
         {
             if (originals[i]) originals[i].Release();
@@ -283,6 +435,19 @@ public sealed class HallucinationPreview : MonoBehaviour
         }
         foreach (var layer in layers) layer.Release();
         layers.Clear();
+        layerSlots.Clear();
+        for (int i = 0; i < impacts.Length; i++)
+        {
+            if (impacts[i]) impacts[i].Release();
+            impacts[i] = null;
+        }
+        if (dimmer)
+        {
+            dimmer.gameObject.SetActive(false);
+            Destroy(dimmer.gameObject);
+        }
+        dimmer = null;
+        MovePanel(Vector2.zero, 1, 0);
     }
 
     Image CastlePanel(string title)

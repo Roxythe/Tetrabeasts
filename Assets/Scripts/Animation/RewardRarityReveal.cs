@@ -17,18 +17,21 @@ public sealed class RewardRarityReveal : MonoBehaviour
     Color main, upper, lower;
     float hitTime;
     AudioSource chimes, impact, music;
-    AudioClip chime, pop, fanfare;
+    AudioClip chime, pop, land, heavy, fanfare;
     int chimesPlayed;
-    bool landed, released;
+    bool landed, released, inPlace;
 
     public float Duration => style.Total;
+    public Vector2 Shake => RewardRevealArt.Shake(tier, hitTime);
 
     /// <param name="host">Full-size panel root; the reveal is drawn on top of it.</param>
-    /// <param name="shaken">Content behind the reveal that takes the screen shake.</param>
-    public static RewardRarityReveal Create(RectTransform card, RectTransform host, RectTransform shaken, Color buff, Color debuff, int buffTier, int debuffTier)
+    /// <param name="shaken">Content behind the reveal that takes the screen shake. Null if the caller applies Shake itself.</param>
+    /// <param name="inPlace">Keep the card in its slot and the panel lit, to play beside other cards.</param>
+    public static RewardRarityReveal Create(RectTransform card, RectTransform host, RectTransform shaken, Color buff, Color debuff, int buffTier, int debuffTier, bool inPlace = false)
     {
         var go = new GameObject("Rarity reveal", typeof(RectTransform), typeof(RewardRarityReveal));
         var reveal = go.GetComponent<RewardRarityReveal>();
+        reveal.inPlace = inPlace;
         reveal.Begin(card, host, shaken, buff, debuff, buffTier, debuffTier);
         return reveal;
     }
@@ -52,14 +55,14 @@ public sealed class RewardRarityReveal : MonoBehaviour
         cardPosition = card.anchoredPosition;
         cardScale = card.localScale;
         panel = shaken;
-        panelPosition = panel.anchoredPosition;
+        if (panel) panelPosition = panel.anchoredPosition;
 
-        back = Layer("Behind card", mesh => RewardRevealArt.Back(mesh, tier, hitTime, root.rect, CardRect(), main, upper, lower));
+        back = Layer("Behind card", mesh => RewardRevealArt.Back(mesh, tier, hitTime, root.rect, CardRect(), main, upper, lower, !inPlace));
         // The card sits between the two layers, clear of the dimmed panel.
         card.SetParent(root, true);
         start = card.anchoredPosition;
         baseScale = card.localScale;
-        front = Layer("Over card", mesh => RewardRevealArt.Front(mesh, tier, hitTime, root.rect, CardRect(), main, upper, lower));
+        front = Layer("Over card", mesh => RewardRevealArt.Front(mesh, tier, hitTime, root.rect, CardRect(), main, upper, lower, !inPlace));
         group = card.GetComponent<CanvasGroup>();
 
         var assets = GameModeAssets.Load();
@@ -71,6 +74,8 @@ public sealed class RewardRarityReveal : MonoBehaviour
             pop = assets.squadFireworkSfx;
             if (tier == 4) fanfare = assets.commanderLevelUpSfx;
         }
+        land = RewardVariantImpact.Sfx("RevealHit");
+        if (tier >= 3) heavy = RewardVariantImpact.Sfx("Heavy");
         chime = Chime();
         Sample(0);
     }
@@ -79,12 +84,12 @@ public sealed class RewardRarityReveal : MonoBehaviour
     {
         if (released || !card) return;
         hitTime = RewardRevealArt.HitTime(style, time);
-        var pose = RewardRevealArt.CardPose(tier, hitTime, start, Vector2.zero);
-        Vector2 shake = RewardRevealArt.Shake(tier, hitTime);
+        var pose = RewardRevealArt.CardPose(tier, hitTime, start, inPlace ? start : Vector2.zero);
+        Vector2 shake = Shake;
         card.anchoredPosition = pose.position + shake * .35f;
         card.localScale = new Vector3(baseScale.x * pose.scale.x, baseScale.y * pose.scale.y, baseScale.z);
         if (group) group.alpha = pose.alpha;
-        panel.anchoredPosition = panelPosition + shake;
+        if (panel) panel.anchoredPosition = panelPosition + shake;
         back.SetVerticesDirty();
         front.SetVerticesDirty();
         Sounds(time);
@@ -113,7 +118,7 @@ public sealed class RewardRarityReveal : MonoBehaviour
     // Notes climb through the windup, one more per step of rarity.
     void Sounds(float time)
     {
-        float volume = SettingsStore.LoadMaster() * SettingsStore.LoadSFX();
+        float volume = SettingsStore.LoadMaster() * SettingsStore.LoadSFX() * (inPlace ? .6f : 1); // quieter beside other cards
         int notes = tier == 0 ? 0 : 1 + 2 * tier;
         float climb = style.windup * (tier == 4 ? .74f : .88f); // Legendary holds its breath before the hit.
         while (chimesPlayed < notes && time >= climb * chimesPlayed / notes)
@@ -126,7 +131,13 @@ public sealed class RewardRarityReveal : MonoBehaviour
         }
         if (landed || time < style.windup) return;
         landed = true;
-        if (pop)
+        if (land)
+        {
+            impact.volume = volume;
+            impact.PlayOneShot(land, .42f + .07f * tier); // at its own pitch, in key with the chimes
+            if (heavy) impact.PlayOneShot(heavy, tier == 4 ? .42f : .28f);
+        }
+        else if (pop)
         {
             impact.pitch = 1.3f - .13f * tier;
             impact.volume = volume;

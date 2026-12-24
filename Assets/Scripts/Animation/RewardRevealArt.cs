@@ -94,11 +94,12 @@ public static class RewardRevealArt
         s.dim * Mathf.SmoothStep(0, 1, (t + s.windup) / (s.windup * .7f)) * (1 - Mathf.SmoothStep(0, 1, (t - s.after + .5f) / .5f));
 
     // Drawn under the winning card. `screen` is the panel, `card` the card's current rect.
-    public static void Back(VertexHelper mesh, int tier, float t, Rect screen, Rect card, Color main, Color upper, Color lower)
+    // `fullScreen` off leaves out the dim and flash, for playing beside other cards.
+    public static void Back(VertexHelper mesh, int tier, float t, Rect screen, Rect card, Color main, Color upper, Color lower, bool fullScreen = true)
     {
         var s = For(tier);
         float fade = 1 - Mathf.SmoothStep(0, 1, (t - s.after + .5f) / .5f);
-        if (s.dim > 0)
+        if (s.dim > 0 && fullScreen)
         {
             // Overscan so the shake never uncovers an edge.
             Quad(mesh, screen.xMin - 80, screen.yMin - 80, screen.width + 160, screen.height + 160, Alpha(new Color(.012f, .006f, .03f), Dim(s, t)));
@@ -124,7 +125,7 @@ public static class RewardRevealArt
     }
 
     // Drawn over the winning card.
-    public static void Front(VertexHelper mesh, int tier, float t, Rect screen, Rect card, Color main, Color upper, Color lower)
+    public static void Front(VertexHelper mesh, int tier, float t, Rect screen, Rect card, Color main, Color upper, Color lower, bool fullScreen = true)
     {
         var s = For(tier);
         if (t < 0)
@@ -158,7 +159,7 @@ public static class RewardRevealArt
 
         Sparks(mesh, tier, t, s, card, upper, lower);
         if (tier >= 3) Linger(mesh, tier, t, card, main, fade);
-        if (tier == 4)
+        if (tier == 4 && fullScreen)
         {
             float flash = .62f * Mathf.Exp(-13 * t);
             if (flash > .01f)

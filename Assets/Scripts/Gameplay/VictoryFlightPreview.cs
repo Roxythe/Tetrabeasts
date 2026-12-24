@@ -13,23 +13,28 @@ public sealed class VictoryFlightPreview : MonoBehaviour
     [SerializeField] RawImage left, right, mist;
     [SerializeField, Range(0, 24)] float bobHeight = 10;
     [SerializeField, Range(0, 1)] float flapVolume = .28f;
-    [SerializeField] AudioClip[] wingSounds;
+    [SerializeField] AudioClip[] wingSounds, upstrokeSounds;
     [System.Serializable]
     struct Call
     {
         [Range(1, 6)] public int flight;
         [Tooltip("Frame of the gesture at 24 fps, counted from zero.")]
         [Range(0, 240)] public int frame;
-        public AudioClip clip;
+        [Tooltip("Interchangeable recordings of the same call, of similar length.")]
+        public AudioClip[] takes;
     }
 
     [SerializeField, Range(0, 1)] float voiceVolume = .18f;
+    [Tooltip("How often a gesture is voiced, so each loop sounds different.")]
+    [SerializeField, Range(0, 1)] float callChance = .65f;
     [SerializeField] Call[] goblinCalls;
     Vector2 leftOrigin, rightOrigin;
     AudioSource leftAudio, rightAudio;
     AudioSource leftVoice, rightVoice;
     float nextFlap;
-    bool leftRising, rightRising;
+    // Last wing direction heard per goblin: 1 down, -1 up, 0 at rest.
+    int leftStroke, rightStroke;
+    AudioClip lastWing, lastUpstroke;
 
     // Alternating wing highs and lows measured from the six 24 fps flights.
     // The third flight holds its opening pose before the first full stroke.
@@ -111,7 +116,7 @@ public sealed class VictoryFlightPreview : MonoBehaviour
     public void PickFlights()
     {
         StopSounds();
-        leftRising = rightRising = false;
+        leftStroke = rightStroke = 0;
         nextFlap = 0;
         leftFlight = leftChoices[random.Next(leftChoices.Length)];
         rightFlight = rightChoices[random.Next(rightChoices.Length)];
@@ -129,20 +134,20 @@ public sealed class VictoryFlightPreview : MonoBehaviour
         if (goblinCalls == null || voiceVolume <= 0) return;
         foreach (var call in goblinCalls)
         {
-            if (!call.clip) continue;
+            if (call.takes == null || call.takes.Length == 0) continue;
             bool isLeft = call.flight == leftFlight;
             if (!isLeft && call.flight != rightFlight) continue;
             // Start slightly before the gesture on either half of the ping-pong loop.
             // Test crossings so a skipped render frame cannot lose a call.
-            float lead = call.clip.length * 10f;
+            float lead = call.takes[0].length * 10f;
             float forward = Mathf.Max(0, call.frame - lead);
             float backward = Mathf.Max(240, 480 - call.frame - lead);
             if (!Crossed(previous, forward) && !Crossed(previous, backward)) continue;
             var voice = isLeft ? leftVoice : rightVoice;
-            if (voice.isPlaying) continue;
-            voice.pitch = isLeft ? 1.04f : .96f;
+            if (voice.isPlaying || random.NextDouble() >= callChance) continue;
+            voice.pitch = (isLeft ? 1.04f : .96f) * Vary(.96f, 1.04f);
             voice.volume = SettingsStore.LoadMaster() * SettingsStore.LoadSFX() * voiceVolume;
-            voice.clip = call.clip;
+            voice.clip = PickClip(call.takes, voice.clip);
             voice.Play();
         }
     }
@@ -157,11 +162,11 @@ public sealed class VictoryFlightPreview : MonoBehaviour
     {
         ShowFrame(left, pages, leftFlight, frame, false);
         ShowFrame(right, pages, rightFlight, frame, true);
-        Bob(left, leftOrigin, leftFlight, leftAudio, ref leftRising);
-        Bob(right, rightOrigin, rightFlight, rightAudio, ref rightRising);
+        Bob(left, leftOrigin, leftFlight, leftAudio, ref leftStroke);
+        Bob(right, rightOrigin, rightFlight, rightAudio, ref rightStroke);
     }
 
-    void Bob(RawImage actor, Vector2 origin, int flight, AudioSource source, ref bool rising)
+    void Bob(RawImage actor, Vector2 origin, int flight, AudioSource source, ref int lastStroke)
     {
         // Sample between video frames for smooth motion, including the return trip.
         float frame = Mathf.PingPong(flightTime, 240f);
@@ -172,16 +177,37 @@ public sealed class VictoryFlightPreview : MonoBehaviour
         float lift = (end & 1) == 1 ? t : 1 - t;
         actor.rectTransform.anchoredPosition = origin + Vector2.up * (bobHeight * Mathf.SmoothStep(-1, 1, lift));
 
-        // One soft swish per downstroke. Merge near-simultaneous beats.
-        bool downstroke = ((end & 1) == 1) == (flightTime < 240f) && t > 0 && t < 1;
-        bool trigger = downstroke && !rising;
-        rising = downstroke;
-        if (!trigger || elapsed < nextFlap || wingSounds == null || wingSounds.Length == 0) return;
-        nextFlap = elapsed + .22f;
-        source.pitch = .94f + .12f * (float)random.NextDouble();
+        // A full beat on each downstroke, and a lighter breath of air on some upstrokes.
+        int stroke = t <= 0 || t >= 1 ? 0 : ((end & 1) == 1) == (flightTime < 240f) ? 1 : -1;
+        bool started = stroke != 0 && stroke != lastStroke;
+        lastStroke = stroke;
+        // Merge near-simultaneous beats.
+        if (!started || elapsed < nextFlap) return;
+        bool down = stroke > 0;
+        var sounds = down ? wingSounds : upstrokeSounds;
+        if (sounds == null || sounds.Length == 0) return;
+        if (down) nextFlap = elapsed + .22f;
+        else if (random.NextDouble() < .4) return;
+
+        // Quick strokes sound harder and higher than slow glides.
+        float effort = Mathf.InverseLerp(20, 6, keys[end] - keys[end - 1]);
+        float strength = Mathf.Lerp(.6f, 1, effort) * Vary(.75f, 1) * (down ? 1 : .5f);
+        ref AudioClip last = ref (down ? ref lastWing : ref lastUpstroke);
+        last = PickClip(sounds, last);
+        source.pitch = (actor == left ? 1.06f : .94f) * Mathf.Lerp(.92f, 1.06f, effort) * Vary(.95f, 1.05f);
         source.volume = SettingsStore.LoadMaster() * SettingsStore.LoadSFX() * flapVolume;
-        source.clip = wingSounds[random.Next(wingSounds.Length)];
-        source.Play();
+        // One-shots let the tail of the previous beat ring out.
+        source.PlayOneShot(last, strength);
+    }
+
+    float Vary(float min, float max) => Mathf.Lerp(min, max, (float)random.NextDouble());
+
+    AudioClip PickClip(AudioClip[] clips, AudioClip previous)
+    {
+        int index = random.Next(clips.Length);
+        if (clips.Length > 1 && clips[index] == previous)
+            index = (index + 1 + random.Next(clips.Length - 1)) % clips.Length;
+        return clips[index];
     }
 
     internal static int Advance(ref float time)
