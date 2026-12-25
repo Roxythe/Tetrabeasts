@@ -20,13 +20,15 @@ public sealed class RewardIconBackdrop : MaskableGraphic
     [Min(0f)] public float animationSpeed = 1f;
     bool highlighted;
     float clock;
+    float highlightStart;
     public bool IsAnimating => highlighted || previewAnimation;
     public float AnimationTime => clock;
     public RewardIconAnimationProfile Profile => animationProfile ? animationProfile : RewardIconAnimationProfile.For(rarity, isDebuff);
     public void SetHighlighted(bool value)
     {
         if (highlighted == value) return;
-        highlighted = value; DirtyAnimation();
+        highlighted = value; if (value) highlightStart = clock;
+        DirtyAnimation();
     }
     public static RewardIconBackdrop Attach(Image image, Color rarity)
     {
@@ -56,8 +58,12 @@ public sealed class RewardIconBackdrop : MaskableGraphic
         }
         view.aura.owner = view; view.aura.raycastTarget = false;
         // The old gold sprite frame covered this rarity-colored frame.
-        var oldBorder = image.transform.parent.Find("Icon Border");
-        if (oldBorder) oldBorder.gameObject.SetActive(false);
+        // Marathon cards and the standard option buttons name theirs differently.
+        foreach (var title in new[] { "Icon Border", "IconBorder_Image" })
+        {
+            var oldBorder = image.transform.parent.Find(title);
+            if (oldBorder) oldBorder.gameObject.SetActive(false);
+        }
         view.Fit();
         PlaceBefore(view.aura.transform, image.transform);
         PlaceBefore(view.plate.transform, image.transform);
@@ -137,8 +143,7 @@ public sealed class RewardIconBackdrop : MaskableGraphic
         FloorAmbientVfx.Quad(mesh, new Vector2(rect.xMax - edge, rect.center.y), new Vector2(edge, rect.height - edge * 2), frame);
         if (!animate) return;
 
-        // Two opposing comet streaks follow the frame, with tapered colored wakes
-        // and a small star flare at each head. The existing motes/embers stay intact.
+        // Two opposing glints slide around the frame.
         float width = Mathf.Max(1f, rect.width - edge * 2);
         float height = Mathf.Max(1f, rect.height - edge * 2);
         float perimeter = 2f * (width + height);
@@ -152,6 +157,8 @@ public sealed class RewardIconBackdrop : MaskableGraphic
             for (float tail = trailLength; tail > 0; tail -= 3f)
             {
                 float energy = 1f - tail / Mathf.Max(1, trailLength);
+                // The glint fades out at the front as well as along its wake.
+                energy *= Mathf.Clamp01(tail / (trailLength * .4f));
                 Vector2 a = CircuitPoint(d - tail), b = CircuitPoint(d - Mathf.Max(0, tail - 3f));
                 Color tint = Color.Lerp(color, circuitBright, energy);
                 tint.a *= energy * .2f;
@@ -159,11 +166,6 @@ public sealed class RewardIconBackdrop : MaskableGraphic
                 tint.a = color.a * energy;
                 Line(mesh, a, b, circuitSize * (.3f + energy * .8f), tint);
             }
-            Vector2 p = CircuitPoint(d);
-            Diamond(mesh, p, new Vector2(1.7f, 1.7f) * circuitSize, new Color(0, 0, 0, color.a * .8f));
-            Diamond(mesh, p, new Vector2(1.2f, 1.2f) * circuitSize, circuitBright);
-            Line(mesh, p - Vector2.up * circuitSize * 2.2f, p + Vector2.up * circuitSize * 2.2f, 1f, circuitBright);
-            Line(mesh, p - Vector2.right * circuitSize * 2.2f, p + Vector2.right * circuitSize * 2.2f, 1f, circuitBright);
         }
 
         Vector2 CircuitPoint(float d)
@@ -175,38 +177,16 @@ public sealed class RewardIconBackdrop : MaskableGraphic
             return new Vector2(rect.xMin + edge, rect.yMin + edge + d - width);
         }
 
-        // All rarities share the original uncommon motion: rising sparkles for
-        // buffs and falling embers for debuffs. The shared profile controls strength.
+        // A royal trim for buffs, dripping cursed slime for debuffs. The shared profile
+        // controls strength.
         int count = Mathf.Clamp(Mathf.RoundToInt((profile ? profile.particleCount : 9) * strength), 1, 64);
         float speed = profile ? profile.cyclesPerSecond : .65f;
-        float size = (profile ? profile.particleSize : 1) * Mathf.Sqrt(strength);
         float travel = (profile ? profile.travelDistance : 16) * Mathf.Sqrt(strength);
-        float radius = Mathf.Min(rect.width, rect.height) * .52f;
-        Color bright = Color.Lerp(color, isDebuff ? Color.black : Color.white, isDebuff ? .12f : .65f);
-        for (int i = 0; i < count; i++)
-        {
-            float t = Mathf.Repeat(clock * speed + i * .137f, 1);
-            float angle = i * 2.4f;
-            Vector2 point = rect.center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius * (.86f + .2f * t);
-            point.y += (isDebuff ? -1 : 1) * t * travel;
-            float alpha = Mathf.Sin(t * Mathf.PI);
-            Color tint = bright; tint.a = alpha * color.a;
-            Diamond(mesh, point, new Vector2(2.5f, isDebuff ? 5 : 3.5f) * (alpha * size), tint);
-            if (!isDebuff)
-            {
-                tint = color; tint.a *= alpha;
-                Line(mesh, point - Vector2.right * 4 * alpha * size, point + Vector2.right * 4 * alpha * size, size, tint);
-            }
-        }
-    }
-    static void Diamond(VertexHelper mesh, Vector2 center, Vector2 size, Color color)
-    {
-        int n = mesh.currentVertCount;
-        mesh.AddVert(center + Vector2.up * size.y, color, Vector2.zero);
-        mesh.AddVert(center + Vector2.right * size.x, color, Vector2.zero);
-        mesh.AddVert(center - Vector2.up * size.y, color, Vector2.zero);
-        mesh.AddVert(center - Vector2.right * size.x, color, Vector2.zero);
-        mesh.AddTriangle(n,n+1,n+2); mesh.AddTriangle(n,n+2,n+3);
+        // Spread from the frame when highlighted instead of popping in.
+        float spreadSeconds = isDebuff ? .45f : .35f;
+        float spread = previewAnimation ? 1f : Mathf.SmoothStep(0, 1, (clock - highlightStart) / spreadSeconds);
+        if (isDebuff) RewardCurseOoze.Draw(mesh, rect, color, clock, spread, rarity, count, speed, travel);
+        else RewardRoyalTrim.Draw(mesh, rect, color, clock, spread, rarity, count, speed, travel);
     }
     static void Line(VertexHelper mesh, Vector2 a, Vector2 b, float width, Color color)
     {

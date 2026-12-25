@@ -41,6 +41,7 @@ public class RunModOptionButton : MonoBehaviour, IPointerEnterHandler, IPointerM
     public Color legendaryDescColor = new Color(1f, 0.75f, 0.2f);
 
     RunModifierSO _mod;
+    public RunModifierSO Modifier => _mod;
     public RoundRewardUI previewOwner { private get; set; }
     bool previewVisible;
     bool _selected;
@@ -72,10 +73,14 @@ public class RunModOptionButton : MonoBehaviour, IPointerEnterHandler, IPointerM
             border.SetRarities(tint, tint); rect.SetAsLastSibling();
             return border;
         }
-        rarityBorder = Border("Rarity Border", 0, 3, 0);
+        rarityBorder = Border("Rarity Border", 0, 8, 0);
         // Keep the entire stroke inside the card: the reward viewport clips anything
         // outside its sides, which previously hid most of the vertical stroke.
-        selectionBorder = Border("Selected Rarity VFX", 0, 5, 160);
+        selectionBorder = Border("Selected Rarity VFX", 0, 14, 160);
+        // Rope for buffs, slime for debuffs, with little room to drip before the next card.
+        selectionBorder.cellSize = 2f;
+        selectionBorder.dripRoom = 14f;
+        selectionBorder.isDebuff = mod is RunModifier option && !option.isBuff;
         UIButtonTargetVisual.Ensure(gameObject).SetTargetPulseScale(1.02f);
         if (icon)
         {

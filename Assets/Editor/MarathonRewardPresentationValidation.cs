@@ -102,9 +102,10 @@ public static class MarathonRewardPresentationValidation
             for (int i = 0; i < reward.cards.Length; i++)
             {
                 var card = reward.cards[i].transform;
-                var good = card.Find("Buff Rarity Backing").GetComponent<Image>();
+                var good = card.Find("Buff Rarity Backing");
                 var bad = card.Find("Debuff Rarity Backing");
-                Check((!bad || !bad.gameObject.activeSelf) && good.color == reward.colors.GetRarity(MarathonRewardUI.Rarity(pairs[i].buff)),
+                Check((!bad || !bad.gameObject.activeSelf) && (!good || !good.gameObject.activeSelf) &&
+                    reward.cards[i].rarityBorder.color == reward.colors.GetRarity(MarathonRewardUI.Rarity(pairs[i].buff)),
                     "Rarity should only color the frame and dividers.");
                 var header = (RectTransform)card.Find("Rarity Backing");
                 var top = reward.buffBackgrounds[i].rectTransform;
@@ -112,7 +113,6 @@ public static class MarathonRewardPresentationValidation
                 float headerGap = header.anchoredPosition.y + header.rect.yMin - top.anchoredPosition.y - top.rect.yMax;
                 float middleGap = top.anchoredPosition.y + top.rect.yMin - bottom.anchoredPosition.y - bottom.rect.yMax;
                 Check(headerGap > 0 && Mathf.Abs(headerGap - middleGap) < .1f, "Header and inter-section gaps must match.");
-                Check(Mathf.Abs(good.rectTransform.rect.height - headerGap) < .1f, "The header strip must not fill the card.");
                 foreach (var icon in new[] { reward.buffIcons[i], reward.debuffIcons[i] })
                 {
                     var backing = icon.transform.parent.GetComponentInChildren<RewardIconBackdrop>(true);

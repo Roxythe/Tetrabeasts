@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // "Rarity reveals" page of the AnimationTestScene gallery, added at runtime by HallucinationPreview.
-// Compares the per-rarity reveals with the live reward animation.
+// Compares the per-rarity reveals with what the live panel plays for each option.
 public sealed class RarityRevealPreview : MonoBehaviour
 {
     RunModifier[] previewRewards;
@@ -89,7 +89,7 @@ public sealed class RarityRevealPreview : MonoBehaviour
         burning = null;
     }
 
-    // Stands in for the panel's own confirmation, which stays untouched for gameplay.
+    // Stands in for the panel's own confirmation, to show the reveal on every option.
     void ConfirmWithReveal(MarathonRewardUI.Pair[] options)
     {
         if (chosen < 0 || reveal || revealDone) return;

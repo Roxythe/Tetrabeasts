@@ -9,6 +9,7 @@ public sealed class GameModeAssets : ScriptableObject
     public CommanderLevelUpUI commanderLevelUpPrefab;
     public GameObject marathonCurtainPrefab;
     public Sprite marathonSummaryBackdrop;
+    public Sprite marathonSummaryFrame;
     public AnimationClip marathonCurtainOpening;
     [Header("Celebration audio and fireworks")]
     public AudioClip commanderLevelUpSfx;

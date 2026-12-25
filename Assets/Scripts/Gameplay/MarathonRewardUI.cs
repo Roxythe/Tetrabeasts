@@ -34,8 +34,8 @@ public sealed class MarathonRewardUI : MonoBehaviour
     GameController previewGame;
     bool[] targeted;
     bool awaitingConfirmation;
-    MarathonRewardEffect[] effects;
-    public bool PlayingConfirmation => effects != null;
+    RewardConfirmation confirmation;
+    public bool PlayingConfirmation { get; private set; }
     bool deferClose;
     public struct Pair { public RunModifierSO buff, debuff; }
     Pair[] pairs;
@@ -128,41 +128,18 @@ public sealed class MarathonRewardUI : MonoBehaviour
     public void ConfigureCardArt(int index, Color upper, Color lower)
     {
         var card = (RectTransform)choices[index].transform;
-        // Full-card rarity fills bleed through translucent art. Only draw the gaps.
-        var section = buffBackgrounds[index].rectTransform;
         var header = (RectTransform)card.Find("Rarity Backing");
-        var existing = card.Find("Buff Rarity Backing");
-        var strip = existing ? existing.GetComponent<Image>() : null;
-        if (!strip)
+        // The borders draw the dividers themselves, so the old flat fills stay off.
+        foreach (var name in new[] { "Buff Rarity Backing", "Debuff Rarity Backing" })
         {
-            strip = new GameObject("Buff Rarity Backing", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-            strip.transform.SetParent(card, false);
+            var old = card.Find(name);
+            if (old) old.gameObject.SetActive(false);
         }
-        var oldBacking = card.Find("Debuff Rarity Backing");
-        if (oldBacking) oldBacking.gameObject.SetActive(false);
-        float start = section.anchoredPosition.y + section.rect.yMax;
-        float end = header.anchoredPosition.y + header.rect.yMin;
-        strip.rectTransform.anchorMin = strip.rectTransform.anchorMax = Vector2.one * .5f;
-        strip.rectTransform.anchoredPosition = new Vector2(0, (start + end) * .5f);
-        strip.rectTransform.sizeDelta = new Vector2(section.rect.width, Mathf.Max(0, end - start));
-        strip.color = upper;
-        strip.raycastTarget = false;
-        var dividerObject = card.Find("Blended Divider");
-        var divider = dividerObject ? dividerObject.GetComponent<MarathonSelectionBorder>() : null;
-        if (!divider)
-        {
-            divider = new GameObject("Blended Divider", typeof(RectTransform), typeof(CanvasRenderer), typeof(MarathonSelectionBorder)).GetComponent<MarathonSelectionBorder>();
-            divider.transform.SetParent(card, false);
-        }
-        var bad = debuffBackgrounds[index].rectTransform;
-        float gapBottom = bad.anchoredPosition.y + bad.rect.yMax;
-        float gapTop = section.anchoredPosition.y + section.rect.yMin;
-        divider.rectTransform.anchorMin = divider.rectTransform.anchorMax = Vector2.one * .5f;
-        divider.rectTransform.anchoredPosition = new Vector2(0, (gapBottom + gapTop) * .5f);
-        divider.rectTransform.sizeDelta = new Vector2(section.rect.width, Mathf.Max(0, gapTop - gapBottom));
-        divider.fillRectangle = true; divider.gradientReference = card; divider.pixelsPerSecond = 0; divider.raycastTarget = false;
-        divider.SetRarities(upper, lower, bad);
-        cards[index].SetSurfaces(header.GetComponent<Image>(), strip, divider, buffBackgrounds[index], debuffBackgrounds[index]);
+        var view = cards[index];
+        var selectedBorder = view.selectionAnimation ? view.selectionAnimation.GetComponent<MarathonSelectionBorder>() : null;
+        foreach (var border in new[] { view.rarityBorder, selectedBorder })
+            if (border) border.SetRarities(upper, lower, header, buffBackgrounds[index].rectTransform, debuffBackgrounds[index].rectTransform);
+        view.SetSurfaces(header.GetComponent<Image>(), buffBackgrounds[index], debuffBackgrounds[index]);
         RewardIconBackdrop.Attach(buffIcons[index], upper);
         RewardIconBackdrop.Attach(debuffIcons[index], lower).isDebuff = true;
         if (previewLabels != null && index < previewLabels.Length && previewLabels[index])
@@ -185,6 +162,7 @@ public sealed class MarathonRewardUI : MonoBehaviour
     public void Show(int level, Pair[] options, Action<RunModifierSO, RunModifierSO> callback,
         GameController previewSource = null, bool keepOpenAfterConfirm = false)
     {
+        ReleaseConfirmation(); // left over if the panel was closed partway through
         pairs = options; onConfirm = callback; selected = -1;
         previewGame = previewSource ? previewSource : FindFirstObjectByType<GameController>();
         deferClose = keepOpenAfterConfirm;
@@ -228,9 +206,6 @@ public sealed class MarathonRewardUI : MonoBehaviour
             buffIcons[i].sprite = p.buff.icon; buffIcons[i].enabled = p.buff.icon;
             debuffIcons[i].sprite = p.debuff.icon; debuffIcons[i].enabled = p.debuff.icon;
             choices[i].GetComponent<Image>().color = Color.clear;
-            if (cards[i].rarityBorder) cards[i].rarityBorder.SetRarities(color, badColor, debuffBackgrounds[i].rectTransform);
-            var selectedBorder = cards[i].selectionAnimation ? cards[i].selectionAnimation.GetComponent<MarathonSelectionBorder>() : null;
-            if (selectedBorder) selectedBorder.SetRarities(color, badColor, debuffBackgrounds[i].rectTransform);
             selectionOutlines[i].enabled = false;
             cards[i].ResetState();
             if (previewLabels != null && i < previewLabels.Length && previewLabels[i])
@@ -292,33 +267,37 @@ public sealed class MarathonRewardUI : MonoBehaviour
 
     System.Collections.IEnumerator AnimateConfirmation()
     {
-        effects = new MarathonRewardEffect[pairs.Length];
+        PlayingConfirmation = true;
         Color Tint(RunModifierSO mod) => colors ? colors.GetRarity(Rarity(mod)) : RarityColor(Rarity(mod));
-        // Draw the winning card and its sparks above both burn fronts.
-        for (int step = 1; step <= effects.Length; step++)
+        var rects = new RectTransform[pairs.Length];
+        var looks = new RewardConfirmation.Look[pairs.Length];
+        for (int i = 0; i < pairs.Length; i++)
         {
-            int i = (selected + step) % effects.Length;
-            effects[i] = MarathonRewardEffect.Create((RectTransform)cards[i].transform, i == selected,
-                Tint(pairs[i].buff), Tint(pairs[i].debuff),
-                Mathf.Max((int)Rarity(pairs[i].buff), (int)Rarity(pairs[i].debuff)));
+            rects[i] = (RectTransform)cards[i].transform;
+            looks[i] = new RewardConfirmation.Look
+            {
+                buff = Tint(pairs[i].buff), debuff = Tint(pairs[i].debuff),
+                buffTier = (int)Rarity(pairs[i].buff), debuffTier = (int)Rarity(pairs[i].debuff)
+            };
         }
-
-        for (float t = 0; t < MarathonRewardEffect.Duration; t += Time.unscaledDeltaTime)
+        confirmation = new RewardConfirmation(rects, looks, selected, (RectTransform)transform, null, (RectTransform)content.parent);
+        for (float t = 0; t < confirmation.Duration; t += Time.unscaledDeltaTime)
         {
-            foreach (var effect in effects) effect.Sample(t);
+            confirmation.Sample(t);
             yield return null;
         }
-        ReleaseEffects();
+        ReleaseConfirmation();
+        PlayingConfirmation = false;
         if (!deferClose) Dismiss();
     }
 
-    void OnDisable() => ReleaseEffects();
+    // Unity can't move cards back while the panel is being switched off, so Show tidies up instead.
+    void OnDisable() => PlayingConfirmation = false;
 
-    void ReleaseEffects()
+    void ReleaseConfirmation()
     {
-        if (effects == null) return;
-        foreach (var effect in effects) if (effect) effect.Release();
-        effects = null;
+        confirmation?.Release();
+        confirmation = null;
     }
 
     public void Dismiss() => UIPanelTransition.Hide(gameObject);

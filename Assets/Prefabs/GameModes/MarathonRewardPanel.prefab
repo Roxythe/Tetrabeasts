@@ -271,7 +271,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   thickness: 12
-  pixelLength: 8
+  cellSize: 4
   pixelsPerSecond: 0
   highlightColor: {r: 1, g: 0.98, b: 0.72, a: 1}
 --- !u!1 &424611721307800401
@@ -308,7 +308,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 2, y: 64}
+  m_AnchoredPosition: {x: 2, y: 54}
   m_SizeDelta: {x: 276, y: 56}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8610873623544572933
@@ -2453,7 +2453,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   thickness: 12
-  pixelLength: 8
+  cellSize: 4
   pixelsPerSecond: 0
   highlightColor: {r: 1, g: 0.98, b: 0.72, a: 1}
 --- !u!1 &1939899893899264028
@@ -3751,8 +3751,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  thickness: 4
-  pixelLength: 8
+  thickness: 16
+  cellSize: 2
   pixelsPerSecond: 160
   highlightColor: {r: 1, g: 0.98, b: 0.72, a: 1}
 --- !u!1 &2788099188501303813
@@ -3970,8 +3970,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  thickness: 4
-  pixelLength: 8
+  thickness: 16
+  cellSize: 2
   pixelsPerSecond: 160
   highlightColor: {r: 1, g: 0.98, b: 0.72, a: 1}
 --- !u!1 &3012703126162629354
@@ -5302,7 +5302,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 66}
+  m_AnchoredPosition: {x: 0, y: 56}
   m_SizeDelta: {x: 276, y: 56}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2456432444032175123
@@ -5977,7 +5977,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 66}
+  m_AnchoredPosition: {x: 0, y: 56}
   m_SizeDelta: {x: 276, y: 56}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5538381279909859600
@@ -6158,7 +6158,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   thickness: 12
-  pixelLength: 8
+  cellSize: 4
   pixelsPerSecond: 0
   highlightColor: {r: 1, g: 0.98, b: 0.72, a: 1}
 --- !u!1 &5413044837649857653
@@ -7279,7 +7279,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 66}
+  m_AnchoredPosition: {x: 0, y: 56}
   m_SizeDelta: {x: 276, y: 56}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2718702726357300886
@@ -7699,7 +7699,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 2, y: 64}
+  m_AnchoredPosition: {x: 2, y: 54}
   m_SizeDelta: {x: 276, y: 56}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7333426409418875193
@@ -8604,8 +8604,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  thickness: 4
-  pixelLength: 8
+  thickness: 16
+  cellSize: 2
   pixelsPerSecond: 160
   highlightColor: {r: 1, g: 0.98, b: 0.72, a: 1}
 --- !u!1 &8290844168278019333
@@ -9011,7 +9011,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 2, y: 64}
+  m_AnchoredPosition: {x: 2, y: 54}
   m_SizeDelta: {x: 276, y: 56}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7790847101043963650

@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// Weight for the gallery's reward variants, layered around the original drawings:
+// Weight for the reward variants, layered around the original drawings:
 // timing, camera kick, background dim and extra light. Each style hits differently:
 //   Rune Gate   implodes: time drags as the light drains into the gate, then a pillar slams through it.
 //   Fireworks   goes supernova: the card swirls down to a point, blows, and throws out a chain of shells.
@@ -20,7 +20,9 @@ public static class RewardVariantImpactArt
     const float GateHit = .95f, Condense = .74f, Launch = .95f, Peel = .12f, CutOne = .27f, CutTwo = .59f, Shatter = .685f;
     static readonly Vector2 GateCenter = new Vector2(0, 48);
     static readonly Vector2 BurstCenter = new Vector2(0, 110);
-    static readonly Vector2 FaceSize = new Vector2(373, 590); // the card at the top of its rise
+    public static readonly Vector2 MarathonCard = new Vector2(330, 522);
+    const float RiseScale = 1.13f; // the card at the top of its rise
+    const float TileSize = 37;
     static readonly Color Ink = new Color(.012f, .006f, .03f);
 
     static float Power(int tier) => tier * .25f;
@@ -190,10 +192,10 @@ public static class RewardVariantImpactArt
         else CutsBack(mesh, tier, t, upper, lower);
     }
 
-    public static void Front(VertexHelper mesh, RewardVariantPreview.Style style, int tier, float t, float live, Color upper, Color lower)
+    public static void Front(VertexHelper mesh, RewardVariantPreview.Style style, int tier, float t, float live, Color upper, Color lower, Vector2 card)
     {
         if (style == RewardVariantPreview.Style.RuneGate) GateFront(mesh, tier, t, live, upper, lower);
-        else if (style == RewardVariantPreview.Style.Fireworks) ShellsFront(mesh, tier, t, live, upper, lower);
+        else if (style == RewardVariantPreview.Style.Fireworks) ShellsFront(mesh, tier, t, live, upper, lower, card);
         else CutsFront(mesh, tier, t, live, upper, lower);
     }
 
@@ -344,14 +346,15 @@ public static class RewardVariantImpactArt
         }
     }
 
-    static void NovaFront(VertexHelper mesh, int tier, float u, float live, Color upper, Color lower)
+    static void NovaFront(VertexHelper mesh, int tier, float u, float live, Color upper, Color lower, Vector2 card)
     {
         if (u <= 0 || u >= 1) return;
         float p = Power(tier);
         // The card face breaks into tiles. The rim lets go first and the rest follow it round the drain.
-        const int columns = 10, rows = 16;
+        Vector2 face = card * RiseScale;
+        int columns = Mathf.Max(1, Mathf.RoundToInt(face.x / TileSize)), rows = Mathf.Max(1, Mathf.RoundToInt(face.y / TileSize));
         float cover = Mathf.Clamp01(u / (Peel * .85f));
-        float width = FaceSize.x / columns, height = FaceSize.y / rows;
+        float width = face.x / columns, height = face.y / rows;
         for (int i = 0; i < columns * rows; i++)
         {
             var home = new Vector2((i % columns - (columns - 1) * .5f) * width, (i / columns - (rows - 1) * .5f) * height);
@@ -364,16 +367,16 @@ public static class RewardVariantImpactArt
             float radius = far * (1 - drop) + (3 + 3 * p) * cover * Mathf.Sin(live * 60 + i * 2.4f);
             Vector2 at = BurstCenter + Direction(angle - turn) * radius;
             Color tint = home.y > 0 ? upper : lower;
-            Color face = Color.Lerp(Color.Lerp(tint, Ink, .3f * Noise(i + 9)), Color.white, .12f + .2f * cover * Mathf.Sin(live * 26 - far * .03f) + .7f * drop);
+            Color shade = Color.Lerp(Color.Lerp(tint, Ink, .3f * Noise(i + 9)), Color.white, .12f + .2f * cover * Mathf.Sin(live * 26 - far * .03f) + .7f * drop);
             float size = 1 - .72f * w;
             if (w > .02f)
             {
                 Vector2 tail = BurstCenter + Direction(angle - turn + .5f * w) * (radius + 50 * w);
-                Needle(mesh, at, tail, width * .7f * size, Alpha(face, .7f), Alpha(tint, 0));
+                Needle(mesh, at, tail, width * .7f * size, Alpha(shade, .7f), Alpha(tint, 0));
             }
             // Slight overlap keeps the resting face solid.
             float x = (width + 1) * size, y = Mathf.Lerp(height + 1, width, w) * size;
-            Quad(mesh, at.x - x * .5f, at.y - y * .5f, x, y, Alpha(face, cover));
+            Quad(mesh, at.x - x * .5f, at.y - y * .5f, x, y, Alpha(shade, cover));
         }
 
         // The core swells as it feeds, then pinches to a point on its way into the blast.
@@ -433,13 +436,13 @@ public static class RewardVariantImpactArt
         }
     }
 
-    static void ShellsFront(VertexHelper mesh, int tier, float t, float live, Color upper, Color lower)
+    static void ShellsFront(VertexHelper mesh, int tier, float t, float live, Color upper, Color lower, Vector2 card)
     {
         float p = Power(tier);
         float age = t - Launch;
         if (age < 0)
         {
-            NovaFront(mesh, tier, Collapse(t), live, upper, lower);
+            NovaFront(mesh, tier, Collapse(t), live, upper, lower, card);
             return;
         }
         // White-hot at the center for an instant.

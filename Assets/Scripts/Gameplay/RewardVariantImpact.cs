@@ -2,8 +2,8 @@ using UnityEngine;
 using UnityEngine.UI;
 using Style = RewardVariantPreview.Style;
 
-// Runs one variant's impact pass in the reward gallery: its clock, light layers and sound.
-// The gallery applies the camera kick and dim, so several can play at once.
+// Runs one variant's impact pass: its clock, light layers and sound.
+// The caller applies the camera kick and dim, so the gallery can play several at once.
 public sealed class RewardVariantImpact : MonoBehaviour
 {
     Style style;
@@ -12,10 +12,10 @@ public sealed class RewardVariantImpact : MonoBehaviour
     float clock, live;
     RewardRevealGraphic back, front;
     AudioSource build, strike, weight;
-    AudioClip shell, slashA, slashB;
+    AudioClip fuse, shell, slashA, slashB;
     float loudness;
     int cues;
-    bool building, struck;
+    bool lit, building, struck;
 
     public float Duration => MarathonRewardEffect.Duration + RewardVariantImpactArt.ExtraSeconds(style, tier);
     public RewardVariantImpactArt.Kick Camera => RewardVariantImpactArt.Camera(style, tier, clock, live);
@@ -23,8 +23,9 @@ public sealed class RewardVariantImpact : MonoBehaviour
     public float Dim => RewardVariantImpactArt.Dim(style, tier, clock);
 
     // Create goes under the cards; call RaiseFront once every other layer exists.
-    public static RewardVariantImpact Create(RectTransform content, Vector2 slot, Style style, Color upper, Color lower, int tier, float loudness = 1)
+    public static RewardVariantImpact Create(RectTransform content, Vector2 slot, Style style, Color upper, Color lower, int tier, float loudness = 1, Vector2? cardSize = null)
     {
+        Vector2 face = cardSize ?? RewardVariantImpactArt.MarathonCard;
         var go = new GameObject(style + " impact", typeof(RectTransform), typeof(RewardVariantImpact));
         var impact = go.GetComponent<RewardVariantImpact>();
         impact.style = style;
@@ -34,12 +35,16 @@ public sealed class RewardVariantImpact : MonoBehaviour
         go.transform.SetParent(content, false);
         impact.back = Layer(content, slot, "Impact behind", mesh => RewardVariantImpactArt.Back(mesh, style, tier, impact.clock, impact.live, upper, lower));
         impact.back.transform.SetAsFirstSibling();
-        impact.front = Layer(content, slot, "Impact over", mesh => RewardVariantImpactArt.Front(mesh, style, tier, impact.clock, impact.live, upper, lower));
+        impact.front = Layer(content, slot, "Impact over", mesh => RewardVariantImpactArt.Front(mesh, style, tier, impact.clock, impact.live, upper, lower, face));
         impact.loudness = loudness;
         impact.build = impact.Source(style == Style.RuneGate ? "GateBuild" : style == Style.Fireworks ? "NovaBuild" : null);
         impact.strike = impact.Source(style == Style.RuneGate ? "GateHit" : style == Style.Fireworks ? "NovaHit" : "SlashHit");
         impact.weight = impact.Source("Heavy");
-        if (style == Style.Fireworks) impact.shell = Sfx("Shell");
+        if (style == Style.Fireworks)
+        {
+            impact.fuse = Sfx("NovaFuse");
+            impact.shell = Sfx("Shell");
+        }
         else if (style == Style.TwinSlash)
         {
             impact.slashA = Sfx("SlashA");
@@ -75,6 +80,12 @@ public sealed class RewardVariantImpact : MonoBehaviour
     void Sounds(float volume)
     {
         float hit = RewardVariantImpactArt.HitSeconds(style, tier);
+        if (!lit)
+        {
+            // Burns from the first frame until the blast cuts it off.
+            lit = true;
+            if (fuse) weight.PlayOneShot(fuse, volume * (.34f + .04f * tier));
+        }
         if (!struck && live < hit && build.clip)
         {
             // The build always ends on the hit, so a short windup joins it partway through, faded in.
@@ -91,6 +102,7 @@ public sealed class RewardVariantImpact : MonoBehaviour
         {
             struck = true;
             if (build.clip) build.Stop();
+            weight.Stop();
             strike.volume = volume;
             if (strike.clip) strike.PlayOneShot(strike.clip, .42f + .07f * tier);
             if (tier >= 3 && weight.clip) weight.PlayOneShot(weight.clip, volume * (tier == 4 ? .42f : .28f));

@@ -1,7 +1,8 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// Gallery-only alternatives. The production fireworks and burn masks stay intact.
+// Rune Gate and Fireworks play on the live reward panels through RewardConfirmation.
+// Twin Slash is only shown in the AnimationTestScene gallery.
 [RequireComponent(typeof(CanvasRenderer))]
 public sealed class RewardVariantPreview : MaskableGraphic
 {

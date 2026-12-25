@@ -195,6 +195,8 @@ public static class MarathonRewardPresentationAuthoring
         Stretch(rect, -3f);
         var border = rect.gameObject.AddComponent<MarathonSelectionBorder>();
         border.color = new Color(1f, .68f, .18f, 1f);
+        border.thickness = 16f;
+        border.cellSize = 2f;
         border.raycastTarget = false;
         card.selectionAnimation = rect.gameObject;
         rect.gameObject.SetActive(false);

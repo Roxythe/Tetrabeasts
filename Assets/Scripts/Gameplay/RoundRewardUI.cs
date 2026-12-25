@@ -125,6 +125,8 @@ public class RoundRewardUI : MonoBehaviour
     CanvasGroup _rootCanvasGroup;
     bool _tutorialInteractionLocked;
     bool _completionLocked;
+    RewardConfirmation _confirmation;
+    RectTransform _confirmationStage, _confirmationOverlay;
     Action<RunModifierSO, RunModifierSO> _onComplete;
 
 
@@ -140,6 +142,7 @@ public class RoundRewardUI : MonoBehaviour
     {
         var gc = FindFirstObjectByType<GameController>();
         previewGame = gc;
+        ReleaseConfirmation(); // left over if the panel was closed partway through
         HidePreview();
         float luck = gc ? gc.EffectiveLuckForStats : RunModsStore.Luck;
         float misfortune = gc ? gc.CurrentMisfortune : RunModsStore.Misfortune;
@@ -206,31 +209,127 @@ public class RoundRewardUI : MonoBehaviour
         confirmBuffButton.onClick.RemoveAllListeners();
         confirmBuffButton.onClick.AddListener(() =>
         {
+            if (_completionLocked) return;
             StopPanelTutorial(_buffPanelTutorial, markComplete: false);
-            Populate(debuffContainer, PickDebuffRewards(), isBuff: false);
-
-            UIPanelTransition.Hide(buffPanel, true);
-            UIPanelTransition.Show(debuffPanel, true);
-            SetNavigationRoot(debuffPanel, selectFirst: true);
-            RefreshRerollButtons();
-            StartPanelTutorial(_debuffPanelTutorial);
+            LockForConfirmation();
+            PlayConfirmation(buffPanel, buffContainer, _selectedBuff, ShowDebuffChoices);
         });
 
         confirmDebuffButton.onClick.RemoveAllListeners();
         confirmDebuffButton.onClick.AddListener(() =>
         {
+            if (_completionLocked) return;
             // Prevent extra clicks
             confirmDebuffButton.interactable = false;
             confirmBuffButton.interactable = false;
 
-            // Lock the whole panel while next level loads
-            _completionLocked = true;
-            HidePreview();
-            SetRootPanelInteractable(false);
+            // Stays locked while the next level loads
+            LockForConfirmation();
             StopPanelTutorials(markComplete: false);
 
-            _onComplete?.Invoke(_selectedBuff, _selectedDebuff);
+            PlayConfirmation(debuffPanel, debuffContainer, _selectedDebuff,
+                () => _onComplete?.Invoke(_selectedBuff, _selectedDebuff));
         });
+    }
+
+    void LockForConfirmation()
+    {
+        _completionLocked = true;
+        HidePreview();
+        SetRootPanelInteractable(false);
+    }
+
+    void ShowDebuffChoices()
+    {
+        _completionLocked = false;
+        SetRootPanelInteractable(!_tutorialInteractionLocked);
+        Populate(debuffContainer, PickDebuffRewards(), isBuff: false);
+
+        UIPanelTransition.Hide(buffPanel, true);
+        UIPanelTransition.Show(debuffPanel, true);
+        SetNavigationRoot(debuffPanel, selectFirst: true);
+        RefreshRerollButtons();
+        StartPanelTutorial(_debuffPanelTutorial);
+    }
+
+    // ========= Confirmation Animation =========
+
+    void PlayConfirmation(GameObject panel, Transform container, RunModifierSO chosen, Action done)
+    {
+        // Rerolled options linger, switched off, until the end of the frame.
+        var options = new List<RunModOptionButton>();
+        int index = -1;
+        for (int i = 0; i < container.childCount; i++)
+        {
+            var option = container.GetChild(i).GetComponent<RunModOptionButton>();
+            if (!option || !option.gameObject.activeSelf) continue;
+            if (option.Modifier == chosen) index = options.Count;
+            options.Add(option);
+        }
+
+        if (index < 0 || !Application.isPlaying) done();
+        else StartCoroutine(AnimateConfirmation((RectTransform)panel.transform, options, index, done));
+    }
+
+    System.Collections.IEnumerator AnimateConfirmation(RectTransform panel, List<RunModOptionButton> options, int index, Action done)
+    {
+        // The list clips its contents, so the cards move to a stage above the panel first.
+        _confirmationStage = Stage("Reward confirmation");
+        _confirmationStage.localPosition = panel.localPosition;
+        // The Rarity Reveal fills the screen, which is wider than this panel.
+        _confirmationOverlay = Stage("Reward confirmation overlay");
+        var screen = (RectTransform)rootPanel.GetComponentInParent<Canvas>().rootCanvas.transform;
+        _confirmationOverlay.position = screen.TransformPoint(screen.rect.center);
+        _confirmationOverlay.sizeDelta = screen.rect.size;
+
+        var cards = new RectTransform[options.Count];
+        var looks = new RewardConfirmation.Look[options.Count];
+        Vector2 middle = Vector2.zero;
+        for (int i = 0; i < cards.Length; i++)
+        {
+            var card = (RectTransform)options[i].transform;
+            Vector2 size = card.rect.size;
+            Vector3 center = card.TransformPoint(card.rect.center);
+            card.SetParent(_confirmationStage, true);
+            card.anchorMin = card.anchorMax = card.pivot = Vector2.one * .5f;
+            card.sizeDelta = size;
+            card.position = center;
+            // The Rarity Reveal fades the card out through its group.
+            if (!card.GetComponent<CanvasGroup>()) card.gameObject.AddComponent<CanvasGroup>();
+            middle += card.anchoredPosition / cards.Length;
+            cards[i] = card;
+
+            var rarity = MarathonRewardUI.Rarity(options[i].Modifier);
+            var tint = MarathonRewardUI.RarityColor(rarity);
+            looks[i] = new RewardConfirmation.Look { buff = tint, debuff = tint, buffTier = (int)rarity, debuffTier = (int)rarity };
+        }
+
+        _confirmation = new RewardConfirmation(cards, looks, index, _confirmationOverlay, middle, panel, _confirmationStage);
+        for (float t = 0; t < _confirmation.Duration; t += Time.unscaledDeltaTime)
+        {
+            _confirmation.Sample(t);
+            yield return null;
+        }
+        ReleaseConfirmation();
+        done();
+    }
+
+    RectTransform Stage(string title)
+    {
+        var stage = new GameObject(title, typeof(RectTransform)).GetComponent<RectTransform>();
+        stage.SetParent(rootPanel.transform, false);
+        stage.SetAsLastSibling();
+        return stage;
+    }
+
+    // The spent cards go with their stage. New ones are dealt for the next choice.
+    void ReleaseConfirmation()
+    {
+        _confirmation?.Release();
+        _confirmation = null;
+        if (_confirmationStage) Destroy(_confirmationStage.gameObject);
+        if (_confirmationOverlay) Destroy(_confirmationOverlay.gameObject, 2f); // after the last hit rings out
+        _confirmationStage = _confirmationOverlay = null;
     }
 
     void Update()

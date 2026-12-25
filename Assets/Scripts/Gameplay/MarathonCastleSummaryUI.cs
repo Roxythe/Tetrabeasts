@@ -10,6 +10,7 @@ public sealed class MarathonCastleSummaryUI : MonoBehaviour
     CanvasGroup group;
     RectTransform panel;
     MarathonSummaryEmbers embers;
+    Image frame;
     TMP_FontAsset font;
     readonly List<CanvasGroup> rows = new List<CanvasGroup>();
     readonly List<TMP_Text> labels = new List<TMP_Text>();
@@ -51,7 +52,7 @@ public sealed class MarathonCastleSummaryUI : MonoBehaviour
         view.font = font;
         view.group = root.GetComponent<CanvasGroup>();
         view.group.interactable = view.group.blocksRaycasts = false;
-        var card = new GameObject("Summary Panel", typeof(RectTransform), typeof(Image), typeof(Outline));
+        var card = new GameObject("Summary Panel", typeof(RectTransform), typeof(Image));
         card.transform.SetParent(root.transform, false);
         view.panel = (RectTransform)card.transform;
         view.panel.anchorMin = new Vector2(.12f, .16f); view.panel.anchorMax = new Vector2(.88f, .84f);
@@ -69,17 +70,33 @@ public sealed class MarathonCastleSummaryUI : MonoBehaviour
         overlay.anchorMin = Vector2.zero;
         overlay.anchorMax = Vector2.one;
         overlay.sizeDelta = Vector2.zero;
-        card.GetComponent<Outline>().effectColor = new Color(.9f, .67f, .2f);
-        card.GetComponent<Outline>().effectDistance = new Vector2(3, -3);
+        if (assets && assets.marathonSummaryFrame) view.AddFrame(assets.marathonSummaryFrame);
         root.SetActive(false);
         return view;
+    }
+
+    // The rails sit outside the picture so its size and the text layout stay the same.
+    void AddFrame(Sprite sprite)
+    {
+        // Sprite pixels from its edge to the opening, less a few so the lip overlaps the picture.
+        Vector2 overhang = new Vector2(118, 121);
+        frame = new GameObject("Frame", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+        frame.transform.SetParent(panel, false);
+        frame.rectTransform.anchorMin = Vector2.zero;
+        frame.rectTransform.anchorMax = Vector2.one;
+        frame.rectTransform.offsetMin = -overhang;
+        frame.rectTransform.offsetMax = overhang;
+        frame.sprite = sprite;
+        frame.type = Image.Type.Sliced;
+        frame.fillCenter = false;
+        frame.raycastTarget = false;
     }
 
     public IEnumerator Show(int completedLevel, IReadOnlyList<RewardLine> lines)
     {
         paused = false;
         foreach (Transform child in panel)
-            if (child != embers.transform) Destroy(child.gameObject);
+            if (child != embers.transform && (!frame || child != frame.transform)) Destroy(child.gameObject);
         rows.Clear();
         labels.Clear(); levelUps.Clear();
         celebratedLevels.Clear();

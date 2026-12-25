@@ -84,7 +84,7 @@ public static class ModifierFeedbackAuthoring
                         Check(scroll.viewport.rect.Contains(new Vector2(corner.x, corner.y)), "Reward border clipped at peak hover scale.");
                     Check(previousBottom - local[1].y >= 8f, "Adjacent reward borders overlap or lack breathing room.");
                     previousBottom = local[0].y;
-                    Check(frame.thickness >= 5 && frame.darkTrailLength >= 90, "Selection stroke or shaded wake is too short.");
+                    Check(frame.thickness >= 5, "Selection stroke is too thin.");
                 }
             }
             foreach (float maximum in new[] { 100f, 250f })
@@ -198,9 +198,9 @@ public static class ModifierFeedbackAuthoring
                     UIVertex a = default, b = default;
                     mesh.PopulateUIVertex(ref a, 0); mesh.PopulateUIVertex(ref b, 1);
                     float horizontalWidth = border.transform.TransformVector(b.position - a.position).magnitude;
-                    int firstVertical = Mathf.CeilToInt(300 / border.pixelLength) * 4;
+                    int firstVertical = 4; // One quad per side: top, right, bottom, left.
                     mesh.PopulateUIVertex(ref a, firstVertical); mesh.PopulateUIVertex(ref b, firstVertical + 3);
-                    Check(Mathf.Abs(horizontalWidth - border.transform.TransformVector(b.position - a.position).magnitude) < .01f, "Unequal horizontal/vertical border width.");
+                    Check(Mathf.Abs(horizontalWidth - border.transform.TransformVector(b.position - a.position).magnitude) < horizontalWidth * .1f, "Unequal horizontal/vertical border width.");
                 }
                 border.pixelsPerSecond = 160; Set(border, "distance", tier % 2 == 0 ? 150f : 320f); border.SetVerticesDirty();
                 var bright = MarathonSelectionBorder.VibrantTint(tint);

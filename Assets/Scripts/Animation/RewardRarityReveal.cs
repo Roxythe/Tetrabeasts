@@ -2,7 +2,7 @@ using UnityEngine;
 
 // Plays the confirmation of a chosen reward card, scaled by rarity.
 // The caller owns the unscaled clock: call Sample each frame, then Release.
-// Only AnimationTestScene uses this for now; the live panel still plays MarathonRewardEffect.
+// The live reward panels play it for the third option, through RewardConfirmation.
 public sealed class RewardRarityReveal : MonoBehaviour
 {
     int tier;
@@ -17,9 +17,9 @@ public sealed class RewardRarityReveal : MonoBehaviour
     Color main, upper, lower;
     float hitTime;
     AudioSource chimes, impact, music;
-    AudioClip chime, pop, land, heavy, fanfare;
+    AudioClip chime, build, pop, land, heavy, fanfare;
     int chimesPlayed;
-    bool landed, released, inPlace;
+    bool started, landed, released, inPlace;
 
     public float Duration => style.Total;
     public Vector2 Shake => RewardRevealArt.Shake(tier, hitTime);
@@ -75,6 +75,9 @@ public sealed class RewardRarityReveal : MonoBehaviour
             if (tier == 4) fanfare = assets.commanderLevelUpSfx;
         }
         land = RewardVariantImpact.Sfx("RevealHit");
+        // These two windups are too short for separate notes, so each has one clip that flows through the hit.
+        // Its length is tied to the style's windup.
+        if (tier == 1 || tier == 2) build = RewardVariantImpact.Sfx(tier == 1 ? "RevealBuildUncommon" : "RevealBuildRare");
         if (tier >= 3) heavy = RewardVariantImpact.Sfx("Heavy");
         chime = Chime();
         Sample(0);
@@ -119,8 +122,14 @@ public sealed class RewardRarityReveal : MonoBehaviour
     void Sounds(float time)
     {
         float volume = SettingsStore.LoadMaster() * SettingsStore.LoadSFX() * (inPlace ? .6f : 1); // quieter beside other cards
-        int notes = tier == 0 ? 0 : 1 + 2 * tier;
+        int notes = tier == 0 || build ? 0 : 1 + 2 * tier;
         float climb = style.windup * (tier == 4 ? .74f : .88f); // Legendary holds its breath before the hit.
+        if (build && !started)
+        {
+            started = true;
+            chimes.volume = volume;
+            chimes.PlayOneShot(build, .42f);
+        }
         while (chimesPlayed < notes && time >= climb * chimesPlayed / notes)
         {
             chimes.pitch = Mathf.Pow(2, Scale[chimesPlayed] / 12f);

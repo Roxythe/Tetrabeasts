@@ -12,6 +12,10 @@ public sealed class HallucinationPreview : MonoBehaviour
     [SerializeField] Sprite castle;
     [SerializeField] VictoryFlightPreview pair;
     [SerializeField] Texture2D[] flightPages;
+    [Tooltip("Pixel versions of the six flights, one sheet each.")]
+    [SerializeField] Texture2D[] pixelFlights;
+    [Tooltip("Keeps the pixels even at any window size.")]
+    [SerializeField] Material pixelMaterial;
     [SerializeField] int[] leftFlights = { 1, 3, 5 };
     [SerializeField] int[] rightFlights = { 2, 4, 6 };
     [SerializeField] RunModifier[] previewRewards;
@@ -39,6 +43,9 @@ public sealed class HallucinationPreview : MonoBehaviour
     readonly RawImage[] flights = new RawImage[6];
     Image flightPanel;
     float flightTime;
+    int flightFrame;
+    // The painted goblins stay in the project; this only picks which set the gallery shows.
+    bool pixelGoblins = true;
 
     readonly Image[] ghosts = new Image[3];
     RectTransform gallery;
@@ -109,6 +116,17 @@ public sealed class HallucinationPreview : MonoBehaviour
         var caption = Label(tab.transform, next[page], 26, 0, 0);
         var button = tab.gameObject.AddComponent<Button>();
         button.targetGraphic = tab;
+        // A child of the tab, so it stays above the page with it.
+        var goblinPlate = Panel(tab.transform, "Goblin style", new Vector2(0, 61), new Vector2(250, 54), new Color32(91, 51, 139, 255));
+        var goblinCaption = Label(goblinPlate.transform, "Goblins: Pixel", 26, 0, 0);
+        var goblinButton = goblinPlate.gameObject.AddComponent<Button>();
+        goblinButton.targetGraphic = goblinPlate;
+        goblinButton.onClick.AddListener(() =>
+        {
+            pixelGoblins = !pixelGoblins;
+            goblinCaption.text = pixelGoblins ? "Goblins: Pixel" : "Goblins: Painted";
+            ApplyGoblins();
+        });
         var reveals = gameObject.AddComponent<RarityRevealPreview>();
         reveals.Configure(previewRewards, font, tab.transform);
         void ShowPage()
@@ -125,6 +143,9 @@ public sealed class HallucinationPreview : MonoBehaviour
             gallery.gameObject.SetActive(page == 2);
             if (page == 4) rewardLoop = StartCoroutine(PreviewChoices(tab.transform));
             reveals.Show(page == 5);
+            goblinPlate.gameObject.SetActive(page <= 1);
+            // The reward pages build their own panel, goblins included, when first shown.
+            ApplyGoblins();
             caption.text = next[page];
             clock = 0f;
         }
@@ -134,6 +155,15 @@ public sealed class HallucinationPreview : MonoBehaviour
             ShowPage();
         });
         ShowPage();
+    }
+
+    void ApplyGoblins()
+    {
+        foreach (var goblins in GetComponentsInChildren<VictoryFlightPreview>(true))
+            goblins.UsePixelArt(pixelGoblins ? pixelFlights : null, pixelMaterial);
+        foreach (var flight in flights)
+            flight.material = pixelGoblins ? pixelMaterial : null;
+        ShowFlightFrame(flightFrame);
     }
 
     System.Collections.IEnumerator PreviewChoices(Transform galleryTab)
@@ -461,8 +491,12 @@ public sealed class HallucinationPreview : MonoBehaviour
 
     void ShowFlightFrame(int frame)
     {
+        flightFrame = frame;
         for (int i = 0; i < flights.Length; i++)
-            VictoryFlightPreview.ShowFrame(flights[i], flightPages, i + 1, frame, false);
+        {
+            if (pixelGoblins) VictoryFlightPreview.ShowPixelFrame(flights[i], pixelFlights, i + 1, frame, false);
+            else VictoryFlightPreview.ShowFrame(flights[i], flightPages, i + 1, frame, false);
+        }
     }
 
     void Update()
